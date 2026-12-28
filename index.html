@@ -236,4 +236,29 @@ detectPasswordRecovery();
 window.addEventListener('DOMContentLoaded',detectPasswordRecovery);
 window.addEventListener('hashchange',detectPasswordRecovery);
 updateHomeWelcome();
+</script><script>
+(function(){
+ function forceRecoveryView(){
+  try{
+   const p=new URLSearchParams(location.search);
+   const h=new URLSearchParams(location.hash.replace(/^#/,''));
+   if(p.get('reset')!=='1' && p.get('type')!=='recovery' && h.get('type')!=='recovery' && !location.hash.includes('access_token='))return;
+   const profile=document.getElementById('profile');
+   const form=document.getElementById('authResetPassword');
+   if(!profile||!form)return;
+   document.querySelectorAll('.page').forEach(el=>{el.classList.add('hidden');el.style.setProperty('display','none','important');});
+   profile.classList.remove('hidden');
+   profile.style.setProperty('display','block','important');
+   document.querySelectorAll('#authSwitch,#authLogin,#authRegister,#authAdmin').forEach(el=>{el.classList.add('auth-hidden');el.style.setProperty('display','none','important');});
+   form.classList.remove('auth-hidden');
+   form.style.setProperty('display','block','important');
+   document.querySelector('.top')?.classList.add('hidden');
+   document.querySelector('.nav')?.classList.add('hidden');
+   const back=document.getElementById('backbar');if(back)back.style.display='none';
+  }catch(e){console.error('Recovery view error',e);}
+ }
+ forceRecoveryView();
+ document.addEventListener('DOMContentLoaded',forceRecoveryView);
+ window.addEventListener('load',forceRecoveryView);
+})();
 </script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script></body></html>
