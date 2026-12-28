@@ -183,7 +183,7 @@ async function completeRegistration(){
  if(!db?.auth)return showAuthMessage('Registration service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('regEmail'),token=val('regOtp');
  if(!email||!/^[0-9]{6}$/.test(token))return showAuthMessage('Email aur 6-digit OTP sahi bhariye.');
- try{const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});if(error)return showAuthMessage(error.message);const saved=await saveProfile(data.user);if(saved.error)return showAuthMessage('Account verify ho gaya, lekin profile save nahi hui: '+saved.error.message);go('dashboard');}catch(e){showAuthMessage(e.message||'OTP verify nahi ho saka. Dobara try karein.');}
+ try{const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});if(error)return showAuthMessage(error.message);const saved=await saveProfile(data.user);if(saved.error)return showAuthMessage('Account verify ho gaya, lekin profile save nahi hui: '+saved.error.message);go('home');}catch(e){showAuthMessage(e.message||'OTP verify nahi ho saka. Dobara try karein.');}
 }
 async function saveProfile(user){
  const meta=user?.user_metadata||{};
