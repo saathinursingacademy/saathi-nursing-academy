@@ -1,93 +1,29 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Saathi Nursing Academy</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b59"><title>Saathi Nursing Academy</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#142b50}
-header{background:#102b59;color:white;padding:17px 20px;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:19px;font-weight:800;letter-spacing:.4px}
-.brand small{display:block;color:#e9c66b;font-size:11px;margin-top:5px}
-.profile{border:1px solid #ffffff66;border-radius:50%;padding:9px}
-main{max-width:850px;margin:auto;padding:22px 17px 90px}
-.welcome{margin-bottom:20px}
-.welcome h2{font-size:23px;margin:0 0 7px}
-.welcome p{color:#64748b;margin:0}
-.banner{min-height:175px;border-radius:17px;padding:25px 23px;color:white;background:linear-gradient(120deg,#102b59,#245bb0);position:relative;overflow:hidden}
-.banner:after{content:"";position:absolute;width:190px;height:190px;border:25px solid #ffffff16;border-radius:50%;right:-45px;top:15px}
-.banner h2{font-size:25px;margin:10px 0}
-.banner p{color:#e3eaff;font-size:14px}
-.banner .tag{color:#f3d47d;font-size:12px;font-weight:bold;letter-spacing:1px}
-.dots{text-align:center;margin:12px 0 23px}
-.dot{display:inline-block;width:8px;height:8px;background:#b8c4d8;border-radius:20px;margin:0 4px}
-.dot.active{width:22px;background:#d3a83e}
-.section-title{font-size:18px;margin:22px 0 13px}
-.course-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.course{background:white;border:1px solid #e5eaf2;border-radius:13px;padding:24px 12px;text-align:center;font-weight:700;font-size:16px;box-shadow:0 3px 12px #18345b0c;cursor:pointer}
-.course:active{background:#edf3ff}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e5eaf2;display:flex;justify-content:space-around;padding:13px 5px;color:#53647d;font-size:12px}
-.bottom span:first-child{color:#174b91;font-weight:bold}
-@media(min-width:600px){.course-grid{grid-template-columns:repeat(4,1fr)}.course{padding:30px 10px}.banner{min-height:205px;padding:35px}}
-</style>
-</head>
-<body>
-<header>
-  <div class="brand">SAATHI NURSING ACADEMY
-    <small>Your Nursing Success Partner</small>
-  </div>
-  <div class="profile">S</div>
-</header>
-
-<main>
-  <section class="welcome">
-    <h2>Welcome, Student!</h2>
-    <p>Your nursing success journey starts here.</p>
-  </section>
-
-  <section class="banner" id="banner">
-    <div class="tag">SAATHI NURSING ACADEMY</div>
-    <h2 id="bannerTitle">Prepare. Practise. Succeed.</h2>
-    <p id="bannerText">Take your nursing exam preparation to the next level.</p>
-  </section>
-  <div class="dots">
-    <span class="dot active"></span><span class="dot"></span>
-    <span class="dot"></span><span class="dot"></span>
-    <span class="dot"></span><span class="dot"></span>
-  </div>
-
-  <h3 class="section-title">Explore Courses</h3>
-  <section class="course-grid">
-    <div class="course">NORCET</div>
-    <div class="course">Test Series</div>
-    <div class="course">Last Minute Revision</div>
-    <div class="course">Study Material</div>
-  </section>
-</main>
-
-<nav class="bottom">
-  <span>Home</span><span>My Tests</span><span>Results</span>
-  <span>Study</span><span>Profile</span>
-</nav>
-
+:root{--navy:#102b59;--blue:#245bb0;--gold:#e6bd59;--ink:#172b4d;--muted:#687891;--bg:#f4f7fc;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button{font:inherit;cursor:pointer}.top{background:linear-gradient(110deg,#0b2148,#17417f);color:#fff;padding:15px max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 5px 20px #102b5925}.brand{display:flex;align-items:center;gap:11px}.seal{height:43px;width:43px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:13px;box-shadow:inset 0 0 0 3px #ffffff20}.brand strong{font-size:16px;letter-spacing:.2px}.brand small{display:block;color:#f2d88d;font-size:10px;margin-top:3px}.top button,.nav button{border:0;background:transparent;color:inherit}.wrap{max-width:1080px;margin:auto;padding:23px 18px 96px}.hello{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.eyebrow{color:#b28a2f;font-size:11px;font-weight:800;letter-spacing:1.5px}.hello h1{font-size:25px;margin:6px 0}.muted{color:var(--muted)}.hero{border-radius:22px;padding:27px;background:linear-gradient(115deg,#102b59,#2863b5);color:white;position:relative;overflow:hidden;min-height:190px;display:flex;align-items:center}.hero:after{content:"";position:absolute;width:250px;height:250px;border:35px solid #ffffff16;border-radius:50%;right:-40px;top:-55px}.hero>div{position:relative;z-index:1;max-width:570px}.hero h2{font-size:26px;margin:9px 0}.hero p{color:#e2eafa;line-height:1.55;margin:0 0 16px}.pill{display:inline-block;background:#ffffff1a;color:#ffdf83;border:1px solid #ffffff35;border-radius:30px;padding:6px 11px;font-size:10px;font-weight:800;letter-spacing:1px}.gold{background:var(--gold);border:0;color:#172b4d;border-radius:10px;padding:11px 17px;font-weight:800}.dots{display:flex;justify-content:center;gap:7px;margin:12px}.dots i{height:6px;width:6px;background:#bdc8d8;border-radius:20px}.dots i:first-child{width:21px;background:#c69a3c}.section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px}.section-head h2{font-size:18px;margin:0}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.tile{border:1px solid #e1e7f0;background:#fff;border-radius:16px;padding:19px;text-align:left;min-height:93px;box-shadow:0 7px 20px #142b5009;color:var(--ink);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:space-between}.tile span{font-size:20px;color:#bd943d}.course{background:#fff;border:1px solid #e1e7f0;border-radius:18px;overflow:hidden;margin:14px 0;box-shadow:0 8px 24px #142b500b}.course-art{min-height:145px;padding:22px;color:#fff;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(115deg,#0e2c5c,#2867b6)}.course-art:after{content:"";position:absolute;width:190px;height:190px;border:22px solid #ffffff18;border-radius:50%;right:-22px;top:-35px}.course-art.rajasthan{background:linear-gradient(115deg,#123a68,#bd793d)}.course-art.bihar{background:linear-gradient(115deg,#123c61,#278c9c)}.course-art.rrb{background:linear-gradient(115deg,#102b59,#a53c36)}.course-art h3{position:relative;z-index:1;font-size:26px;margin:0}.course-body{padding:13px 15px;display:flex;gap:10px}.outline{background:#fff;border:1px solid #c9d4e3;color:#234b83;border-radius:9px;padding:10px 15px;font-weight:800;flex:1}.buy{background:#102b59;color:white;border:0;border-radius:9px;padding:10px 15px;font-weight:800;flex:1}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:17px;padding:18px;margin:13px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f5f8fd;border-radius:13px;padding:14px}.stat b{display:block;font-size:22px;color:#163d77}.stat small{color:var(--muted)}.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{border:1px solid #d6dfeb;background:#fff;padding:10px 16px;border-radius:9px;color:#31527e;font-weight:700}.tabs button.active{background:#102b59;color:#fff;border-color:#102b59}.list{padding-left:20px;line-height:1.9}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e9f1;display:flex;justify-content:center;z-index:6;box-shadow:0 -5px 20px #102b590c}.nav button{color:#63738b;padding:12px 17px;font-size:11px;font-weight:700;min-width:65px}.nav button.active{color:#174582}.nav b{display:block;font-size:18px;margin-bottom:3px}.hidden{display:none!important}.field{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:10px;margin:7px 0 13px}.notice{font-size:12px;color:#8a6520;background:#fff8e8;padding:12px;border-radius:10px;line-height:1.5}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}.course-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.course{margin:0}.hero{min-height:210px}.stats{max-width:600px}}@media(max-width:420px){.nav button{padding:11px 10px;min-width:0;flex:1}.brand strong{font-size:14px}.hello h1{font-size:22px}.hero h2{font-size:23px}}
+</style></head><body>
+<header class="top"><div class="brand"><div class="seal">SNA</div><div><strong>SAATHI NURSING ACADEMY</strong><small>Your Nursing Success Partner</small></div></div><button onclick="go('profile')" aria-label="Profile">◉</button></header>
+<main class="wrap">
+<section id="home" class="page"><div class="hello"><div><div class="eyebrow">WELCOME BACK</div><h1>Prepare. Practise. Succeed.</h1><div class="muted">Your nursing exam journey starts here.</div></div></div>
+<div class="hero"><div><span class="pill">LEARN • PRACTISE • IMPROVE</span><h2>Your Nursing Success Story Starts Here!</h2><p>Focused preparation for nursing competitive examinations with practice, revision and mock tests.</p><button class="gold" onclick="go('tests')">Explore Test Series</button></div></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="section-head"><h2>Explore Courses</h2></div><div class="tiles"><button class="tile" onclick="openCourse('NORCET')">NORCET <span>›</span></button><button class="tile" onclick="go('tests')">Test Series <span>›</span></button><button class="tile" onclick="openCourse('Last Minute Revision')">Last Minute Revision <span>›</span></button><button class="tile" onclick="go('study')">Study Material <span>›</span></button></div>
+<div class="section-head"><h2>Continue Preparation</h2><span class="muted">Your learning space</span></div><div class="panel"><b>Stay consistent with daily practice</b><p class="muted">Choose a course and start practising. Your real progress will appear after account and test-system setup.</p><button class="outline" onclick="go('tests')">View courses</button></div></section>
+<section id="tests" class="page hidden"><div class="eyebrow">COURSE CATALOGUE</div><h1>Test Series</h1><p class="muted">Choose your exam preparation course.</p><div class="course-grid">
+<div class="course"><div class="course-art rajasthan"><h3>Rajasthan CHO<br><small>Community Health Officer</small></h3></div><div class="course-body"><button class="outline" onclick="openCourse('Rajasthan CHO')">Explore</button><button class="buy" onclick="payment('Rajasthan CHO')">Buy Now</button></div></div>
+<div class="course"><div class="course-art bihar"><h3>Bihar CHO<br><small>Community Health Officer</small></h3></div><div class="course-body"><button class="outline" onclick="openCourse('Bihar CHO')">Explore</button><button class="buy" onclick="payment('Bihar CHO')">Buy Now</button></div></div>
+<div class="course"><div class="course-art rrb"><h3>RRB Nursing<br><small>Railway Nursing</small></h3></div><div class="course-body"><button class="outline" onclick="openCourse('RRB Nursing')">Explore</button><button class="buy" onclick="payment('RRB Nursing')">Buy Now</button></div></div>
+</div><div class="section-head"><h2>More Preparation</h2></div><div class="tiles"><button class="tile" onclick="openCourse('NORCET')">NORCET <span>›</span></button><button class="tile" onclick="openCourse('Last Minute Revision')">Last Minute Revision <span>›</span></button></div></section>
+<section id="course" class="page hidden"><button class="outline" onclick="go('tests')">← Back to courses</button><div class="panel"><div class="eyebrow">SAATHI NURSING ACADEMY</div><h1 id="courseTitle">Course</h1><div class="tabs"><button id="descTab" class="active" onclick="tab('description')">Description</button><button id="contentTab" onclick="tab('content')">Content</button></div><div id="description"><p>Exam-focused preparation designed to strengthen concepts, improve accuracy and build confidence.</p><ul class="list"><li>Exam-oriented MCQ questions</li><li>Chapter-wise and subject-wise practice</li><li>Full-length online mock tests</li><li>Previous-year-question-based practice</li><li>Clinical scenario-based questions</li><li>Daily practice and expected questions</li><li>Detailed solutions and concept explanations</li><li>Accuracy and score analysis</li></ul></div><div id="content" class="hidden"><ul class="list"><li>Subject-wise practice</li><li>Topic-wise practice</li><li>Full-length mock tests</li><li>PYQ-based practice</li><li>Detailed explanations</li></ul><p class="muted">Exact test counts and course validity will be displayed after the course content is uploaded and confirmed.</p></div><button class="buy" style="width:100%;margin-top:16px" onclick="payment(document.getElementById('courseTitle').textContent)">Buy Now</button></div></section>
+<section id="payment" class="page hidden"><button class="outline" onclick="go('tests')">← Back</button><div class="panel"><h1>Payment Options</h1><p id="payCourse" class="muted"></p><label><input type="radio" name="pay" checked> UPI</label><br><br><label><input type="radio" name="pay"> Debit / Credit Card</label><br><br><label><input type="radio" name="pay"> Net Banking</label><p class="notice">Payment gateway is not connected yet. No payment will be collected from this preview.</p><button class="buy" disabled style="width:100%;opacity:.55">Proceed to Payment (Unavailable)</button></div></section>
+<section id="dashboard" class="page hidden"><div class="eyebrow">STUDENT SPACE</div><h1>My Dashboard</h1><div class="panel"><div class="stats"><div class="stat"><b>—</b><small>Tests taken</small></div><div class="stat"><b>—</b><small>Accuracy</small></div><div class="stat"><b>—</b><small>Progress</small></div></div><p class="muted">Your personal statistics will appear after secure student login and live test integration.</p></div><div class="panel"><b>My Tests</b><p class="muted">No purchased tests are connected yet.</p></div></section>
+<section id="study" class="page hidden"><div class="eyebrow">LEARNING RESOURCES</div><h1>Study Material</h1><div class="panel"><h3>Study Material Library</h3><p class="muted">Notes, revision resources and learning material will be added here.</p></div><div class="panel"><h3>Last Minute Revision</h3><p>Quick Revision Notes • Important Questions • Exam Tips & Tricks • High Score Strategy</p><button class="outline" onclick="openCourse('Last Minute Revision')">Explore LMR</button></div></section>
+<section id="profile" class="page hidden"><div class="eyebrow">ACCOUNT</div><h1>Student Login</h1><div class="panel"><label>Email</label><input class="field" type="email" placeholder="Enter your email"><label>Password</label><input class="field" type="password" placeholder="Enter password"><label><input type="checkbox"> Show password</label><p><a href="#" onclick="alert('Password reset will be enabled after authentication setup.')">Forgot Password?</a></p><button class="buy" style="width:100%" onclick="alert('Student authentication is not connected yet.')">Login</button><button class="outline" style="width:100%;margin-top:10px" onclick="alert('Registration and email OTP will be enabled after backend setup.')">Create New Account</button></div><div class="panel"><b>Admin Access</b><p class="muted">Secure admin login will be configured separately.</p></div></section>
+</main><nav class="nav"><button class="active" data-page="home" onclick="go('home')"><b>⌂</b>Home</button><button data-page="tests" onclick="go('tests')"><b>▤</b>My Tests</button><button data-page="dashboard" onclick="go('dashboard')"><b>◫</b>Results</button><button data-page="study" onclick="go('study')"><b>▧</b>Study</button><button data-page="profile" onclick="go('profile')"><b>◉</b>Profile</button></nav>
 <script>
-const slides=[
-["Prepare. Practise. Succeed.","Take your nursing exam preparation to the next level."],
-["NORCET Preparation","Practise nursing questions and improve your confidence."],
-["Rajasthan CHO","Get ready with focused exam practice."],
-["Bihar CHO","Build your preparation with regular practice."],
-["RRB Nursing","Prepare for your Railway Nursing examination."],
-["Last Minute Revision","Revise important concepts before your exam."]
-];
-let current=0;
-setInterval(()=>{
- current=(current+1)%slides.length;
- document.getElementById("bannerTitle").textContent=slides[current][0];
- document.getElementById("bannerText").textContent=slides[current][1];
- document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active",i===current));
-},4000);
-</script>
-</body>
-</html>
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo(0,0)}
+function openCourse(n){document.getElementById('courseTitle').textContent=n;tab('description');go('course')}
+function tab(n){document.getElementById('description').classList.toggle('hidden',n!=='description');document.getElementById('content').classList.toggle('hidden',n!=='content');document.getElementById('descTab').classList.toggle('active',n==='description');document.getElementById('contentTab').classList.toggle('active',n==='content')}
+function payment(n){document.getElementById('payCourse').textContent=n;go('payment')}
+</script></body></html>
