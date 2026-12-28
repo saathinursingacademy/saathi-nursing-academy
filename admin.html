@@ -80,7 +80,7 @@ function showView(view){
 async function count(table){const r=await db.from(table).select("*",{count:"exact",head:true});return r.error?"—":(r.count??0)}
 function statCard(label,value,icon,note){return '<div class="stat"><div class="stat-top"><span>'+label+'</span><span class="stat-icon">'+icon+'</span></div><strong>'+value+'</strong><small>'+note+'</small></div>'}
 async function loadOverview(){
- $("view").innerHTML='<div class="welcome"><div><h2>Welcome to your Admin Dashboard</h2><p>Manage your academy, students and learning content from one place.</p></div><span class="welcome-tag">SECURE ADMIN AREA</span></div><div class="grid" id="stats"><div class="loading">Loading academy data…</div></div><section class="panel"><div class="panel-head"><div><h2>Recent Courses</h2><p class="panel-sub">Existing courses from your database</p></div><button class="btn" onclick="showView(\\'courses\\')">View all courses →</button></div><div id="recentCourses" class="loading">Loading courses…</div></section><div class="notice">First phase: Admin Panel foundation. Folder and test upload tools will be added after this stage.</div>';
+ $("view").innerHTML='<div class="welcome"><div><h2>Welcome to your Admin Dashboard</h2><p>Manage your academy, students and learning content from one place.</p></div><span class="welcome-tag">SECURE ADMIN AREA</span></div><div class="grid" id="stats"><div class="loading">Loading academy data…</div></div><section class="panel"><div class="panel-head"><div><h2>Recent Courses</h2><p class="panel-sub">Existing courses from your database</p></div><button class="btn" onclick="showView(\'courses\')">View all courses →</button></div><div id="recentCourses" class="loading">Loading courses…</div></section><div class="notice">First phase: Admin Panel foundation. Folder and test upload tools will be added after this stage.</div>';
  const names=["profiles","courses","tests","questions","enrollments","test_attempts"];
  const values=await Promise.all(names.map(count));
  const labels=[["Students","♙","Registered student profiles"],["Courses","▣","All academy courses"],["Test Series","▤","Tests created"],["Questions","☷","Question bank entries"],["Enrollments","🎓","Student course access"],["Test Attempts","▧","Student attempts"]];
@@ -103,8 +103,8 @@ async function loadList(view){
  };
  const cfg=configs[view];if(!cfg)return;
  $("view").innerHTML='<section class="panel"><div class="panel-head"><div><h2>'+cfg.title+'</h2><p class="panel-sub">'+cfg.sub+'</p></div><input id="tableSearch" class="search" placeholder="Search records…" oninput="filterRows()"></div><div id="tableData" class="loading">Loading records…</div></section>';
- let r=await db.from(cfg.table).select(cfg.select).order("created_at",{ascending:false}).limit(200);
- if(view==="enrollments")r=await db.from(cfg.table).select(cfg.select).order("enrolled_at",{ascending:false}).limit(200);
+ const orderColumn=view==="results"?"submitted_at":view==="enrollments"?"enrolled_at":"created_at";
+ const r=await db.from(cfg.table).select(cfg.select).order(orderColumn,{ascending:false}).limit(200);
  if(r.error){$("tableData").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  currentRows=r.data||[];renderRows(view,cfg,currentRows);
 }
