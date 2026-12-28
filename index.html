@@ -175,6 +175,7 @@ async function studentLogin(){
   if(data.user?.id==='152fa003-16b6-4112-a2d5-e449c9378f5b' && data.user?.email?.toLowerCase()==='saathinursingacademy@gmail.com' && data.user?.email_confirmed_at){
    const grant=await db.functions.invoke('grant-initial-admin',{body:{}});
    if(grant.error||!grant.data?.success)return showAuthMessage('Admin setup complete nahi hua: '+(grant.data?.error||grant.error?.message||'Please retry.'));
+   await db.auth.refreshSession();
    showAuthMessage('Admin role successfully activate ho gaya. Admin panel open ho raha hai.');
    location.assign('admin.html');
    return;
