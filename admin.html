@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b59"><title>Admin Panel | Saathi Nursing Academy</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102b59;--blue:#245bb0;--gold:#e6bd59;--ink:#172b4d;--muted:#687891;--bg:#f3f6fb;--line:#e3e9f2;--white:#fff;--green:#16835d;--red:#bd3d48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button,input{font:inherit}button{cursor:pointer}
+.admin-shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+.sidebar{background:linear-gradient(180deg,#0b2148,#12386e);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 7px 18px;border-bottom:1px solid #ffffff22}.brand-mark{width:44px;height:44px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:13px;box-shadow:inset 0 0 0 3px #ffffff18}.brand strong{font-size:13px;letter-spacing:.3px}.brand small{display:block;color:#e8cc82;font-size:9px;margin-top:4px;letter-spacing:.7px}
+.menu-label{font-size:10px;color:#9fb5d5;font-weight:800;letter-spacing:1.4px;padding:0 10px}
+.nav{display:grid;gap:5px}.nav button{width:100%;border:0;background:transparent;color:#dbe7f7;text-align:left;padding:12px 13px;border-radius:10px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:12px}.nav button:hover,.nav button.active{background:#ffffff18;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:19px;text-align:center;font-size:17px}
+.sidebar-foot{margin-top:auto;border-top:1px solid #ffffff22;padding:15px 7px 0}.admin-mini{display:flex;align-items:center;gap:10px;margin-bottom:14px}.avatar{width:35px;height:35px;border-radius:50%;background:#e7c46c;color:#102b59;display:grid;place-items:center;font-weight:900}.admin-mini b{display:block;font-size:12px}.admin-mini small{display:block;color:#b8cbe4;font-size:10px;margin-top:3px}.logout{width:100%;border:1px solid #ffffff35;background:#ffffff10;color:#fff;border-radius:9px;padding:10px;font-weight:700}
+.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:3}.topbar h1{font-size:18px;margin:0;color:#122e55}.topbar p{font-size:11px;color:var(--muted);margin:5px 0 0}.top-actions{display:flex;align-items:center;gap:9px}.top-actions button,.btn{border:1px solid #d7e0ec;background:#fff;color:#244875;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:750}.top-actions button.primary,.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.content{padding:27px 30px 50px;max-width:1450px;margin:auto}.welcome{background:linear-gradient(115deg,#102b59,#2864b3);border-radius:17px;padding:23px 25px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:21px;overflow:hidden;position:relative}.welcome:after{content:"";width:190px;height:190px;border:25px solid #ffffff13;border-radius:50%;position:absolute;right:8%;top:-95px}.welcome h2{font-size:21px;margin:0 0 7px;position:relative;z-index:1}.welcome p{font-size:12px;color:#dbe8fa;margin:0;position:relative;z-index:1}.welcome .welcome-tag{background:#ffffff19;border:1px solid #ffffff3b;color:#f3d98d;border-radius:30px;padding:8px 12px;font-size:10px;font-weight:800;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 5px 18px #102b5907}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:10px;background:#edf3fc;color:#255ca3;display:grid;place-items:center;font-size:17px}.stat strong{display:block;font-size:27px;color:#163b70;margin:12px 0 4px}.stat small{font-size:10px;color:#8a97aa}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:17px;box-shadow:0 5px 18px #102b5906}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:15px;margin:0}.panel-sub{font-size:11px;color:var(--muted);margin:5px 0 0}.search{border:1px solid #d9e1ed;background:#fff;border-radius:9px;padding:10px 12px;font-size:12px;min-width:210px;outline:none}.search:focus{border-color:#4e7fbd}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:590px}th{text-align:left;background:#f7f9fc;color:#718097;font-size:10px;letter-spacing:.5px;padding:11px 12px;font-weight:800}td{padding:12px;border-top:1px solid #edf0f5;font-size:12px;color:#314967}td b{color:#18385f}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}.pill.draft{background:#fff5dc;color:#966a10}.pill.live{background:#e5f6ef;color:#13744f}.pill.neutral{background:#eef2f7;color:#5c6c81}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:#314967;margin-bottom:6px}.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#775b1b;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-top:15px}.error{background:#fff0f0;color:#a32d38;border:1px solid #f2caca;padding:12px;border-radius:10px;font-size:12px;margin-bottom:12px}.loading{color:var(--muted);font-size:12px;padding:18px}.mobile-menu{display:none}
+@media(max-width:900px){.admin-shell{grid-template-columns:205px minmax(0,1fr)}.sidebar{padding:18px 10px}.content{padding:20px 18px}.topbar{padding:0 18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.admin-shell{display:block}.sidebar{position:fixed;z-index:8;left:-270px;top:0;width:250px;transition:left .2s}.sidebar.open{left:0;box-shadow:20px 0 40px #081c3b45}.mobile-menu{display:inline-flex}.topbar{height:66px;padding:0 14px}.topbar h1{font-size:15px}.content{padding:15px 12px 35px}.welcome{padding:18px;align-items:flex-start}.welcome h2{font-size:18px}.welcome-tag{display:none}.grid{gap:9px}.stat{padding:13px}.stat strong{font-size:23px}.panel{padding:14px}.panel-head{align-items:flex-start;flex-direction:column}.search{width:100%;min-width:0}}
+</style>
+</head>
+<body>
+<div id="access" class="loading">Checking secure admin access…</div>
+<div id="app" class="admin-shell" style="display:none">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">SNA</div><div><strong>SAATHI NURSING</strong><small>YOUR NURSING SUCCESS PARTNER</small></div></div>
+ <div class="menu-label">ADMINISTRATION</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-view="overview" onclick="showView('overview')"><span class="ico">▦</span>Dashboard</button>
+  <button data-view="students" onclick="showView('students')"><span class="ico">♙</span>Students</button>
+  <button data-view="courses" onclick="showView('courses')"><span class="ico">▣</span>Courses</button>
+  <button data-view="tests" onclick="showView('tests')"><span class="ico">▤</span>Test Series</button>
+  <button data-view="questions" onclick="showView('questions')"><span class="ico">☷</span>Question Bank</button>
+  <button data-view="results" onclick="showView('results')"><span class="ico">🏆</span>Results</button>
+  <button data-view="enrollments" onclick="showView('enrollments')"><span class="ico">🎓</span>Enrollments</button>
+ </nav>
+ <div class="sidebar-foot"><div class="admin-mini"><div class="avatar">A</div><div><b id="adminName">Academy Admin</b><small id="adminEmail">Authorized account</small></div></div><button class="logout" onclick="logout()">↪ &nbsp; Sign out</button></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="top-actions mobile-menu" onclick="toggleSidebar()">☰</button><div><h1 id="pageTitle">Dashboard Overview</h1><p>Saathi Nursing Academy · Admin workspace</p></div></div><div class="top-actions"><button onclick="refreshCurrent()">↻ Refresh</button><button class="primary" onclick="showView('courses')">Manage Courses</button></div></header>
+ <div class="content" id="view">
+  <div class="welcome"><div><h2>Welcome to your Admin Dashboard</h2><p>Manage your academy, students and learning content from one place.</p></div><span class="welcome-tag">SECURE ADMIN AREA</span></div>
+  <div class="grid" id="stats"><div class="loading">Loading academy data…</div></div>
+  <section class="panel"><div class="panel-head"><div><h2>Recent Courses</h2><p class="panel-sub">Existing courses from your database</p></div><button class="btn" onclick="showView('courses')">View all courses →</button></div><div id="recentCourses" class="loading">Loading courses…</div></section>
+  <div class="notice">This is the first Admin Panel foundation. Course folders and test uploads will be added in the next step, one by one. Existing student-facing pages remain separate.</div>
+ </div>
+</main>
+</div>
+<script>
+const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentView="overview",currentRows=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function setAccessError(message){$("access").innerHTML='<div style="max-width:520px;margin:12vh auto;background:white;padding:28px;border:1px solid #e3e9f2;border-radius:16px;color:#172b4d"><h2 style="margin-top:0">Admin access required</h2><p style="color:#687891;line-height:1.6">'+esc(message)+'</p><a href="index.html#admin" style="display:inline-block;background:#102b59;color:white;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700">Return to Admin Login</a></div>';}
+async function boot(){
+ try{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){location.replace("index.html#admin");return;}
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();setAccessError("This account does not have the required admin role. Ask the project owner to authorize the correct admin account.");return;}
+  $("adminName").textContent=user.user_metadata?.full_name||user.email?.split("@")[0]||"Academy Admin";
+  $("adminEmail").textContent=user.email||"Authorized account";
+  $("access").style.display="none";$("app").style.display="grid";
+  await loadOverview();
+ }catch(e){setAccessError(e.message||"Could not verify your admin session.");}
+}
+function toggleSidebar(){$("sidebar").classList.toggle("open")}
+function showView(view){
+ currentView=view;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ $("sidebar").classList.remove("open");
+ const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
+ $("pageTitle").textContent=titles[view]||"Admin Panel";
+ if(view==="overview")loadOverview();else loadList(view);
+}
+async function count(table){const r=await db.from(table).select("*",{count:"exact",head:true});return r.error?"—":(r.count??0)}
+function statCard(label,value,icon,note){return '<div class="stat"><div class="stat-top"><span>'+label+'</span><span class="stat-icon">'+icon+'</span></div><strong>'+value+'</strong><small>'+note+'</small></div>'}
+async function loadOverview(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Welcome to your Admin Dashboard</h2><p>Manage your academy, students and learning content from one place.</p></div><span class="welcome-tag">SECURE ADMIN AREA</span></div><div class="grid" id="stats"><div class="loading">Loading academy data…</div></div><section class="panel"><div class="panel-head"><div><h2>Recent Courses</h2><p class="panel-sub">Existing courses from your database</p></div><button class="btn" onclick="showView(\\'courses\\')">View all courses →</button></div><div id="recentCourses" class="loading">Loading courses…</div></section><div class="notice">First phase: Admin Panel foundation. Folder and test upload tools will be added after this stage.</div>';
+ const names=["profiles","courses","tests","questions","enrollments","test_attempts"];
+ const values=await Promise.all(names.map(count));
+ const labels=[["Students","♙","Registered student profiles"],["Courses","▣","All academy courses"],["Test Series","▤","Tests created"],["Questions","☷","Question bank entries"],["Enrollments","🎓","Student course access"],["Test Attempts","▧","Student attempts"]];
+ $("stats").innerHTML=labels.map((x,i)=>statCard(x[0],values[i],x[1],x[2])).join("");
+ const r=await db.from("courses").select("id,title,category,price_inr,is_published,created_at").order("created_at",{ascending:false}).limit(6);
+ $("recentCourses").innerHTML=r.error?'<div class="error">'+esc(r.error.message)+'</div>':courseTable(r.data||[]);
+}
+function courseTable(rows){
+ if(!rows.length)return '<div class="empty"><strong>No courses found</strong>Courses will appear here when they are added.</div>';
+ return '<div class="table-wrap"><table><thead><tr><th>COURSE</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td></tr>').join("")+'</tbody></table></div>';
+}
+async function loadList(view){
+ const configs={
+ students:{table:"profiles",select:"id,full_name,state,nursing_qualification,created_at",title:"Registered students",sub:"Student profile records",empty:"No student profiles found."},
+ courses:{table:"courses",select:"id,title,category,price_inr,is_published,created_at",title:"Academy courses",sub:"Current course catalogue",empty:"No courses found."},
+ tests:{table:"tests",select:"id,title,subject,test_type,duration_minutes,is_published,created_at",title:"Test series",sub:"Tests currently stored in the database",empty:"No tests created yet. We will build test upload tools after the folder structure step."},
+ questions:{table:"questions",select:"id,question_text,correct_option,marks,created_at",title:"Question bank",sub:"MCQ records",empty:"No questions added yet."},
+ results:{table:"test_attempts",select:"id,user_id,test_id,score,status,submitted_at",title:"Test attempts and results",sub:"Student test performance records",empty:"No test attempts yet."},
+ enrollments:{table:"enrollments",select:"id,user_id,course_id,status,access_type,enrolled_at",title:"Course enrollments",sub:"Student access records",empty:"No enrollments found or admin read permission is not enabled."}
+ };
+ const cfg=configs[view];if(!cfg)return;
+ $("view").innerHTML='<section class="panel"><div class="panel-head"><div><h2>'+cfg.title+'</h2><p class="panel-sub">'+cfg.sub+'</p></div><input id="tableSearch" class="search" placeholder="Search records…" oninput="filterRows()"></div><div id="tableData" class="loading">Loading records…</div></section>';
+ let r=await db.from(cfg.table).select(cfg.select).order("created_at",{ascending:false}).limit(200);
+ if(view==="enrollments")r=await db.from(cfg.table).select(cfg.select).order("enrolled_at",{ascending:false}).limit(200);
+ if(r.error){$("tableData").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ currentRows=r.data||[];renderRows(view,cfg,currentRows);
+}
+function renderRows(view,cfg,rows){
+ if(!rows.length){$("tableData").innerHTML='<div class="empty"><strong>'+cfg.empty+'</strong></div>';return;}
+ let heads=[],cells;
+ if(view==="students"){heads=["STUDENT","STATE","QUALIFICATION","REGISTERED"];cells=x=>'<td><b>'+esc(x.full_name||"Unnamed student")+'</b><div style="font-size:10px;color:#8491a4;margin-top:4px">'+esc(x.id).slice(0,8)+'…</div></td><td>'+esc(x.state||"—")+'</td><td>'+esc(x.nursing_qualification||"—")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString():"—")+'</td>';}
+ else if(view==="courses"){heads=["COURSE","CATEGORY","PRICE","VISIBILITY"];cells=x=>'<td><b>'+esc(x.title)+'</b></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td>';}
+ else if(view==="tests"){heads=["TEST","SUBJECT","TYPE","DURATION","STATUS"];cells=x=>'<td><b>'+esc(x.title)+'</b></td><td>'+esc(x.subject||"—")+'</td><td>'+esc(x.test_type)+'</td><td>'+esc(x.duration_minutes)+' min</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td>';}
+ else if(view==="questions"){heads=["QUESTION","CORRECT OPTION","MARKS"];cells=x=>'<td><b>'+esc(x.question_text).slice(0,150)+'</b></td><td>'+esc(x.correct_option)+'</td><td>'+esc(x.marks)+'</td>';}
+ else if(view==="results"){heads=["STUDENT ID","TEST ID","SCORE","STATUS","SUBMITTED"];cells=x=>'<td>'+esc(x.user_id).slice(0,8)+'…</td><td>'+esc(x.test_id).slice(0,8)+'…</td><td>'+esc(x.score??"—")+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.submitted_at?new Date(x.submitted_at).toLocaleDateString():"—")+'</td>';}
+ else {heads=["STUDENT ID","COURSE ID","ACCESS","STATUS","ENROLLED"];cells=x=>'<td>'+esc(x.user_id).slice(0,8)+'…</td><td>'+esc(x.course_id).slice(0,8)+'…</td><td>'+esc(x.access_type)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.enrolled_at?new Date(x.enrolled_at).toLocaleDateString():"—")+'</td>';}
+ $("tableData").innerHTML='<div class="table-wrap"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody id="tableBody">'+rows.map(x=>'<tr>'+cells(x)+'</tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' record(s), maximum 200.</div>';
+}
+function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));const cfg={students:{empty:"No matching students."},courses:{empty:"No matching courses."},tests:{empty:"No matching tests."},questions:{empty:"No matching questions."},results:{empty:"No matching results."},enrollments:{empty:"No matching enrollments."}}[currentView];renderRows(currentView,cfg,rows);}
+function refreshCurrent(){if(currentView==="overview")loadOverview();else loadList(currentView);}
+async function logout(){await db.auth.signOut();location.replace("index.html");}
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")location.replace("index.html");});
+boot();
+</script>
+</body></html>
