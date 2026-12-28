@@ -61,6 +61,25 @@
 .course-hint{font-size:10px;color:#7b8aa0;line-height:1.5}
 @media(max-width:650px){.course-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.course-form{grid-template-columns:1fr}.course-field.full,.course-form-actions{grid-column:auto}.course-toolbar .search{flex-basis:100%}}
 
+.course-builder{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.course-builder h3{font-size:14px;margin:0 0 6px}
+.course-builder-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.chapter-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px;background:#fbfcfe}
+.chapter-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chapter-title{font-size:12px;font-weight:800;color:#18385f}
+.content-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e9eef5;padding:10px 0;font-size:11px}
+.content-item:first-child{margin-top:10px}
+.content-item small{display:block;color:#8190a4;margin-top:3px}
+.content-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:#f5f8fc;border-radius:10px;padding:12px;margin-top:10px}
+.content-form input,.content-form select{min-width:0;width:100%;border:1px solid #d9e1ed;border-radius:8px;padding:9px;font:inherit;font-size:11px;background:#fff}
+.content-form .wide{grid-column:1/-1}
+.banner-preview{max-width:100%;max-height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.course-preview-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0;background:#fff}
+.course-preview-card img{width:100%;max-height:190px;object-fit:cover;display:block}
+.course-preview-body{padding:13px}
+@media(max-width:650px){.content-form{grid-template-columns:1fr}.content-form .wide{grid-column:auto}.chapter-top{align-items:flex-start}}
+
+
 </style>
 </head>
 <body>
@@ -164,12 +183,13 @@ function renderRows(view,cfg,rows){
 }
 
 
-let courseRows=[],courseStatusFilter="all",courseCategoryFilter="all",courseEditId=null;
+let courseRows=[],courseStatusFilter="all",courseCategoryFilter="all",courseEditId=null,courseBannerObjectUrl=null;
 function slugifyCourse(value){return String(value||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70);}
+function safeFileName(value){return String(value||"file").toLowerCase().replace(/[^a-z0-9._-]+/g,"-").replace(/-+/g,"-").slice(-90);}
 async function loadCourses(){
- $("view").innerHTML='<div class="welcome"><div><h2>Course Management</h2><p>Create courses, manage pricing and control what students can see.</p></div><span class="welcome-tag">ADMIN CONTROL</span></div><div class="grid course-stats" id="courseStats"><div class="loading">Loading course summary…</div></div><section class="panel"><div class="panel-head"><div><h2 id="courseFormHeading">Add New Course</h2><p class="panel-sub">Enter course details and choose whether to publish now or save as draft.</p></div><button class="btn" id="courseCancelBtn" style="display:none" onclick="resetCourseForm()">Cancel edit</button></div><div id="courseMessage"></div><form id="courseForm" class="course-form" onsubmit="event.preventDefault();saveCourse(false)"><div class="course-field"><label for="courseTitle">Course Name *</label><input id="courseTitle" required maxlength="120" placeholder="e.g. NORCET Complete Course"></div><div class="course-field"><label for="courseCategory">Category *</label><input id="courseCategory" required maxlength="80" list="courseCategories" placeholder="Choose or type category"><datalist id="courseCategories"><option value="NORCET"><option value="Nursing Officer"><option value="Rajasthan CHO"><option value="Bihar CHO"><option value="RRB Nursing"><option value="Revision"><option value="Free"></datalist></div><div class="course-field"><label for="coursePrice">Course Price (₹) *</label><input id="coursePrice" type="number" min="0" step="1" required value="0" placeholder="0"></div><div class="course-field"><label for="courseOriginalPrice">Original Price (₹)</label><input id="courseOriginalPrice" type="number" min="0" step="1" placeholder="Optional"></div><div class="course-field full"><label for="courseDescription">Course Description</label><textarea id="courseDescription" maxlength="2000" placeholder="What will students learn in this course?"></textarea></div><div class="course-field full"><div class="course-hint">Slug is generated automatically for new courses. Existing course slugs stay unchanged while editing. Thumbnail upload is not included yet because the current courses table has no image field or configured course-image storage.</div></div><div class="course-form-actions"><button class="btn primary" type="submit">Save as Draft</button><button class="btn" type="button" onclick="saveCourse(true)">Save &amp; Publish</button><button class="btn" type="button" onclick="resetCourseForm()">Clear</button></div></form></section><section class="panel"><div class="panel-head"><div><h2>All Courses</h2><p class="panel-sub">Search, filter, edit and change course visibility.</p></div><div class="course-toolbar"><input id="courseSearch" class="search" placeholder="Search courses…" oninput="renderCourses()"><select id="courseCategoryFilter" class="search" style="min-width:150px" onchange="renderCourses()"><option value="all">All categories</option></select><button class="course-filter active" data-course-status="all" onclick="setCourseStatus(&quot;all&quot;)">All</button><button class="course-filter" data-course-status="published" onclick="setCourseStatus(&quot;published&quot;)">Published</button><button class="course-filter" data-course-status="draft" onclick="setCourseStatus(&quot;draft&quot;)">Draft</button></div></div><div id="courseTable" class="loading">Loading courses…</div></section><div class="notice">Published courses become visible to students through the existing course visibility rule. Payment collection and image uploads are separate future integrations; this page currently manages course records only.</div>';
- const r=await db.from("courses").select("id,slug,title,description,category,price_inr,original_price_inr,discount_percent,is_published,created_at").order("created_at",{ascending:false}).limit(500);
- if(r.error){$("courseStats").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';$("courseTable").innerHTML="";return;}
+ $("view").innerHTML='<div class="welcome"><div><h2>Course Management</h2><p>Add course details, banner image, chapters and all learning content in one place.</p></div><span class="welcome-tag">COURSE BUILDER</span></div><div class="grid course-stats" id="courseStats"><div class="loading">Loading course summary…</div></div><section class="panel"><div class="panel-head"><div><h2 id="courseFormHeading">Add New Course</h2><p class="panel-sub">Complete course details, upload its banner and build the content list below.</p></div><button class="btn" id="courseCancelBtn" style="display:none" onclick="resetCourseForm()">Cancel edit</button></div><div id="courseMessage"></div><form id="courseForm" class="course-form" onsubmit="event.preventDefault();saveCourse(false)"><div class="course-field"><label for="courseTitle">Course Name *</label><input id="courseTitle" required maxlength="120" placeholder="e.g. NORCET Complete Course"></div><div class="course-field"><label for="courseCategory">Category *</label><input id="courseCategory" required maxlength="80" list="courseCategories" placeholder="Choose or type category"><datalist id="courseCategories"><option value="NORCET"><option value="Nursing Officer"><option value="Rajasthan CHO"><option value="Bihar CHO"><option value="RRB Nursing"><option value="Revision"><option value="Free"></datalist></div><div class="course-field"><label for="coursePrice">Course Price (₹) *</label><input id="coursePrice" type="number" min="0" step="1" required value="0" placeholder="0"></div><div class="course-field"><label for="courseOriginalPrice">Original Price (₹)</label><input id="courseOriginalPrice" type="number" min="0" step="1" placeholder="Optional"></div><div class="course-field full"><label for="courseDescription">Course Description</label><textarea id="courseDescription" maxlength="2000" placeholder="What will students learn in this course?"></textarea></div><div class="course-field full"><label for="courseBanner">Course Banner Image</label><input id="courseBanner" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewCourseBanner()"><div class="course-hint">JPG, PNG or WebP · Maximum 5 MB</div><div id="courseBannerPreviewWrap"></div></div><div class="course-field full"><div class="course-hint">Course URL slug is generated automatically. Save the course first, then add chapters, PDFs, videos, notes and tests in the Course Content section.</div></div><div class="course-form-actions"><button class="btn primary" type="submit">Save as Draft</button><button class="btn" type="button" onclick="saveCourse(true)">Save &amp; Publish</button><button class="btn" type="button" onclick="resetCourseForm()">Clear</button></div></form><div id="courseBuilder" class="course-builder" style="display:none"></div></section><section class="panel"><div class="panel-head"><div><h2>Course List</h2><p class="panel-sub">Search, filter, edit and change course visibility.</p></div><div class="course-toolbar"><input id="courseSearch" class="search" placeholder="Search courses…" oninput="renderCourses()"><select id="courseCategoryFilter" class="search" style="min-width:150px" onchange="renderCourses()"><option value="all">All categories</option></select><button class="course-filter active" data-course-status="all" onclick="setCourseStatus(&quot;all&quot;)">All</button><button class="course-filter" data-course-status="published" onclick="setCourseStatus(&quot;published&quot;)">Published</button><button class="course-filter" data-course-status="draft" onclick="setCourseStatus(&quot;draft&quot;)">Draft</button></div></div><div id="courseTable" class="loading">Loading courses…</div></section>';
+ const r=await db.from("courses").select("id,slug,title,description,category,price_inr,original_price_inr,discount_percent,is_published,banner_url,created_at").order("created_at",{ascending:false}).limit(500);
+ if(r.error){$("courseStats").innerHTML='<div class="error">'+esc(r.error.message)+'</div>'; $("courseTable").innerHTML="";return;}
  courseRows=r.data||[];renderCourseStats();renderCourses();
 }
 function renderCourseStats(){
@@ -180,41 +200,105 @@ function renderCourseStats(){
 function setCourseStatus(value){courseStatusFilter=value;document.querySelectorAll("[data-course-status]").forEach(b=>b.classList.toggle("active",b.dataset.courseStatus===value));renderCourses();}
 function renderCourses(){
  if(!$("courseTable"))return;
- const q=($("courseSearch")?.value||"").trim().toLowerCase();
- const selectedCategory=$("courseCategoryFilter")?.value||"all";
+ const q=($("courseSearch")?.value||"").trim().toLowerCase(),selectedCategory=$("courseCategoryFilter")?.value||"all";
  const rows=courseRows.filter(x=>(selectedCategory==="all"||x.category===selectedCategory)&&(courseStatusFilter==="all"||(courseStatusFilter==="published"&&x.is_published)||(courseStatusFilter==="draft"&&!x.is_published))&&[x.title,x.slug,x.category,x.description].join(" ").toLowerCase().includes(q));
  if(!rows.length){$("courseTable").innerHTML='<div class="empty"><strong>No matching courses</strong>Try another search or add a new course above.</div>';return;}
- $("courseTable").innerHTML='<div class="table-wrap"><table style="min-width:780px"><thead><tr><th>COURSE</th><th>CATEGORY</th><th>PRICE</th><th>ORIGINAL PRICE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div style="font-size:10px;color:#8491a4;margin-top:4px">'+esc(x.slug)+'</div></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td>'+(x.original_price_inr==null?"—":"₹"+esc(x.original_price_inr))+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td><td><div class="course-row-actions"><button onclick="editCourse(\''+esc(x.id)+'\')">Edit</button><button onclick="toggleCoursePublish(\''+esc(x.id)+'\')">'+(x.is_published?"Unpublish":"Publish")+'</button><button class="danger" onclick="deleteCourse(\''+esc(x.id)+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' of '+courseRows.length+' course(s).</div>';
+ $("courseTable").innerHTML='<div class="table-wrap"><table style="min-width:820px"><thead><tr><th>COURSE</th><th>CATEGORY</th><th>PRICE</th><th>ORIGINAL PRICE</th><th>STATUS</th><th>CONTENT</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div style="font-size:10px;color:#8491a4;margin-top:4px">'+esc(x.slug)+'</div></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td>'+(x.original_price_inr==null?"—":"₹"+esc(x.original_price_inr))+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td><td>'+(x.banner_url?'<span class="pill live">Banner</span> ':"")+'<span class="pill neutral">Manage</span></td><td><div class="course-row-actions"><button onclick="editCourse(\''+esc(x.id)+'\')">Edit / Content</button><button onclick="toggleCoursePublish(\''+esc(x.id)+'\')">'+(x.is_published?"Unpublish":"Publish")+'</button><button class="danger" onclick="deleteCourse(\''+esc(x.id)+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' of '+courseRows.length+' course(s).</div>';
+}
+function previewCourseBanner(){
+ const file=$("courseBanner")?.files?.[0],wrap=$("courseBannerPreviewWrap");if(!wrap)return;
+ if(courseBannerObjectUrl)URL.revokeObjectURL(courseBannerObjectUrl);
+ courseBannerObjectUrl=null;
+ if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){wrap.innerHTML='<div class="error">Choose JPG, PNG or WebP under 5 MB.</div>';$("courseBanner").value="";return;}courseBannerObjectUrl=URL.createObjectURL(file);wrap.innerHTML='<img class="banner-preview" src="'+courseBannerObjectUrl+'" alt="Selected course banner">';}
+ else wrap.innerHTML="";
 }
 function resetCourseForm(){
- courseEditId=null;$("courseForm").reset();$("coursePrice").value="0";$("courseFormHeading").textContent="Add New Course";$("courseCancelBtn").style.display="none";$("courseMessage").innerHTML="";
+ courseEditId=null;$("courseForm").reset();$("coursePrice").value="0";$("courseFormHeading").textContent="Add New Course";$("courseCancelBtn").style.display="none";$("courseMessage").innerHTML="";$("courseBuilder").style.display="none";$("courseBuilder").innerHTML="";$("courseBannerPreviewWrap").innerHTML="";
+ if(courseBannerObjectUrl){URL.revokeObjectURL(courseBannerObjectUrl);courseBannerObjectUrl=null;}
 }
-function editCourse(id){
+async function editCourse(id){
  const x=courseRows.find(row=>row.id===id);if(!x)return;courseEditId=id;
- $("courseTitle").value=x.title||"";$("courseCategory").value=x.category||"";$("coursePrice").value=x.price_inr??0;$("courseOriginalPrice").value=x.original_price_inr??"";$("courseDescription").value=x.description||"";
- $("courseFormHeading").textContent="Edit Course";$("courseCancelBtn").style.display="inline-flex";$("courseMessage").innerHTML='<div class="notice">Editing: '+esc(x.title)+'. Saving will keep its existing URL slug and current publish status unless you choose Save &amp; Publish.</div>';
- $("courseForm").scrollIntoView({behavior:"smooth",block:"center"});
+ $("courseTitle").value=x.title||"";$("courseCategory").value=x.category||"";$("coursePrice").value=x.price_inr??0;$("courseOriginalPrice").value=x.original_price_inr??"";$("courseDescription").value=x.description||"";$("courseBanner").value="";
+ $("courseBannerPreviewWrap").innerHTML=x.banner_url?'<img class="banner-preview" src="'+esc(x.banner_url)+'" alt="Current course banner">':'<div class="course-hint">No banner uploaded yet.</div>';
+ $("courseFormHeading").textContent="Edit Course";$("courseCancelBtn").style.display="inline-flex";$("courseMessage").innerHTML='<div class="notice">Editing: '+esc(x.title)+'. Save changes above, then manage its chapters and content below.</div>';
+ $("courseForm").scrollIntoView({behavior:"smooth",block:"center"});await loadCourseBuilder(id);
 }
 async function saveCourse(publishNow){
- const title=$("courseTitle").value.trim(),category=$("courseCategory").value.trim(),price=Number($("coursePrice").value),originalRaw=$("courseOriginalPrice").value.trim(),original=originalRaw===""?null:Number(originalRaw),description=$("courseDescription").value.trim();
+ const title=$("courseTitle").value.trim(),category=$("courseCategory").value.trim(),price=Number($("coursePrice").value),originalRaw=$("courseOriginalPrice").value.trim(),original=originalRaw===""?null:Number(originalRaw),description=$("courseDescription").value.trim(),bannerFile=$("courseBanner").files?.[0]||null;
  if(!title||!category||!Number.isInteger(price)||price<0||(original!==null&&(!Number.isInteger(original)||original<0))){$("courseMessage").innerHTML='<div class="error">Please enter a valid course name, category and non-negative whole-number prices.</div>';return;}
+ if(bannerFile&&(!["image/jpeg","image/png","image/webp"].includes(bannerFile.type)||bannerFile.size>5*1024*1024)){$("courseMessage").innerHTML='<div class="error">Banner must be JPG, PNG or WebP under 5 MB.</div>';return;}
  const existing=courseEditId?courseRows.find(x=>x.id===courseEditId):null;
  const payload={title,category,price_inr:price,original_price_inr:original,discount_percent:original&&original>0?Math.max(0,Math.round((original-price)/original*100)):0,description:description||null,is_published:publishNow?true:(existing?existing.is_published:false)};
  if(!existing){payload.slug=slugifyCourse(title);if(!payload.slug){$("courseMessage").innerHTML='<div class="error">Please use a course name with letters or numbers.</div>';return;}}
- const buttons=$("courseForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);
- $("courseMessage").innerHTML='<div class="loading">Saving course securely…</div>';
+ const buttons=$("courseForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("courseMessage").innerHTML='<div class="loading">Saving course securely…</div>';
  let result=existing?await db.from("courses").update(payload).eq("id",existing.id).select("id").maybeSingle():await db.from("courses").insert(payload).select("id").maybeSingle();
- buttons.forEach(b=>b.disabled=false);
- if(result.error){$("courseMessage").innerHTML='<div class="error">'+esc(result.error.message)+(result.error.code==="23505"?" · This course URL slug already exists. Edit the existing course or use a different name.":"")+'</div>';return;}
- if(!result.data){$("courseMessage").innerHTML='<div class="error">No course was changed. Please refresh and verify your admin access.</div>';return;}
- $("courseMessage").innerHTML='<div class="notice">Course saved successfully.</div>';resetCourseForm();await loadCourses();
+ if(result.error||!result.data){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">'+esc(result.error?.message||"No course was changed. Refresh and verify admin access.")+(result.error?.code==="23505"?" · This course URL slug already exists.":"")+'</div>';return;}
+ const savedId=result.data.id;
+ if(bannerFile){
+  const ext=bannerFile.name.split(".").pop().toLowerCase(),path=savedId+"/"+Date.now()+"."+safeFileName(ext);
+  const up=await db.storage.from("course-banners").upload(path,bannerFile,{contentType:bannerFile.type,upsert:false});
+  if(up.error){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">Course saved, but banner upload failed: '+esc(up.error.message)+'. Edit the course and retry the banner.</div>';return;}
+  const pub=db.storage.from("course-banners").getPublicUrl(path);
+  const upd=await db.from("courses").update({banner_url:pub.data.publicUrl}).eq("id",savedId).select("id").maybeSingle();
+  if(upd.error){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">Banner uploaded but course image link could not be saved: '+esc(upd.error.message)+'</div>';return;}
+ }
+ buttons.forEach(b=>b.disabled=false);await loadCourses();await editCourse(savedId);
+ $("courseMessage").innerHTML='<div class="notice">Course saved. Now add its chapters, PDFs, video links, notes and tests in the Course Content section.</div>';
+}
+async function loadCourseBuilder(courseId){
+ const builder=$("courseBuilder");if(!builder)return;builder.style.display="block";builder.innerHTML='<div class="loading">Loading chapters and content…</div>';
+ const cr=await db.from("course_chapters").select("id,title,description,sort_order,is_published").eq("course_id",courseId).order("sort_order",{ascending:true});
+ if(cr.error){builder.innerHTML='<div class="error">Could not load course chapters: '+esc(cr.error.message)+'</div>';return;}
+ const chapters=cr.data||[],ids=chapters.map(x=>x.id);let contents=[];
+ if(ids.length){const rr=await db.from("course_contents").select("id,chapter_id,title,content_type,file_path,external_url,sort_order,is_preview").in("chapter_id",ids).order("sort_order",{ascending:true});if(rr.error){builder.innerHTML='<div class="error">Could not load course content: '+esc(rr.error.message)+'</div>';return;}contents=rr.data||[];}
+ const course=courseRows.find(x=>x.id===courseId);
+ let html='<div class="course-builder-head"><div><h3>Course Content List</h3><p class="panel-sub">Add chapters and put PDFs, video links, notes or practice tests inside each chapter.</p></div><span class="pill live">'+chapters.length+' Chapters</span></div>';
+ html+='<div class="course-preview-card">'+(course?.banner_url?'<img src="'+esc(course.banner_url)+'" alt="Course banner">':'')+'<div class="course-preview-body"><b>'+esc(course?.title||"Course Preview")+'</b><p class="panel-sub">'+esc(course?.description||"No course description added yet.")+'</p><strong style="color:#245bb0">₹'+esc(course?.price_inr??0)+'</strong></div></div>';
+ html+='<div class="course-field"><label for="newChapterTitle">Add Chapter / Module</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newChapterTitle" maxlength="140" placeholder="e.g. Fundamentals of Nursing" style="flex:1;min-width:180px;border:1px solid #d9e1ed;border-radius:9px;padding:10px;font:inherit;font-size:12px"><button class="btn primary" type="button" onclick="addCourseChapter(\''+courseId+'\')">+ Add Chapter</button></div></div>';
+ if(!chapters.length)html+='<div class="empty"><strong>No chapters added yet</strong>Add the first chapter above. Course content will be arranged chapter-wise.</div>';
+ chapters.forEach((ch,index)=>{
+  const items=contents.filter(c=>c.chapter_id===ch.id);
+  html+='<div class="chapter-card"><div class="chapter-top"><div><div class="chapter-title">'+(index+1)+'. '+esc(ch.title)+'</div><div class="course-hint">'+items.length+' content item(s)</div></div><div class="course-row-actions"><button type="button" onclick="toggleContentForm(\''+ch.id+'\')">+ Add Content</button><button class="danger" type="button" onclick="deleteCourseChapter(\''+ch.id+'\',\''+courseId+'\')">Delete Chapter</button></div></div>';
+  if(items.length){items.forEach(it=>{const src=it.file_path?"Private file uploaded":it.external_url||"No source";html+='<div class="content-item"><div><b>'+esc(it.title)+'</b><small>'+esc(it.content_type.toUpperCase())+' · '+esc(src)+'</small></div><button class="course-filter" type="button" onclick="deleteCourseContent(\''+it.id+'\',\''+courseId+'\')">Remove</button></div>';});}
+  else html+='<div class="course-hint" style="margin-top:10px">No content in this chapter yet.</div>';
+  html+='<div id="contentForm-'+ch.id+'" class="content-form" style="display:none"><input id="contentTitle-'+ch.id+'" class="wide" maxlength="140" placeholder="Content title"><select id="contentType-'+ch.id+'" onchange="updateContentSource(\''+ch.id+'\')"><option value="pdf">PDF</option><option value="notes">Notes file</option><option value="video">Video link</option><option value="test">Practice test link</option></select><input id="contentFile-'+ch.id+'" type="file" accept=".pdf,.txt,.mp4,.webm"><input id="contentUrl-'+ch.id+'" type="url" placeholder="Paste video / test URL" style="display:none"><label class="wide" style="display:flex;align-items:center;gap:7px;font-size:11px"><input id="contentPreview-'+ch.id+'" type="checkbox" style="width:auto"> Free preview item</label><div class="wide" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="saveChapterContent(\''+ch.id+'\',\''+courseId+'\')">Save Content</button><button class="btn" type="button" onclick="toggleContentForm(\''+ch.id+'\')">Cancel</button></div></div></div>';
+ });
+ builder.innerHTML=html;
+}
+function toggleContentForm(chapterId){const el=$("contentForm-"+chapterId);if(el)el.style.display=el.style.display==="none"?"grid":"none";}
+function updateContentSource(chapterId){const type=$("contentType-"+chapterId)?.value,file=$("contentFile-"+chapterId),url=$("contentUrl-"+chapterId);if(!file||!url)return;const isLink=type==="video"||type==="test";file.style.display=isLink?"none":"block";url.style.display=isLink?"block":"none";file.required=!isLink;url.required=isLink;}
+async function addCourseChapter(courseId){
+ const title=$("newChapterTitle")?.value.trim();if(!title){alert("Enter a chapter name first.");return;}
+ const count=await db.from("course_chapters").select("id",{count:"exact",head:true}).eq("course_id",courseId);
+ const r=await db.from("course_chapters").insert({course_id:courseId,title,sort_order:count.count||0}).select("id").maybeSingle();
+ if(r.error){alert("Could not add chapter: "+r.error.message);return;}await loadCourseBuilder(courseId);
+}
+async function saveChapterContent(chapterId,courseId){
+ const title=$("contentTitle-"+chapterId)?.value.trim(),type=$("contentType-"+chapterId)?.value,file=$("contentFile-"+chapterId)?.files?.[0]||null,url=$("contentUrl-"+chapterId)?.value.trim()||"",isLink=type==="video"||type==="test";
+ if(!title){alert("Enter a content title.");return;}if(isLink&&!url){alert("Paste the video or test link.");return;}if(!isLink&&!file){alert("Choose a PDF or notes file.");return;}
+ if(file&&file.size>50*1024*1024){alert("File size must be 50 MB or less.");return;}
+ let filePath=null;
+ if(!isLink){const ext=file.name.split(".").pop().toLowerCase(),path=courseId+"/"+chapterId+"/"+Date.now()+"-"+safeFileName(file.name);const up=await db.storage.from("course-content").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(up.error){alert("File upload failed: "+up.error.message);return;}filePath=up.data.path;}
+ const r=await db.from("course_contents").insert({chapter_id:chapterId,title,content_type:type,file_path:filePath,external_url:isLink?url:null,sort_order:Date.now(),is_preview:$("contentPreview-"+chapterId).checked}).select("id").maybeSingle();
+ if(r.error){if(filePath)await db.storage.from("course-content").remove([filePath]);alert("Could not save content: "+r.error.message);return;}
+ await loadCourseBuilder(courseId);
+}
+async function deleteCourseContent(contentId,courseId){
+ if(!confirm("Remove this course content item?"))return;
+ const x=await db.from("course_contents").select("id,file_path").eq("id",contentId).maybeSingle();if(x.error){alert(x.error.message);return;}
+ const r=await db.from("course_contents").delete().eq("id",contentId);if(r.error){alert("Could not remove content: "+r.error.message);return;}
+ if(x.data?.file_path)await db.storage.from("course-content").remove([x.data.file_path]);
+ await loadCourseBuilder(courseId);
+}
+async function deleteCourseChapter(chapterId,courseId){
+ if(!confirm("Delete this chapter and all its content records? Uploaded files may need cleanup from Storage."))return;
+ const r=await db.from("course_chapters").delete().eq("id",chapterId);if(r.error){alert("Could not delete chapter: "+r.error.message);return;}await loadCourseBuilder(courseId);
 }
 async function toggleCoursePublish(id){
- const x=courseRows.find(row=>row.id===id);if(!x)return;
- const next=!x.is_published;if(!confirm((next?"Publish":"Unpublish")+" “"+x.title+"”?"))return;
+ const x=courseRows.find(row=>row.id===id);if(!x)return;const next=!x.is_published;
+ if(!confirm((next?"Publish":"Unpublish")+" “"+x.title+"”?"))return;
  const r=await db.from("courses").update({is_published:next}).eq("id",id).select("id").maybeSingle();
- if(r.error){alert("Could not update course: "+r.error.message);return;}if(!r.data){alert("No course was changed. Refresh and verify admin access.");return;}
- await loadCourses();
+ if(r.error){alert("Could not update course: "+r.error.message);return;}if(!r.data){alert("No course was changed. Refresh and verify admin access.");return;}await loadCourses();
 }
 async function deleteCourse(id){
  const x=courseRows.find(row=>row.id===id);if(!x)return;
