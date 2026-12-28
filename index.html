@@ -247,8 +247,8 @@ async function adminLogin(){
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error)return showAuthMessage(error.message);
  if(data.user?.app_metadata?.role!=='admin'){await db.auth.signOut();return showAuthMessage('Is account ko admin access nahi diya gaya hai.');}
- showAuthMessage('Admin login successful.');
- go('dashboard');
+ showAuthMessage('Admin login successful. Opening Admin Panel…');
+ window.location.replace('admin.html');
 }
 if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();return;}if(event==='SIGNED_IN'&&session?.user){renderPage('home');}else if(event==='SIGNED_OUT'){renderPage('profile');}});}
 function detectPasswordRecovery(){try{const params=new URLSearchParams(window.location.search);const hashText=window.location.hash.replace(/^#/,'');const hashParams=new URLSearchParams(hashText);const shouldRecover=params.get('reset')==='1'||hashParams.get('type')==='recovery'||params.get('type')==='recovery'||hashText.includes('access_token=')||hashText.includes('error=');if(shouldRecover){showPasswordRecovery();requestAnimationFrame(showPasswordRecovery);}}catch(e){console.error('Recovery detection failed:',e);}}
@@ -256,7 +256,7 @@ detectPasswordRecovery();
 window.addEventListener('DOMContentLoaded',detectPasswordRecovery);
 window.addEventListener('hashchange',detectPasswordRecovery);
 async function loadStudentProfileName(){try{const {data:{session}}=await db.auth.getSession();const el=document.getElementById('studentWelcome');if(!el||!session?.user)return;let name=session.user.user_metadata?.full_name||'Student';const {data:p}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(p?.full_name)name=p.full_name;el.textContent=name;}catch(e){}}
-async function initializeAppAccess(){if(location.search.includes('reset=1')||location.hash.includes('type=recovery')||location.hash.includes('access_token='))return;if(!db?.auth){renderPage('profile');return;}const {data:{session}}=await db.auth.getSession();if(session?.user)renderPage('home');else{authMode('login');renderPage('profile');}}
+async function initializeAppAccess(){if(location.search.includes('reset=1')||location.hash.includes('type=recovery')||location.hash.includes('access_token='))return;if(!db?.auth){renderPage('profile');return;}const {data:{session}}=await db.auth.getSession();if(session?.user){if(session.user.app_metadata?.role==='admin'){window.location.replace('admin.html');return;}renderPage('home');}else{authMode('login');renderPage('profile');}}
 initializeAppAccess();
 updateHomeWelcome();
 </script><script>
