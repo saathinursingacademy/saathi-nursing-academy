@@ -187,7 +187,7 @@ async function resetStudentPassword(){
  if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('loginEmail');
  if(!email)return showAuthMessage('Pehle Email Address bhariye.');
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?reset=1'});
  showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Email link par click karein; yahin new password set karne ka page khulega.');
 }
 function showPasswordRecovery(){
@@ -221,7 +221,7 @@ async function adminLogin(){
  go('dashboard');
 }
 if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(event==='PASSWORD_RECOVERY')showPasswordRecovery();});}
-function detectPasswordRecovery(){try{const hash=new URLSearchParams(window.location.hash.replace(/^#/,'').replace(/^\?/,'')).get('type');const query=new URLSearchParams(window.location.search).get('type');if(hash==='recovery'||query==='recovery')showPasswordRecovery();}catch(e){console.error('Recovery detection failed:',e);}}
+function detectPasswordRecovery(){try{const params=new URLSearchParams(window.location.search);const hash=new URLSearchParams(window.location.hash.replace(/^#/,'').replace(/^\?/,'')).get('type');const query=params.get('type');if(params.get('reset')==='1'||hash==='recovery'||query==='recovery')showPasswordRecovery();}catch(e){console.error('Recovery detection failed:',e);}}
 detectPasswordRecovery();
 updateHomeWelcome();
 </script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script></body></html>
