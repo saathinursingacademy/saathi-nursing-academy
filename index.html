@@ -50,7 +50,7 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <script>
 const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let db=null;try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);}}catch(e){console.error("Supabase initialization failed:",e);}
 let pageHistory=['home'];
 async function updateHomeWelcome(){const el=document.getElementById('homeWelcome');if(!el)return;try{const {data:{session}}=await db.auth.getSession();if(!session?.user){el.textContent='Welcome 👋';return;}let name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||'';const {data:profile}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(profile?.full_name)name=profile.full_name;el.textContent='Welcome'+(name?', '+name:'')+' 👋';}catch(e){el.textContent='Welcome 👋';}}
 function renderPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));const activePage=document.getElementById(id);activePage.classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const isHome=id==='home';document.querySelector('.top').classList.toggle('hidden',!isHome);document.querySelector('.nav').classList.remove('hidden');document.getElementById('backbar').style.display=isHome?'none':'block';window.scrollTo(0,0)}
@@ -127,6 +127,7 @@ function tab(n){document.getElementById('description').classList.toggle('hidden'
 async function openTestCategory(id){
  const cat=(courseCats[currentCourseName]||[]).find(x=>x[0]===id);if(!cat||!currentCourseId){showAuthMessage('Please open a course first.');return;}
  document.getElementById('testCategoryTitle').textContent=currentCourseName+' · '+cat[2];go('testcategory');
+ if(!db?.auth){document.getElementById('testCategoryItems').innerHTML='<p>Login service is temporarily unavailable. Please refresh and try again.</p>';return;}
  const session=await db.auth.getSession();
  if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests for '+currentCourseName+'.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
  const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks').eq('course_id',currentCourseId).eq('is_published',true).eq('test_type',cat[3]);
@@ -191,6 +192,6 @@ async function adminLogin(){
  showAuthMessage('Admin login successful.');
  go('dashboard');
 }
-db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();});
+if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();});}
 updateHomeWelcome();
 </script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script></body></html>
