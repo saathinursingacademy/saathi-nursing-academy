@@ -467,7 +467,7 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 
 
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
-function refreshCurrent(){if(currentView==="overview")loadOverview();else loadList(currentView);}
+function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")renderAdminLogin("Your admin session has ended.");});
 boot();
