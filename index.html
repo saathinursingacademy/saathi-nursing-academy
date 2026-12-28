@@ -42,7 +42,31 @@ const courseInfo={
 'Last Minute Revision':{desc:'Revise important nursing topics in less time with our Last Minute Revision Course. Designed for candidates preparing for various nursing competitive examinations, this course helps you focus on important concepts and quick revision.',counts:[['Quick Revision Tests',20],['Mixed MCQ Tests',10],['Grand Mock Tests',5]],total:35,duration:30,validity:45,suitable:['Rajasthan CHO','Bihar CHO','NORCET','RRB Nursing','Other Nursing Competitive Exams']},
 'Free Nursing Test Series':{desc:'Start your nursing competitive exam preparation with our Free Nursing Test Series. Practise important questions, check your knowledge and understand your preparation level without paying any fee.',counts:[['Nursing Practice Tests',5],['Mixed Subject Tests',3],['Mini Mock Tests',2]],total:10,duration:15,validity:15,free:true}
 };
-function openCourse(n){const d=courseInfo[n]||courseInfo['NORCET'];document.getElementById('courseTitle').textContent=n;document.getElementById('description').innerHTML='<h3>Course Description</h3><p>'+d.desc+'</p><h3>Key Features</h3><ul class="list">'+commonFeatures.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(d.suitable?'<h3>Suitable For</h3><ul class="list">'+d.suitable.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');document.getElementById('content').innerHTML='<h3>Test Categories</h3><p class="muted">Select a category to view available tests.</p><ul class="content-list">'+testCats.map(x=>'<li role="button" onclick="openTestCategory(\''+x[0]+'\')" style="cursor:pointer"><span>'+x[1]+' '+x[2]+'</span><b>View ›</b></li>').join('')+'</ul><div class="course-meta"><span>Duration: '+d.duration+' Days</span><span>Validity: '+d.validity+' Days</span></div><h3>Course Plan</h3><ul class="content-list">'+d.counts.map(x=>'<li><span>'+x[0]+'</span><b>'+x[1]+' planned</b></li>').join('')+'</ul><div class="content-total"><span>Planned Total Tests</span><span>'+d.total+'</span></div><h3>Course Pricing</h3><ul class="list"><li>Regular Price: '+(d.free?'FREE':'₹[Price]')+'</li><li>Offer Price: '+(d.free?'FREE':'₹[Offer Price]')+'</li>'+(d.free?'':'<li>Special Offer: [Discount]</li>')+'</ul><p class="notice">Course counts and pricing are planned catalogue details. Tests become available after they are uploaded and published.</p>';document.getElementById('courseBuy').textContent=d.free?'Start Free':'Buy Now';document.getElementById('courseBuy').onclick=()=>d.free?showAuthMessage('Free series registration and test access will be enabled after publishing.'):payment(n);tab('description');go('course')}
+const courseIds={
+'Bihar CHO':'bce908e3-b2c8-4ebe-a1df-a1a2e559b565',
+'Free Nursing Test Series':'99857400-096a-4751-8a88-374172a0e8dc',
+'Last Minute Revision':'5cc2faa5-7460-441d-8cd7-cdd95ada01e1',
+'NORCET':'c9de9abd-1552-435e-b18b-8fe8c47948e2',
+'Rajasthan CHO':'a35819bb-0b6e-47f3-befb-db10e9ce20bd',
+'RRB Nursing':'336517a6-58d5-4eb1-960a-11d8eb1fe867'
+};
+const courseCats={
+'Rajasthan CHO':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'Bihar CHO':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'NORCET':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['clinical','🧑‍⚕️','Clinical Scenario-Based Tests','clinical_scenario'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'RRB Nursing':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['clinical','🧑‍⚕️','Clinical Scenario-Based Tests','clinical_scenario'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'Last Minute Revision':[['quick','⚡','Quick Revision Tests','quick_revision'],['mixed','📝','Mixed MCQ Tests','mixed_mcq'],['grand','🏆','Grand Mock Tests','grand_mock']],
+'Free Nursing Test Series':[['practice','🩺','Nursing Practice Tests','nursing_practice'],['mixed','📝','Mixed Subject Tests','mixed_subject'],['mini','⚡','Mini Mock Tests','mini_mock']]
+};
+let currentCourseId=null,currentCourseName='';
+function openCourse(n){
+ const d=courseInfo[n]||courseInfo['NORCET'];currentCourseName=n;currentCourseId=courseIds[n]||null;
+ document.getElementById('courseTitle').textContent=n;
+ document.getElementById('description').innerHTML='<h3>Course Description</h3><p>'+d.desc+'</p><h3>Key Features</h3><ul class="list">'+commonFeatures.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(d.suitable?'<h3>Suitable For</h3><ul class="list">'+d.suitable.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');
+ const cats=courseCats[n]||[];
+ document.getElementById('content').innerHTML='<h3>Test Categories</h3><p class="muted">Choose a category to see tests published for '+n+'. Only this course\'s tests will be shown.</p><ul class="content-list">'+cats.map(x=>'<li role="button" onclick="openTestCategory(\''+x[0]+'\')" style="cursor:pointer"><span>'+x[1]+' '+x[2]+'</span><b>View ›</b></li>').join('')+'</ul><div class="course-meta"><span>Duration: '+d.duration+' Days</span><span>Validity: '+d.validity+' Days</span></div><h3>Course Plan</h3><ul class="content-list">'+d.counts.map(x=>'<li><span>'+x[0]+'</span><b>'+x[1]+' planned</b></li>').join('')+'</ul><div class="content-total"><span>Planned Total Tests</span><span>'+d.total+'</span></div><h3>Course Pricing</h3><ul class="list"><li>Regular Price: '+(d.free?'FREE':'₹[Price]')+'</li><li>Offer Price: '+(d.free?'FREE':'₹[Offer Price]')+'</li>'+(d.free?'':'<li>Special Offer: [Discount]</li>')+'</ul><p class="notice">Course counts and pricing are planned catalogue details. Tests become available after they are uploaded and published.</p>';
+ document.getElementById('courseBuy').textContent=d.free?'Start Free':'Buy Now';document.getElementById('courseBuy').onclick=()=>d.free?showAuthMessage('Free series registration and test access will be enabled after publishing.'):payment(n);tab('description');go('course')
+}
 
 const heroSlides=[
 {tag:'LEARN • PRACTISE • IMPROVE',title:'Your Nursing Success Story Starts Here!',text:'Focused preparation for nursing competitive examinations with practice, revision and mock tests.',button:'Explore Test Series',course:null},
@@ -60,9 +84,18 @@ document.getElementById('heroDots').addEventListener('click',e=>{const i=[...e.c
 showHero(0);startHero();
 
 function tab(n){document.getElementById('description').classList.toggle('hidden',n!=='description');document.getElementById('content').classList.toggle('hidden',n!=='content');document.getElementById('descTab').classList.toggle('active',n==='description');document.getElementById('contentTab').classList.toggle('active',n==='content')}
-const testCats=[['mock','🏆','Full Mock Tests','full_mock'],['mini','⚡','Mini Tests','mini'],['pyq','📚','Previous Year Questions (PYQ)','pyq'],['subject','🩺','Subject-wise Tests','subject_wise'],['special','🎯','Special Practice','special'],['daily','📅','Daily Challenge','daily']];
-async function openTestCategory(id){const cat=testCats.find(x=>x[0]===id);if(!cat)return;document.getElementById('testCategoryTitle').textContent=cat[2];go('testcategory');const s=await db.auth.getSession();if(!s.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class=\'buy\' onclick=\'go("profile");authMode("login")\'>Login</button>';return;}const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks').eq('is_published',true);if(r.error){document.getElementById('testCategoryItems').textContent='Unable to load tests.';return;}const rows=(r.data||[]).filter(t=>String(t.test_type||'').toLowerCase().replace(/[- ]/g,'_')===cat[3]);if(!rows.length){go('notfound');return;}document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class=\'tile\' style=\'width:100%;margin:6px 0\' onclick=\'openPublishedTest("'+t.id+'")\'>'+(i+1)+'. '+t.title+' ›</button>').join('');}
-async function openPublishedTest(id){const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks,positive_marks,negative_marks').eq('id',id).eq('is_published',true).maybeSingle();if(r.error||!r.data){go('notfound');return;}const t=r.data;document.getElementById('testDetailTitle').textContent=t.title;document.getElementById('testDetailBody').innerHTML='<p>Type: '+t.test_type+'</p><p>Subject: '+(t.subject||'—')+'</p><p>Duration: '+t.duration_minutes+' minutes</p><p>Total Marks: '+t.total_marks+'</p><p>Marking: +'+t.positive_marks+' / -'+t.negative_marks+'</p><p class=\'notice\'>Test attempt engine is not connected yet.</p>';go('testdetail');}
+async function openTestCategory(id){
+ const cat=(courseCats[currentCourseName]||[]).find(x=>x[0]===id);if(!cat||!currentCourseId){showAuthMessage('Please open a course first.');return;}
+ document.getElementById('testCategoryTitle').textContent=currentCourseName+' · '+cat[2];go('testcategory');
+ const session=await db.auth.getSession();
+ if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests for '+currentCourseName+'.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
+ const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks').eq('course_id',currentCourseId).eq('is_published',true).eq('test_type',cat[3]);
+ if(r.error){document.getElementById('testCategoryItems').textContent='Unable to load tests.';return;}
+ const rows=r.data||[];
+ if(!rows.length){go('notfound');return;}
+ document.getElementById('testCategoryItems').innerHTML='<p class="muted">'+currentCourseName+' · '+cat[2]+'</p>'+rows.map((t,i)=>'<button class="tile" style="width:100%;margin:6px 0" onclick="openPublishedTest(\''+t.id+'\')">'+(i+1)+'. '+t.title+' ›</button>').join('');
+}
+async function openPublishedTest(id){const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks,positive_marks,negative_marks').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();if(r.error||!r.data){go('notfound');return;}const t=r.data;document.getElementById('testDetailTitle').textContent=t.title;document.getElementById('testDetailBody').innerHTML='<p>Type: '+t.test_type+'</p><p>Subject: '+(t.subject||'—')+'</p><p>Duration: '+t.duration_minutes+' minutes</p><p>Total Marks: '+t.total_marks+'</p><p>Marking: +'+t.positive_marks+' / -'+t.negative_marks+'</p><p class=\'notice\'>Test attempt engine is not connected yet.</p>';go('testdetail');}
 
 
 function payment(n){document.getElementById('payCourse').textContent=n;go('payment')}
