@@ -56,14 +56,14 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentView="overview",currentRows=[],activeConfig=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-function setAccessError(message){$("access").innerHTML='<div style="max-width:520px;margin:12vh auto;background:white;padding:28px;border:1px solid #e3e9f2;border-radius:16px;color:#172b4d"><h2 style="margin-top:0">Admin access required</h2><p style="color:#687891;line-height:1.6">'+esc(message)+'</p><a href="index.html#admin" style="display:inline-block;background:#102b59;color:white;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700">Return to Admin Login</a></div>';}
+function setAccessError(message){$("access").innerHTML='<div style="max-width:520px;margin:12vh auto;background:white;padding:28px;border:1px solid #e3e9f2;border-radius:16px;color:#172b4d"><h2 style="margin-top:0">Admin access required</h2><p style="color:#687891;line-height:1.6">'+esc(message)+'</p><a href="index.html" style="display:inline-block;background:#102b59;color:white;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700">Return to Admin Login</a></div>';}
 async function boot(){
  try{
   const {data:{session}}=await db.auth.getSession();
   if(!session){location.replace("index.html#admin");return;}
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();setAccessError("This account does not have the required admin role. Ask the project owner to authorize the correct admin account.");return;}
-  $("adminName").textContent=user.user_metadata?.full_name||user.email?.split("@")[0]||"Academy Admin";
+  $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
   await loadOverview();
