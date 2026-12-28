@@ -187,7 +187,7 @@ async function resetStudentPassword(){
  if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('loginEmail');
  if(!email)return showAuthMessage('Pehle Email Address bhariye.');
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?reset=1'});
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://saathinursingacademy.github.io/saathi-nursing-academy/?reset=1'});
  showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Email link par click karein; yahin new password set karne ka page khulega.');
 }
 function showPasswordRecovery(){
