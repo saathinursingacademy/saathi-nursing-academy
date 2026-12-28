@@ -191,10 +191,18 @@ async function resetStudentPassword(){
  showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Email link par click karein; yahin new password set karne ka page khulega.');
 }
 function showPasswordRecovery(){
+ const profile=document.getElementById('profile');
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ profile.classList.remove('hidden');
+ document.querySelector('.top')?.classList.add('hidden');
+ document.querySelector('.nav')?.classList.add('hidden');
+ document.getElementById('backbar').style.display='none';
  document.getElementById('authSwitch').classList.add('auth-hidden');
  ['authLogin','authRegister','authAdmin'].forEach(id=>document.getElementById(id).classList.add('auth-hidden'));
- document.getElementById('authResetPassword').classList.remove('auth-hidden');
- go('profile');
+ const form=document.getElementById('authResetPassword');
+ form.classList.remove('auth-hidden');
+ form.style.display='block';
+ window.scrollTo(0,0);
 }
 async function saveNewStudentPassword(){
  const password=val('resetNewPassword'),confirm=val('resetConfirmPassword');
