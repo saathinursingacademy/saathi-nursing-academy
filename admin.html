@@ -351,7 +351,7 @@ async function viewStudent(id){
   if(!cr.error){chapterRows=cr.data||[];const chapterIds=chapterRows.map(c=>c.id);if(chapterIds.length){const rr=await db.from("course_contents").select("id,chapter_id,title,content_type,is_preview").in("chapter_id",chapterIds).order("sort_order");if(!rr.error)contentRows=rr.data||[];}}
  }
  const detail=(label,value)=>'<div class="detail-item"><small>'+label+'</small><b>'+esc(value||"Not provided")+'</b></div>';
- const courseRows=enr.error?'<tr><td colspan="3">Course history unavailable: '+esc(enr.error.message)+'</td></tr>':(enr.data||[]).map(a=>'<tr><td><b>'+esc(a.courses?.title||"Course")+'</b></td><td>'+esc(a.access_type||"—")+'</td><td>'+esc(a.status||"—")+'</td></tr>').join("")||'<tr><td colspan="3">No course enrollments yet.</td></tr>';
+ const courseRows=enr.error?'<tr><td colspan="4">Course history unavailable: '+esc(enr.error.message)+'</td></tr>':(enr.data||[]).map(a=>'<tr><td><b>'+esc(a.courses?.title||"Course")+'</b></td><td>'+esc(a.access_type||"—")+'</td><td>'+esc(a.status||"—")+'</td><td>'+(a.status==="active"?'<button class="filter-btn" onclick="cancelStudentEnrollment(&quot;'+a.id+'&quot;,&quot;'+id+'&quot;)">Revoke</button>':"—")+'</td></tr>').join("")||'<tr><td colspan="4">No course enrollments yet.</td></tr>';
  const attemptRows=attempts.error?'<tr><td colspan="4">Test history unavailable: '+esc(attempts.error.message)+'</td></tr>':(attempts.data||[]).map(a=>'<tr><td><b>'+esc(a.tests?.title||"Test")+'</b></td><td>'+esc(a.score??"—")+'</td><td>'+esc(a.status||"—")+'</td><td>'+esc(a.submitted_at?new Date(a.submitted_at).toLocaleDateString():"Not submitted")+'</td></tr>').join("")||'<tr><td colspan="4">No test attempts yet.</td></tr>';
  const learningRows=courseIds.map(cid=>{
   const enrollment=(enr.data||[]).find(e=>e.course_id===cid);
@@ -365,9 +365,37 @@ async function viewStudent(id){
   }).join("");
   return '<div style="padding:12px 0;border-bottom:1px solid #e7edf5"><b>'+esc(courseName)+'</b> · '+(active?'<span class="pill live">Access active</span>':'<span class="pill draft">No active access</span>')+'<div class="panel-sub">'+chapters.length+' chapters · '+chapters.reduce((n,ch)=>n+contentRows.filter(c=>c.chapter_id===ch.id).length,0)+' content items</div>'+lines+'</div>';
  }).join("")||'<p class="panel-sub">No enrolled courses. Student will only see published course catalogue and free preview content.</p>';
- $("studentDetail").innerHTML='<section class="panel" id="student-profile-detail"><div class="panel-head"><div><h2>Student Profile · '+esc(x.full_name||"Unnamed student")+'</h2><p class="panel-sub">Full profile and learning activity</p></div><button class="btn" onclick="$(\'studentDetail\').innerHTML=\'\'">Close</button></div><div class="detail-grid">'+detail("Full name",x.full_name)+detail("WhatsApp number",x.whatsapp_number)+detail("Date of birth",x.date_of_birth)+detail("State",x.state)+detail("Nursing qualification",x.nursing_qualification)+detail("Registration date",x.created_at?new Date(x.created_at).toLocaleString():"—")+detail("Profile ID",x.id)+'</div><div class="detail-section"><h3>Enrolled Courses</h3><div class="table-wrap"><table style="min-width:420px"><thead><tr><th>COURSE</th><th>ACCESS</th><th>STATUS</th></tr></thead><tbody>'+courseRows+'</tbody></table></div></div><div class="detail-section"><h3>Test Performance</h3><div class="table-wrap"><table style="min-width:520px"><thead><tr><th>TEST</th><th>SCORE</th><th>STATUS</th><th>SUBMITTED</th></tr></thead><tbody>'+attemptRows+'</tbody></table></div></div><div class="detail-section"><h3>Course Content Visibility</h3><p class="panel-sub">Shows the modules and learning items assigned to this student, including preview-only items and active enrollment access.</p>'+learningRows+'</div></section>';
+ $("studentDetail").innerHTML='<section class="panel" id="student-profile-detail"><div class="panel-head"><div><h2>Student Profile · '+esc(x.full_name||"Unnamed student")+'</h2><p class="panel-sub">Full profile and learning activity</p></div><button class="btn" onclick="$(\'studentDetail\').innerHTML=\'\'">Close</button></div><div class="detail-grid">'+detail("Full name",x.full_name)+detail("WhatsApp number",x.whatsapp_number)+detail("Date of birth",x.date_of_birth)+detail("State",x.state)+detail("Nursing qualification",x.nursing_qualification)+detail("Registration date",x.created_at?new Date(x.created_at).toLocaleString():"—")+detail("Profile ID",x.id)+'</div><div class="detail-section"><h3>Enrolled Courses</h3><button class="btn primary" style="margin:8px 0" onclick="showGrantCourseForm(&quot;'+id+'&quot;)">Grant Course Access</button><div class="table-wrap"><table style="min-width:420px"><thead><tr><th>COURSE</th><th>ACCESS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+courseRows+'</tbody></table></div></div><div class="detail-section"><h3>Test Performance</h3><div class="table-wrap"><table style="min-width:520px"><thead><tr><th>TEST</th><th>SCORE</th><th>STATUS</th><th>SUBMITTED</th></tr></thead><tbody>'+attemptRows+'</tbody></table></div></div><div class="detail-section"><h3>Course Content Visibility</h3><p class="panel-sub">Shows the modules and learning items assigned to this student, including preview-only items and active enrollment access.</p>'+learningRows+'</div></section>';
  $("studentDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+
+let pendingEnrollmentStudentId=null;
+async function showGrantCourseForm(studentId){
+ pendingEnrollmentStudentId=studentId;
+ const r=await db.from("courses").select("id,title,category,price_inr").order("title");
+ if(r.error){alert("Courses load nahi hue: "+r.error.message);return;}
+ const options=(r.data||[]).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+' · '+esc(c.category||"")+' · ₹'+esc(c.price_inr)+'</option>').join("");
+ const old=document.getElementById("grantCourseForm");if(old){old.remove();return;}
+ $("studentDetail").insertAdjacentHTML("beforeend",'<section class="panel" id="grantCourseForm"><h3>Grant Course Access</h3><p class="panel-sub">Select course and validity. This makes course access available in the student app.</p><form onsubmit="event.preventDefault();saveStudentEnrollment()"><div class="course-field"><label>Course</label><select id="grantCourseId" required style="width:100%;padding:11px;border:1px solid #d9e1ed;border-radius:9px">'+options+'</select></div><div class="course-field"><label>Validity (days)</label><input id="grantValidity" type="number" min="1" max="730" value="90" required></div><div class="course-field"><label>Access Type</label><select id="grantAccessType"><option value="paid">Paid</option><option value="free">Free</option></select></div><button class="btn primary" type="submit">Confirm Access</button></form></section>');
+}
+async function saveStudentEnrollment(){
+ const studentId=pendingEnrollmentStudentId,courseId=$("grantCourseId")?.value,validity=Number($("grantValidity")?.value),accessType=$("grantAccessType")?.value;
+ if(!studentId||!courseId||!Number.isInteger(validity)||validity<1||validity>730){alert("Course aur valid days select karo.");return;}
+ const old=await db.from("enrollments").select("id").eq("user_id",studentId).eq("course_id",courseId).maybeSingle();
+ if(old.error){alert("Enrollment check failed: "+old.error.message);return;}
+ const payload={user_id:studentId,course_id:courseId,validity_days:validity,access_type:accessType,status:"active",enrolled_at:new Date().toISOString()};
+ const saved=old.data?await db.from("enrollments").update(payload).eq("id",old.data.id).select("id").maybeSingle():await db.from("enrollments").insert(payload).select("id").maybeSingle();
+ if(saved.error||!saved.data){alert("Access save nahi hua: "+(saved.error?.message||"No record updated"));return;}
+ alert("Course access student account me add ho gaya.");await viewStudent(studentId);
+}
+async function cancelStudentEnrollment(enrollmentId,studentId){
+ if(!confirm("Is student ka course access revoke karna hai?"))return;
+ const r=await db.from("enrollments").update({status:"cancelled"}).eq("id",enrollmentId).select("id").maybeSingle();
+ if(r.error||!r.data){alert("Access revoke nahi hua: "+(r.error?.message||"No record updated"));return;}
+ await viewStudent(studentId);
+}
+
 
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
 function refreshCurrent(){if(currentView==="overview")loadOverview();else loadList(currentView);}
