@@ -261,4 +261,55 @@ updateHomeWelcome();
  document.addEventListener('DOMContentLoaded',forceRecoveryView);
  window.addEventListener('load',forceRecoveryView);
 })();
-</script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script></body></html>
+</script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
+<style>
+#recoveryStandalone{display:none;position:fixed;inset:0;z-index:99999;overflow:auto;background:#f4f7fc;padding:24px 16px;box-sizing:border-box}
+#recoveryStandalone .recovery-card{max-width:420px;margin:8vh auto 0;background:#fff;border:1px solid #e2e9f3;border-radius:20px;padding:26px 22px;box-shadow:0 14px 40px #102b5920;font-family:Arial,sans-serif}
+#recoveryStandalone h1{color:#102b59;font-size:23px;margin:0 0 8px}
+#recoveryStandalone p{color:#66758d;font-size:13px;line-height:1.5}
+#recoveryStandalone label{display:block;color:#31435f;font-size:12px;font-weight:700;margin:15px 0 6px}
+#recoveryStandalone input{width:100%;height:46px;box-sizing:border-box;border:1px solid #cbd6e5;border-radius:10px;padding:0 12px;font-size:15px}
+#recoveryStandalone button{width:100%;height:48px;margin-top:18px;border:0;border-radius:10px;background:#102b59;color:white;font-weight:800;font-size:14px}
+#recoveryStandalone #recoveryMessage{min-height:18px;color:#a32626}
+</style>
+<section id="recoveryStandalone" aria-label="Set new password">
+ <div class="recovery-card">
+  <h1>Set New Password</h1>
+  <p>Create a new password for your Saathi Nursing Academy account.</p>
+  <label for="recoveryNewPassword">New Password</label>
+  <input id="recoveryNewPassword" type="password" autocomplete="new-password" placeholder="Enter new password">
+  <label for="recoveryConfirmPassword">Confirm New Password</label>
+  <input id="recoveryConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password">
+  <button type="button" onclick="submitStandaloneRecovery()">UPDATE PASSWORD</button>
+  <p id="recoveryMessage" role="status"></p>
+ </div>
+</section>
+<script>
+(function(){
+ const page=document.getElementById('recoveryStandalone');
+ function show(){
+  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,'')); 
+  const wanted=q.get('reset')==='1'||q.get('type')==='recovery'||h.get('type')==='recovery'||location.hash.includes('access_token=')||location.hash.includes('error=');
+  if(!wanted)return;
+  document.querySelectorAll('.page,.top,.nav,#backbar').forEach(el=>{el.style.setProperty('display','none','important');});
+  document.querySelector('main.wrap')?.style.setProperty('display','none','important');
+  page.style.display='block';
+  if(h.get('error_description'))document.getElementById('recoveryMessage').textContent=decodeURIComponent(h.get('error_description').replace(/\+/g,' '));
+ }
+ window.submitStandaloneRecovery=async function(){
+  const msg=document.getElementById('recoveryMessage'),a=document.getElementById('recoveryNewPassword').value,b=document.getElementById('recoveryConfirmPassword').value;
+  msg.textContent='';
+  if(a.length<8){msg.textContent='Password kam se kam 8 characters ka hona chahiye.';return;}
+  if(a!==b){msg.textContent='Dono password match nahi kar rahe.';return;}
+  if(!window.supabase||typeof db==='undefined'||!db?.auth){msg.textContent='Login service load nahi hui. Page refresh karke dobara try karein.';return;}
+  const {data,error}=await db.auth.updateUser({password:a});
+  if(error){msg.textContent=error.message;return;}
+  msg.style.color='#16733b';msg.textContent='Password successfully update ho gaya. Ab naye password se login karein.';
+  document.getElementById('recoveryNewPassword').value='';document.getElementById('recoveryConfirmPassword').value='';
+  setTimeout(()=>{location.href='https://saathinursingacademy.github.io/saathi-nursing-academy/';},1800);
+ };
+ show();document.addEventListener('DOMContentLoaded',show);window.addEventListener('load',show);window.addEventListener('hashchange',show);
+ if(typeof db!=='undefined'&&db?.auth)db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')show();});
+})();
+</script>
+</body></html>
