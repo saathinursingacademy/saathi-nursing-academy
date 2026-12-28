@@ -12,10 +12,12 @@
 .hello{margin:10px 0 12px;padding:0}.hello h2{margin:0;font-size:18px;color:#102b50}
 #homeHero{touch-action:pan-y;min-height:190px;margin-bottom:8px}
 #home .tiles{margin-top:14px}
+
+#homeHero.image-slide{padding:14px;min-height:190px;background-color:#102b59}#homeHero.image-slide>div{display:none}#homeHero.image-slide:after{display:none}#homeHero.image-slide #heroAction{display:none}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
 <header class="top"><button class="top-action menu-action" onclick="toggleMenu()" aria-label="Open menu"><span class="menu-lines">☰</span></button><div class="brand"><div><strong>SAATHI NURSING ACADEMY</strong><small>Your Nursing Success Partner</small></div></div><button class="top-action notification-action" onclick="showNotifications()" aria-label="Notifications"><span>🔔</span></button><button class="top-action profile-action" onclick="go('profile')" aria-label="Profile"><span>♙</span></button></header>
 <div class="backbar" id="backbar"><button onclick="backPage()" aria-label="Back">←</button></div><main class="wrap">
-<section id="home" class="page"><div class="hello"><div><h2 id="homeWelcome">Welcome, Student 👋</h2></div></div>
+<section id="home" class="page"><div class="hello"><div><h2 id="homeWelcome">Welcome 👋</h2></div></div>
 <div class="hero hero-swipe" id="homeHero"><div><span class="pill" id="heroTag">SAATHI NURSING ACADEMY</span><h2 id="heroTitle">Your Nursing Success Partner</h2><p id="heroText">Learn • Practise • Improve • Succeed</p><button class="gold" id="heroAction" onclick="go('tests')">Explore Test Series</button></div></div><div class="dots" id="heroDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="tiles"><button class="tile" onclick="openNorcetLanding()">NORCET</button><button class="tile" onclick="go('tests')">Test Series</button><button class="tile" onclick="openCourse('Last Minute Revision')">Last Minute Revision</button><button class="tile" onclick="go('study')">Study Material</button></div></section>
 <section id="tests" class="page hidden"><div class="eyebrow">COURSE CATALOGUE</div><h1>Test Series</h1><p class="muted">Choose your exam preparation course.</p><div class="course-grid">
@@ -35,6 +37,7 @@ const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let pageHistory=['home'];
+async function updateHomeWelcome(){const el=document.getElementById('homeWelcome');if(!el)return;try{const {data:{session}}=await db.auth.getSession();if(!session?.user){el.textContent='Welcome 👋';return;}let name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||'';const {data:profile}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(profile?.full_name)name=profile.full_name;el.textContent='Welcome'+(name?', '+name:'')+' 👋';}catch(e){el.textContent='Welcome 👋';}}
 function renderPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));const activePage=document.getElementById(id);activePage.classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const isHome=id==='home';document.querySelector('.top').classList.toggle('hidden',!isHome);document.querySelector('.nav').classList.remove('hidden');const hasLocalBack=!!activePage.querySelector('button[onclick*="backPage"],button[onclick*="go(\'tests\')"]');document.getElementById('backbar').style.display=(isHome||hasLocalBack)?'none':'block';window.scrollTo(0,0)}
 function go(id){if(!document.getElementById(id))return;if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);renderPage(id);if(id==='tests'){}}
 function toggleMenu(){
@@ -85,13 +88,14 @@ function openCourse(n){
 }
 
 const heroSlides=[
-{tag:'LEARN • PRACTISE • IMPROVE',title:'Your Nursing Success Story Starts Here!',text:'Focused preparation for nursing competitive examinations with practice, revision and mock tests.',button:'Explore Test Series',course:null},
-{tag:'NORCET • AIIMS NURSING OFFICER',title:'Prepare with Confidence',text:'Build strong concepts and exam readiness with structured nursing practice.',button:'Explore NORCET',course:'NORCET'},
-{tag:'COMMUNITY HEALTH OFFICER',title:'Rajasthan & Bihar CHO Preparation',text:'Practice subject-wise, topic-wise and full-length mock questions.',button:'View CHO Test Series',course:null},
-{tag:'RAILWAY NURSING',title:'RRB Nursing Test Series',text:'Focused preparation for Railway Nursing competitive examinations.',button:'Explore RRB Nursing',course:'RRB Nursing'},
-{tag:'LAST MINUTE REVISION',title:'Revise Smart. Score Better.',text:'Quick revision notes, important questions, exam tips and high-score strategy.',button:'Explore LMR',course:'Last Minute Revision'}];
+{tag:'NORCET 12',title:'AIIMS Nursing Officer Preparation',text:'',button:'Explore NORCET',image:'file_00000000830c921199abbcc1ca959bab.png',action:'norcet'},
+{tag:'RAJASTHAN CHO',title:'Rajasthan CHO Test Series',text:'',button:'Explore Course',image:'file_00000000900492119b9298c9e73d5c46.png',course:'Rajasthan CHO'},
+{tag:'BIHAR CHO',title:'Bihar CHO Test Series',text:'',button:'Explore Course',image:'file_0000000003289211b1ce2d78bb33e766.png',course:'Bihar CHO'},
+{tag:'RRB NURSING',title:'Railway Nursing Test Series',text:'',button:'Explore Course',image:'file_0000000033289211afd5fb31bc18980f.png',course:'RRB Nursing'},
+{tag:'LAST MINUTE REVISION',title:'Revise Smart. Score Better.',text:'Quick revision and focused practice for nursing competitive examinations.',button:'Explore LMR',course:'Last Minute Revision'},
+{tag:'SAATHI NURSING ACADEMY',title:'Learn • Practise • Improve • Succeed',text:'Your Nursing Success Partner',button:'Explore Test Series',course:null}];
 let heroIndex=0,heroTimer;
-function showHero(i){heroIndex=(i+heroSlides.length)%heroSlides.length;const s=heroSlides[heroIndex];document.getElementById('heroTag').textContent=s.tag;document.getElementById('heroTitle').textContent=s.title;document.getElementById('heroText').textContent=s.text;const b=document.getElementById('heroAction');b.textContent=s.button;b.onclick=()=>s.course?openCourse(s.course):go('tests');document.querySelectorAll('#heroDots i').forEach((d,j)=>{d.style.width=j===heroIndex?'21px':'6px';d.style.background=j===heroIndex?'#c69a3c':'#bdc8d8'});}
+function showHero(i){heroIndex=(i+heroSlides.length)%heroSlides.length;const s=heroSlides[heroIndex],el=document.getElementById('homeHero');el.style.backgroundImage=s.image?'linear-gradient(90deg,rgba(10,29,57,.18),rgba(10,29,57,.05)),url("'+s.image+'")':'';el.style.backgroundSize=s.image?'cover':'';el.style.backgroundPosition=s.image?'center':'';el.classList.toggle('image-slide',!!s.image);document.getElementById('heroTag').textContent=s.tag;document.getElementById('heroTitle').textContent=s.title;document.getElementById('heroText').textContent=s.text;const b=document.getElementById('heroAction');b.textContent=s.button;b.onclick=()=>s.action==='norcet'?openNorcetLanding():s.course?openCourse(s.course):go('tests');document.querySelectorAll('#heroDots i').forEach((d,j)=>{d.style.width=j===heroIndex?'21px':'6px';d.style.background=j===heroIndex?'#c69a3c':'#bdc8d8'});}
 function startHero(){clearInterval(heroTimer);heroTimer=setInterval(()=>showHero(heroIndex+1),3800);}
 const heroEl=document.getElementById('homeHero');let touchStart=0;
 heroEl.addEventListener('touchstart',e=>touchStart=e.changedTouches[0].clientX,{passive:true});
@@ -168,5 +172,6 @@ async function adminLogin(){
  showAuthMessage('Admin login successful.');
  go('dashboard');
 }
-db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return;});
+db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();});
+updateHomeWelcome();
 </script></body></html>
