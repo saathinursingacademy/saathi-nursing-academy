@@ -68,9 +68,26 @@ function enrollmentState(r){const start=new Date(r.enrolled_at),expiry=new Date(
 function escCourse(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function enrollmentCard(r,open){const c=Array.isArray(r.courses)?r.courses[0]:r.courses||{},n=c.title||'Course',st=enrollmentState(r),color=st.live?'#168447':'#c62828';return '<div class="panel" style="margin:10px 0;padding:16px;border:1px solid #dce5f1;border-radius:15px"><div style="display:flex;justify-content:space-between"><b>'+escCourse(n)+'</b><b style="color:'+color+'">'+(st.live?'LIVE':'EXPIRED')+'</b></div><div style="font-size:26px;font-weight:900;color:'+color+';margin-top:10px">'+(st.live?st.left+' Days Left':'0 Days Left')+'</div><div class="muted" style="font-size:12px">Validity: '+r.validity_days+' Days · Expires: '+st.expiry.toLocaleDateString('en-IN')+'</div>'+(open?'<button class="outline" onclick="openEnrolledCourse(\''+r.course_id+'\',\''+escCourse(n)+'\')">Open Course ›</button>':'')+'</div>'}
 async function getMyEnrollments(){const {data:{session}}=await db.auth.getSession();if(!session?.user)return {data:[],error:null};return await db.from('enrollments').select('id,course_id,enrolled_at,validity_days,access_type,status,courses(id,title)').eq('user_id',session.user.id).order('enrolled_at',{ascending:false})}
-async function loadMyCourseEnrollments(){if(!db?.auth)return;const p=document.getElementById('paidCourseList'),q=document.getElementById('freeCourseList');if(!p||!q)return;const r=await getMyEnrollments();if(r.error){p.innerHTML=q.innerHTML='<p>Unable to load courses.</p>';return;}const rows=r.data||[],paid=rows.filter(x=>x.access_type==='paid'),free=rows.filter(x=>x.access_type==='free');p.innerHTML=paid.length?paid.map(x=>enrollmentCard(x,false)).join(''):'<p class="muted">No paid courses yet.</p>';q.innerHTML=free.length?free.map(x=>enrollmentCard(x,false)).join(''):'<p class="muted">No free courses yet.</p>'}
+async function loadMyCourseEnrollments(){if(!db?.auth)return;const p=document.getElementById('paidCourseList'),q=document.getElementById('freeCourseList');if(!p||!q)return;const r=await getMyEnrollments();if(r.error){p.innerHTML=q.innerHTML='<p>Unable to load courses.</p>';return;}const rows=r.data||[],paid=rows.filter(x=>x.access_type==='paid'),free=rows.filter(x=>x.access_type==='free');p.innerHTML=paid.length?paid.map(x=>enrollmentCard(x,true)).join(''):'<p class="muted">No paid courses yet.</p>';q.innerHTML=free.length?free.map(x=>enrollmentCard(x,true)).join(''):'<p class="muted">No free courses yet.</p>'}
 async function loadPurchasedTestCourses(){const box=document.getElementById('purchasedTestList');if(!box||!db?.auth)return;const r=await getMyEnrollments();if(r.error){box.innerHTML='<p>Unable to load courses.</p>';return;}const rows=r.data||[];box.innerHTML=rows.length?rows.map(x=>enrollmentCard(x,true)).join(''):'<p class="muted">No enrolled test series yet.</p>'}
-function openEnrolledCourse(id,name){currentCourseId=id;currentCourseName=name;document.getElementById('purchasedTestTitle').textContent=name+' · Content';const cats=courseCats[name]||[],box=document.getElementById('purchasedTestCategories');box.innerHTML=cats.length?'<ol style="padding-left:24px;display:grid;gap:14px">'+cats.map(x=>'<li><button class="free-test-folder" onclick="openTestCategory(\''+x[0]+'\')"><b>'+escCourse(x[2])+'</b></button></li>').join('')+'</ol>':'<p class="muted">Content will be added soon.</p>';go('purchasedTestContent')}
+async function openEnrolledCourse(id,name){
+ currentCourseId=id;currentCourseName=name;const box=document.getElementById('purchasedTestCategories');
+ document.getElementById('purchasedTestTitle').textContent=name+' · Course Content';
+ box.innerHTML='<div class="muted">Loading your chapters and learning content…</div>';go('purchasedTestContent');
+ const [course,chapters]=await Promise.all([
+  db.from('courses').select('title,description,banner_url').eq('id',id).maybeSingle(),
+  db.from('course_chapters').select('id,title,description,sort_order').eq('course_id',id).eq('is_published',true).order('sort_order')
+ ]);
+ if(chapters.error){box.innerHTML='<p class="muted">Course content load nahi hua: '+escCourse(chapters.error.message)+'</p>';return;}
+ let html=course.data?.banner_url?'<img src="'+escCourse(course.data.banner_url)+'" alt="Course banner" style="width:100%;max-height:190px;object-fit:cover;border-radius:13px;margin-bottom:12px">':'';
+ html+='<p class="muted">'+escCourse(course.data?.description||'')+'</p>';
+ for(const ch of (chapters.data||[])){
+  const r=await db.from('course_contents').select('id,title,content_type,is_preview').eq('chapter_id',ch.id).order('sort_order');
+  if(r.error){html+='<p class="muted">Chapter content unavailable.</p>';continue;}
+  html+='<section class="panel" style="margin:12px 0"><h3>'+escCourse(ch.title)+'</h3>'+(ch.description?'<p class="muted">'+escCourse(ch.description)+'</p>':'')+((r.data||[]).length?(r.data||[]).map(x=>'<button class="outline" style="display:flex;justify-content:space-between;width:100%;margin:8px 0;text-align:left" onclick="openContentItem(\''+x.id+'\')"><span>'+({pdf:'📄',video:'▶',notes:'📝',test:'☷'}[x.content_type]||'•')+' '+escCourse(x.title)+(x.is_preview?' · Preview':'')+'</span><b>Open ›</b></button>').join(''):'<p class="muted">No content added in this chapter.</p>')+'</section>';
+ }
+ box.innerHTML=html||'<p class="muted">Abhi course chapters add nahi hue hain.</p>';
+}
 function go(id){if(!document.getElementById(id))return;if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);renderPage(id);if(id==='tests'){}}
 function closeMenu(){const m=document.getElementById('home-menu');if(m)m.remove();}
 async function toggleMenu(){
@@ -118,13 +135,54 @@ const courseCats={
 let currentCourseId=null,currentCourseName='';
 function openNorcetLanding(){go('norcet')}
 function courseBannerPrice(n){const d=courseInfo[n],p=coursePricing[n]||coursePricing['NORCET'];if(!d)return '';return '<div class="nor-price-panel"><div class="nor-validity">Validity: <b>'+d.validity+' Days</b></div><div class="nor-price-line">'+(p.free?'<span class="nor-final-price">FREE</span>':'<span class="nor-old-price">₹'+p.original.toLocaleString('en-IN')+'</span><span class="nor-discount">'+p.discount+'% OFF</span><span class="nor-final-price">₹'+p.final+'</span>')+'</div></div>'}
-function openCourse(n){
+function openLegacyCourse(n){
  const d=courseInfo[n]||courseInfo['NORCET'];currentCourseName=n;currentCourseId=courseIds[n]||null;
  document.getElementById('courseTitle').textContent=n;const banner=document.getElementById('courseDetailBanner');banner.className='course-detail-banner '+({'Rajasthan CHO':'rajasthan','Bihar CHO':'bihar','NORCET':'norcet','RRB Nursing':'rrb','Last Minute Revision':'lmr','Free Nursing Test Series':'free'}[n]||'');
  const pricing=coursePricing[n]||coursePricing['NORCET'];document.getElementById('courseDetailPrice').innerHTML=courseBannerPrice(n);document.getElementById('description').innerHTML='<h3>Course Description</h3><p>'+d.desc+'</p><h3>Duration & Validity</h3><p>Duration: '+d.duration+' Days<br>Validity: '+d.validity+' Days</p><h3>Course Plan</h3><ul class="list">'+d.counts.map(x=>'<li>'+x[0]+' — '+x[1]+' planned</li>').join('')+'</ul><p><b>Total Planned Tests: '+d.total+'</b></p><h3>Course Pricing</h3><div class="nor-price-panel"><div class="nor-price-line">'+(pricing.free?'<span class="nor-final-price">FREE</span>':'<span class="nor-old-price">₹'+pricing.original.toLocaleString('en-IN')+'</span><span class="nor-discount">'+pricing.discount+'% OFF</span><span class="nor-final-price">₹'+pricing.final+'</span>')+'</div><p class="nor-validity">'+(pricing.free?'No payment required':'Final Payable Price')+'</p></div><h3>Key Features</h3><ul class="list">'+commonFeatures.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(d.suitable?'<h3>Suitable For</h3><ul class="list">'+d.suitable.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'');
  const cats=courseCats[n]||[];
  document.getElementById('content').innerHTML='<ul class="content-list">'+cats.map(x=>'<li role="button" data-cat="'+x[0]+'" onclick="openTestCategory(this.dataset.cat)" style="cursor:pointer"><span>'+x[1]+' '+x[2]+'</span><b>View ›</b></li>').join('')+'</ul>';tab('description');go('course')
 }
+
+async function openCourse(n){
+ try{
+  const r=await db.from('courses').select('id,slug,title,description,category,price_inr,original_price_inr,discount_percent,is_published,banner_url').eq('title',n).eq('is_published',true).maybeSingle();
+  if(r.error)throw r.error;if(!r.data){openLegacyCourse(n);return;}
+  const c=r.data;currentCourseId=c.id;currentCourseName=c.title;
+  document.getElementById('courseTitle').textContent=c.title;
+  const banner=document.getElementById('courseDetailBanner');banner.className='course-detail-banner';
+  banner.style.backgroundImage=c.banner_url?'linear-gradient(90deg,rgba(10,29,57,.12),rgba(10,29,57,.02)),url("'+c.banner_url.replaceAll('"','%22')+'")':'linear-gradient(120deg,#102b59,#245bb0)';
+  banner.style.backgroundSize='cover';banner.style.backgroundPosition='center';
+  const price=Number(c.price_inr||0),original=Number(c.original_price_inr||0);
+  document.getElementById('courseDetailPrice').innerHTML='<div class="nor-price-panel"><div class="nor-price-line">'+(price===0?'<span class="nor-final-price">FREE</span>':(original>price?'<span class="nor-old-price">₹'+original.toLocaleString('en-IN')+'</span>':'')+'<span class="nor-final-price">₹'+price.toLocaleString('en-IN')+'</span>')+'</div><div class="nor-validity">'+escCourse(c.category||'Nursing Course')+'</div></div>';
+  document.getElementById('description').innerHTML='<h3>Course Description</h3><p>'+escCourse(c.description||'Course details will be updated soon.')+'</p><p><b>Category:</b> '+escCourse(c.category)+'</p>';
+  const [ch,er,user]=await Promise.all([
+   db.from('course_chapters').select('id,title,description,sort_order').eq('course_id',c.id).eq('is_published',true).order('sort_order'),
+   db.from('enrollments').select('user_id,status,enrolled_at,validity_days').eq('course_id',c.id).eq('status','active'),
+   db.auth.getUser()
+  ]);
+  if(ch.error)throw ch.error;
+  const uid=user.data?.user?.id,active=(er.data||[]).some(x=>x.user_id===uid&&new Date(x.enrolled_at).getTime()+Number(x.validity_days)*86400000>Date.now());
+  let html='';
+  for(const chapter of (ch.data||[])){
+   const cr=await db.from('course_contents').select('id,title,content_type,is_preview').eq('chapter_id',chapter.id).order('sort_order');
+   if(cr.error)throw cr.error;const items=cr.data||[];
+   html+='<div class="panel" style="margin:10px 0"><h3>'+escCourse(chapter.title)+'</h3>'+(chapter.description?'<p class="muted">'+escCourse(chapter.description)+'</p>':'')+(items.length?items.map(x=>'<button class="outline" style="display:flex;width:100%;justify-content:space-between;align-items:center;margin:8px 0;text-align:left" onclick="openContentItem(\''+x.id+'\')"><span>'+({pdf:'📄',video:'▶',notes:'📝',test:'☷'}[x.content_type]||'•')+' '+escCourse(x.title)+(x.is_preview?' · Free Preview':'')+'</span><b>Open ›</b></button>').join(''):'<p class="muted">Content will be added soon.</p>')+'</div>';
+  }
+  document.getElementById('content').innerHTML=html||'<div class="panel"><p class="muted">Course content will be added soon.</p></div>';
+  if(!active&&price>0)document.getElementById('content').innerHTML+='<div class="notice">Full course content ke liye enrollment zaroori hai. Free preview items open rahenge.</div>';
+  tab('description');go('course');
+ }catch(e){console.error('Course load error',e);openLegacyCourse(n);}
+}
+async function openContentItem(id){
+ const r=await db.from('course_contents').select('id,title,content_type,file_path,external_url').eq('id',id).maybeSingle();
+ if(r.error||!r.data){alert('Content abhi available nahi hai ya account ko access nahi hai.');return;}
+ const x=r.data;if(x.external_url){window.open(x.external_url,'_blank','noopener');return;}
+ if(!x.file_path){alert('Is content ki file attach nahi hai.');return;}
+ const signed=await db.storage.from('course-content').createSignedUrl(x.file_path,900);
+ if(signed.error||!signed.data?.signedUrl){alert('File open nahi hui: '+(signed.error?.message||'Access denied'));return;}
+ window.open(signed.data.signedUrl,'_blank','noopener');
+}
+
 
 const heroSlides=[
 {tag:'NORCET 12',title:'AIIMS Nursing Officer Preparation',text:'',button:'Explore NORCET',image:'file_00000000830c921199abbcc1ca959bab.png',action:'norcet'},
