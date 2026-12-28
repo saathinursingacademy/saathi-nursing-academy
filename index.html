@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saathi Nursing Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#142b50}
+header{background:#102b59;color:white;padding:17px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:19px;font-weight:800;letter-spacing:.4px}
+.brand small{display:block;color:#e9c66b;font-size:11px;margin-top:5px}
+.profile{border:1px solid #ffffff66;border-radius:50%;padding:9px}
+main{max-width:850px;margin:auto;padding:22px 17px 90px}
+.welcome{margin-bottom:20px}
+.welcome h2{font-size:23px;margin:0 0 7px}
+.welcome p{color:#64748b;margin:0}
+.banner{min-height:175px;border-radius:17px;padding:25px 23px;color:white;background:linear-gradient(120deg,#102b59,#245bb0);position:relative;overflow:hidden}
+.banner:after{content:"";position:absolute;width:190px;height:190px;border:25px solid #ffffff16;border-radius:50%;right:-45px;top:15px}
+.banner h2{font-size:25px;margin:10px 0}
+.banner p{color:#e3eaff;font-size:14px}
+.banner .tag{color:#f3d47d;font-size:12px;font-weight:bold;letter-spacing:1px}
+.dots{text-align:center;margin:12px 0 23px}
+.dot{display:inline-block;width:8px;height:8px;background:#b8c4d8;border-radius:20px;margin:0 4px}
+.dot.active{width:22px;background:#d3a83e}
+.section-title{font-size:18px;margin:22px 0 13px}
+.course-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.course{background:white;border:1px solid #e5eaf2;border-radius:13px;padding:24px 12px;text-align:center;font-weight:700;font-size:16px;box-shadow:0 3px 12px #18345b0c;cursor:pointer}
+.course:active{background:#edf3ff}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e5eaf2;display:flex;justify-content:space-around;padding:13px 5px;color:#53647d;font-size:12px}
+.bottom span:first-child{color:#174b91;font-weight:bold}
+@media(min-width:600px){.course-grid{grid-template-columns:repeat(4,1fr)}.course{padding:30px 10px}.banner{min-height:205px;padding:35px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">SAATHI NURSING ACADEMY
+    <small>Your Nursing Success Partner</small>
+  </div>
+  <div class="profile">S</div>
+</header>
+
+<main>
+  <section class="welcome">
+    <h2>Welcome, Student!</h2>
+    <p>Your nursing success journey starts here.</p>
+  </section>
+
+  <section class="banner" id="banner">
+    <div class="tag">SAATHI NURSING ACADEMY</div>
+    <h2 id="bannerTitle">Prepare. Practise. Succeed.</h2>
+    <p id="bannerText">Take your nursing exam preparation to the next level.</p>
+  </section>
+  <div class="dots">
+    <span class="dot active"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <h3 class="section-title">Explore Courses</h3>
+  <section class="course-grid">
+    <div class="course">NORCET</div>
+    <div class="course">Test Series</div>
+    <div class="course">Last Minute Revision</div>
+    <div class="course">Study Material</div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <span>Home</span><span>My Tests</span><span>Results</span>
+  <span>Study</span><span>Profile</span>
+</nav>
+
+<script>
+const slides=[
+["Prepare. Practise. Succeed.","Take your nursing exam preparation to the next level."],
+["NORCET Preparation","Practise nursing questions and improve your confidence."],
+["Rajasthan CHO","Get ready with focused exam practice."],
+["Bihar CHO","Build your preparation with regular practice."],
+["RRB Nursing","Prepare for your Railway Nursing examination."],
+["Last Minute Revision","Revise important concepts before your exam."]
+];
+let current=0;
+setInterval(()=>{
+ current=(current+1)%slides.length;
+ document.getElementById("bannerTitle").textContent=slides[current][0];
+ document.getElementById("bannerText").textContent=slides[current][1];
+ document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active",i===current));
+},4000);
+</script>
+</body>
+</html>
