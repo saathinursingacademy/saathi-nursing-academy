@@ -76,7 +76,7 @@
 .banner-preview{max-width:100%;max-height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-top:8px}
 .course-preview-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0;background:#fff}
 .course-preview-card img{width:100%;max-height:190px;object-fit:cover;display:block}
-.course-preview-body{padding:13px}
+.course-preview-body{padding:13px}.course-preview-card .course-art{min-height:130px;padding:18px;display:flex;align-items:end;background:linear-gradient(115deg,#102b59,#2867b6);color:#fff;font-size:20px;font-weight:850}.course-preview-card .nor-price-panel{margin-top:9px;padding:10px 12px;background:#f3f6fb;border:1px solid #e1e8f2;border-radius:10px;color:#102b59}.course-preview-card .nor-price-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.course-preview-card .nor-old-price{text-decoration:line-through;color:#718096}.course-preview-card .nor-final-price{font-size:19px;font-weight:900;color:#147444}
 @media(max-width:650px){.content-form{grid-template-columns:1fr}.content-form .wide{grid-column:auto}.chapter-top{align-items:flex-start}}
 
 
@@ -243,7 +243,7 @@ function resetCourseForm(){
  updateStudentCoursePreview();
 }
 async function editCourse(id){
- const x=courseRows.find(row=>row.id===id);if(!x)return;courseEditId=id;
+ const x=courseRows.find(row=>row.id===id);if(!x)return;if(courseBannerObjectUrl){URL.revokeObjectURL(courseBannerObjectUrl);courseBannerObjectUrl=null;}courseEditId=id;
  $("courseTitle").value=x.title||"";$("courseCategory").value=x.category||"";$("coursePrice").value=x.price_inr??0;$("courseOriginalPrice").value=x.original_price_inr??"";$("courseDescription").value=x.description||"";$("courseBanner").value="";
  $("courseBannerPreviewWrap").innerHTML=x.banner_url?'<img class="banner-preview" src="'+esc(x.banner_url)+'" alt="Current course banner">':'<div class="course-hint">No banner uploaded yet.</div>';
  $("courseFormHeading").textContent="Edit Course";$("courseCancelBtn").style.display="inline-flex";updateStudentCoursePreview();$("courseMessage").innerHTML='<div class="notice">Editing: '+esc(x.title)+'. Save changes above, then manage its chapters and content below.</div>';
