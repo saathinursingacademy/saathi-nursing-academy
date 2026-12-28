@@ -17,7 +17,7 @@
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 7px 22px #102b5909;transition:transform .18s,box-shadow .18s}.stat:hover{transform:translateY(-2px);box-shadow:0 12px 26px #102b5912}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:10px;background:#edf3fc;color:#255ca3;display:grid;place-items:center;font-size:17px}.stat strong{display:block;font-size:27px;color:#163b70;margin:12px 0 4px}.stat small{font-size:10px;color:#8a97aa}
 .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:17px;box-shadow:0 5px 18px #102b5906}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:15px;margin:0}.panel-sub{font-size:11px;color:var(--muted);margin:5px 0 0}.search{border:1px solid #d9e1ed;background:#fff;border-radius:9px;padding:10px 12px;font-size:12px;min-width:210px;outline:none}.search:focus{border-color:#4e7fbd}
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:590px}th{text-align:left;background:#f7f9fc;color:#718097;font-size:10px;letter-spacing:.5px;padding:11px 12px;font-weight:800}td{padding:12px;border-top:1px solid #edf0f5;font-size:12px;color:#314967}td b{color:#18385f}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}.pill.draft{background:#fff5dc;color:#966a10}.pill.live{background:#e5f6ef;color:#13744f}.pill.neutral{background:#eef2f7;color:#5c6c81}
-.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:#314967;margin-bottom:6px}.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#775b1b;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-top:15px}.error{background:#fff0f0;color:#a32d38;border:1px solid #f2caca;padding:12px;border-radius:10px;font-size:12px;margin-bottom:12px}.loading{color:var(--muted);font-size:12px;padding:18px}.mobile-menu{display:none}
+.student-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.student-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.filter-btn{border:1px solid #d9e1ed;background:#fff;color:#50627b;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:750}.filter-btn.active{background:#eaf1fb;border-color:#b9cce6;color:#19477f}.student-actions{display:flex;gap:7px;align-items:center}.student-actions button{border:1px solid #d8e2ef;background:#fff;color:#24528b;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.detail-item{background:#f7f9fc;border:1px solid #e8edf4;border-radius:10px;padding:12px}.detail-item small{display:block;color:#78879b;font-size:10px;margin-bottom:6px}.detail-item b{font-size:12px;overflow-wrap:anywhere}.detail-section{margin-top:18px}.detail-section h3{font-size:13px;margin:0 0 10px}.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:#314967;margin-bottom:6px}.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#775b1b;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-top:15px}.error{background:#fff0f0;color:#a32d38;border:1px solid #f2caca;padding:12px;border-radius:10px;font-size:12px;margin-bottom:12px}.loading{color:var(--muted);font-size:12px;padding:18px}.mobile-menu{display:none}
 @media(min-width:651px){.content{width:100%;max-width:none}.main{width:100%;min-width:0}}
 @media(max-width:1000px){.admin-shell{grid-template-columns:220px minmax(0,1fr)}.content{padding:22px 20px}.topbar{padding:0 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
@@ -36,7 +36,7 @@
  .top-actions{gap:6px}.top-actions button{padding:8px 9px;font-size:10px}.top-actions button.primary{display:none}
  .content{padding:15px 12px 35px;width:100%;max-width:none;margin:0}
  .welcome{padding:18px 16px;align-items:flex-start;border-radius:13px;margin-bottom:13px}.welcome h2{font-size:18px;line-height:1.3}.welcome p{font-size:11px;line-height:1.5}.welcome-tag{display:none}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-tools{width:100%}.student-tools .search{flex:1 1 100%}
  .stat{padding:13px;border-radius:12px;min-width:0}.stat-top{font-size:10px;gap:5px}.stat-icon{width:29px;height:29px;font-size:14px}.stat strong{font-size:22px;margin:9px 0 3px}.stat small{font-size:9px}
  .panel{padding:13px;border-radius:12px;margin-top:13px}.panel-head{align-items:flex-start;flex-direction:column;gap:10px}.panel h2{font-size:14px}.search{width:100%;min-width:0}
  .table-wrap{width:100%;overflow-x:auto}table{min-width:560px}th,td{padding:10px 9px;font-size:11px}
@@ -75,7 +75,7 @@
 const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let currentView="overview",currentRows=[],activeConfig=null;
+let currentView="overview",currentRows=[],activeConfig=null,studentFilter="all",studentSort="newest",studentRows=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function setAccessError(message){$("access").innerHTML='<div style="max-width:520px;margin:12vh auto;background:white;padding:28px;border:1px solid #e3e9f2;border-radius:16px;color:#172b4d"><h2 style="margin-top:0">Admin access required</h2><p style="color:#687891;line-height:1.6">'+esc(message)+'</p><a href="index.html" style="display:inline-block;background:#102b59;color:white;text-decoration:none;padding:11px 16px;border-radius:9px;font-weight:700">Return to Admin Login</a></div>';}
@@ -115,6 +115,7 @@ function courseTable(rows){
  return '<div class="table-wrap"><table><thead><tr><th>COURSE</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td></tr>').join("")+'</tbody></table></div>';
 }
 async function loadList(view){
+ if(view==="students"){await loadStudents();return;}
  const configs={
  students:{table:"profiles",select:"id,full_name,state,nursing_qualification,created_at",title:"Registered students",sub:"Student profile records",empty:"No student profiles found."},
  courses:{table:"courses",select:"id,title,category,price_inr,is_published,created_at",title:"Academy courses",sub:"Current course catalogue",empty:"No courses found."},
@@ -141,6 +142,49 @@ function renderRows(view,cfg,rows){
  else {heads=["STUDENT ID","COURSE ID","ACCESS","STATUS","ENROLLED"];cells=x=>'<td>'+esc(x.user_id).slice(0,8)+'…</td><td>'+esc(x.course_id).slice(0,8)+'…</td><td>'+esc(x.access_type)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.enrolled_at?new Date(x.enrolled_at).toLocaleDateString():"—")+'</td>';}
  $("tableData").innerHTML='<div class="table-wrap"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody id="tableBody">'+rows.map(x=>'<tr>'+cells(x)+'</tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' record(s), maximum 200.</div>';
 }
+
+async function loadStudents(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Student Management</h2><p>Registered learner profiles, contact details and learning activity.</p></div><span class="welcome-tag">LIVE DATABASE</span></div><div class="grid student-stats" id="studentStats"><div class="loading">Loading student records…</div></div><section class="panel"><div class="panel-head"><div><h2>All Students</h2><p class="panel-sub">Search by name, state or WhatsApp number.</p></div><div class="student-tools"><input id="studentSearch" class="search" placeholder="Search students…" oninput="filterStudents()"><button class="filter-btn active" data-filter="all" onclick="setStudentFilter(\'all\')">All</button><button class="filter-btn" data-filter="whatsapp" onclick="setStudentFilter(\'whatsapp\')">Has WhatsApp</button><button class="filter-btn" data-filter="incomplete" onclick="setStudentFilter(\'incomplete\')">Profile incomplete</button><button class="filter-btn" onclick="toggleStudentSort()">↕ Newest</button></div></div><div id="studentTable" class="loading">Loading records…</div></section><div id="studentDetail"></div><div class="notice">Student contact and profile details are read from the existing profiles table. Email addresses and account block/activate controls are not exposed here because the current frontend has no secure Auth Admin service for those actions.</div>';
+ const r=await db.from("profiles").select("id,full_name,date_of_birth,state,whatsapp_number,nursing_qualification,created_at,updated_at").order("created_at",{ascending:false}).limit(500);
+ if(r.error){$("studentStats").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';$("studentTable").innerHTML="";return;}
+ studentRows=r.data||[];
+ const cutoff=Date.now()-7*24*60*60*1000;
+ const newCount=studentRows.filter(x=>x.created_at&&new Date(x.created_at).getTime()>=cutoff).length;
+ const waCount=studentRows.filter(x=>(x.whatsapp_number||"").trim()).length;
+ const incomplete=studentRows.filter(x=>!x.date_of_birth||!x.state||!x.nursing_qualification||!x.whatsapp_number).length;
+ $("studentStats").innerHTML=statCard("Total Students",studentRows.length,"♙","Registered profiles")+statCard("New · 7 Days",newCount,"✦","Recent registrations")+statCard("WhatsApp Available",waCount,"◉","Contact numbers saved")+statCard("Profile Incomplete",incomplete,"!","Missing one or more details");
+ renderStudents();
+}
+function setStudentFilter(value){studentFilter=value;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===value));renderStudents();}
+function toggleStudentSort(){studentSort=studentSort==="newest"?"oldest":"newest";const b=document.querySelector(".student-tools button:last-child");if(b)b.textContent=studentSort==="newest"?"↕ Newest":"↕ Oldest";renderStudents();}
+function filterStudents(){renderStudents();}
+function renderStudents(){
+ const q=($("studentSearch")?.value||"").trim().toLowerCase();
+ let rows=studentRows.filter(x=>{
+  const hay=[x.full_name,x.state,x.whatsapp_number,x.nursing_qualification,x.id].join(" ").toLowerCase();
+  if(q&&!hay.includes(q))return false;
+  if(studentFilter==="whatsapp"&&!(x.whatsapp_number||"").trim())return false;
+  if(studentFilter==="incomplete"&&(x.date_of_birth&&x.state&&x.nursing_qualification&&x.whatsapp_number))return false;
+  return true;
+ });
+ rows.sort((a,b)=>studentSort==="newest"?new Date(b.created_at)-new Date(a.created_at):new Date(a.created_at)-new Date(b.created_at));
+ if(!rows.length){$("studentTable").innerHTML='<div class="empty"><strong>No matching students</strong>Try another search or filter.</div>';return;}
+ $("studentTable").innerHTML='<div class="table-wrap"><table style="min-width:720px"><thead><tr><th>STUDENT</th><th>WHATSAPP</th><th>STATE</th><th>QUALIFICATION</th><th>REGISTERED</th><th>ACTION</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.full_name||"Unnamed student")+'</b><div style="font-size:10px;color:#8491a4;margin-top:4px">'+esc(x.id).slice(0,8)+'…</div></td><td>'+esc(x.whatsapp_number||"—")+'</td><td>'+esc(x.state||"—")+'</td><td>'+esc(x.nursing_qualification||"—")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString():"—")+'</td><td><div class="student-actions"><button onclick="viewStudent(\''+esc(x.id)+'\')">View Profile</button></div></td></tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' of '+studentRows.length+' profile(s), maximum 500.</div>';
+}
+async function viewStudent(id){
+ const x=studentRows.find(p=>p.id===id);if(!x)return;
+ $("studentDetail").innerHTML='<section class="panel"><div class="loading">Loading student learning history…</div></section>';
+ const [enr,attempts]=await Promise.all([
+  db.from("enrollments").select("id,status,access_type,enrolled_at,courses(title,category)").eq("user_id",id).order("enrolled_at",{ascending:false}).limit(50),
+  db.from("test_attempts").select("id,score,status,submitted_at,tests(title,subject)").eq("user_id",id).order("started_at",{ascending:false}).limit(50)
+ ]);
+ const detail=(label,value)=>'<div class="detail-item"><small>'+label+'</small><b>'+esc(value||"Not provided")+'</b></div>';
+ const courseRows=enr.error?'<tr><td colspan="3">Course history unavailable: '+esc(enr.error.message)+'</td></tr>':(enr.data||[]).map(a=>'<tr><td><b>'+esc(a.courses?.title||"Course")+'</b></td><td>'+esc(a.access_type||"—")+'</td><td>'+esc(a.status||"—")+'</td></tr>').join("")||'<tr><td colspan="3">No course enrollments yet.</td></tr>';
+ const attemptRows=attempts.error?'<tr><td colspan="4">Test history unavailable: '+esc(attempts.error.message)+'</td></tr>':(attempts.data||[]).map(a=>'<tr><td><b>'+esc(a.tests?.title||"Test")+'</b></td><td>'+esc(a.score??"—")+'</td><td>'+esc(a.status||"—")+'</td><td>'+esc(a.submitted_at?new Date(a.submitted_at).toLocaleDateString():"Not submitted")+'</td></tr>').join("")||'<tr><td colspan="4">No test attempts yet.</td></tr>';
+ $("studentDetail").innerHTML='<section class="panel" id="student-profile-detail"><div class="panel-head"><div><h2>Student Profile · '+esc(x.full_name||"Unnamed student")+'</h2><p class="panel-sub">Full profile and learning activity</p></div><button class="btn" onclick="$(\'studentDetail\').innerHTML=\'\'">Close</button></div><div class="detail-grid">'+detail("Full name",x.full_name)+detail("WhatsApp number",x.whatsapp_number)+detail("Date of birth",x.date_of_birth)+detail("State",x.state)+detail("Nursing qualification",x.nursing_qualification)+detail("Registration date",x.created_at?new Date(x.created_at).toLocaleString():"—")+detail("Profile ID",x.id)+'</div><div class="detail-section"><h3>Enrolled Courses</h3><div class="table-wrap"><table style="min-width:420px"><thead><tr><th>COURSE</th><th>ACCESS</th><th>STATUS</th></tr></thead><tbody>'+courseRows+'</tbody></table></div></div><div class="detail-section"><h3>Test Performance</h3><div class="table-wrap"><table style="min-width:520px"><thead><tr><th>TEST</th><th>SCORE</th><th>STATUS</th><th>SUBMITTED</th></tr></thead><tbody>'+attemptRows+'</tbody></table></div></div></section>';
+ $("studentDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
 function refreshCurrent(){if(currentView==="overview")loadOverview();else loadList(currentView);}
 async function logout(){await db.auth.signOut();location.replace("index.html");}
