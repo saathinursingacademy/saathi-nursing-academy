@@ -41,14 +41,15 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <div class="course"><img class="course-banner" src="file_0000000003289211b1ce2d78bb33e766.png" alt="Bihar CHO Test Series Banner"><div class="course-body"><button class="outline" onclick="openCourse('Bihar CHO')">Explore</button><button class="buy" onclick="payment('Bihar CHO')">Buy Now</button></div></div>
 <div class="course"><img class="course-banner" src="file_0000000033289211afd5fb31bc18980f.png" alt="RRB Nursing Test Series Banner"><div class="course-body"><button class="outline" onclick="openCourse('RRB Nursing')">Explore</button><button class="buy" onclick="payment('RRB Nursing')">Buy Now</button></div></div>
 </div></section>
-<section id="freeTestZone" class="page hidden"><h1>Free Test Zone</h1><div class="course-grid free-test-grid">
-<div class="course free-test-card"><div class="course-body"><h3>Daily Practice Test</h3><p class="muted">20 MCQs</p><button class="outline" onclick="openQuickNotFound('Daily Practice Test')">Open</button></div></div>
-<div class="course free-test-card"><div class="course-body"><h3>Weekly Test</h3><p class="muted">50 MCQs</p><button class="outline" onclick="openQuickNotFound('Weekly Test')">Open</button></div></div>
-<div class="course free-test-card"><div class="course-body"><h3>Monthly Grand Test</h3><p class="muted">100 MCQs</p><button class="outline" onclick="openQuickNotFound('Monthly Grand Test')">Open</button></div></div>
-<div class="course free-test-card"><div class="course-body"><h3>Subject-wise Test</h3><button class="outline" onclick="openQuickNotFound('Subject-wise Test')">Open</button></div></div>
-<div class="course free-test-card"><div class="course-body"><h3>High Yield Topics</h3><button class="outline" onclick="openQuickNotFound('High Yield Topics')">Open</button></div></div>
-<div class="course free-test-card"><div class="course-body"><h3>Previous Year Questions (PYQ)</h3><button class="outline" onclick="openQuickNotFound('Previous Year Questions')">Open</button></div></div>
-</div></section>
+<section id="freeTestZone" class="page hidden"><h1>Free Test Zone</h1><div class="panel free-test-list">
+<ol style="margin:0;padding-left:24px;display:grid;gap:16px">
+<li><b>Daily Practice Test</b> <span class="muted">— 20 MCQs</span></li>
+<li><b>Weekly Test</b> <span class="muted">— 50 MCQs</span></li>
+<li><b>Monthly Grand Test</b> <span class="muted">— 100 MCQs</span></li>
+<li><b>Subject-wise Test</b></li>
+<li><b>High Yield Topics</b></li>
+<li><b>Previous Year Questions (PYQ)</b></li>
+</ol></div></section>
 <section id="testcategory" class="page hidden"><h1 id="testCategoryTitle">Test Category</h1><div id="testCategoryItems" class="panel"></div></section><section id="testdetail" class="page hidden"><h1 id="testDetailTitle">Test Details</h1><div id="testDetailBody" class="panel"></div></section><section id="notfound" class="page hidden"><div class="panel" style="text-align:center"><h1>Not Found</h1><p class="muted">No Tests Available in this category yet.</p></div></section><section id="norcet" class="page hidden"><div class="norcet-banner"><img src="file_00000000830c921199abbcc1ca959bab.png" alt="NORCET 12 Test Series Success Banner" class="norcet-banner-image"></div><div class="norcet-actions"><button class="outline" onclick="openCourse('NORCET')">Explore</button><button class="buy" onclick="payment('NORCET 12')">Buy Now</button></div></section>
 <section id="course" class="page hidden"><div id="courseDetailBanner" class="course-detail-banner" aria-label="Course banner"></div><div class="panel"><div class="eyebrow">SAATHI NURSING ACADEMY • OUR COURSES</div><h1 id="courseTitle">Course</h1><div class="tabs"><button id="descTab" class="active" onclick="tab('description')">Description</button><button id="contentTab" onclick="tab('content')">Content</button></div><div id="description"></div><div id="content" class="hidden"></div></div></section>
 <section id="payment" class="page hidden"><div class="panel"><h1>Payment Options</h1><p id="payCourse" class="muted"></p><label><input type="radio" name="pay" checked> UPI</label><br><br><label><input type="radio" name="pay"> Debit / Credit Card</label><br><br><label><input type="radio" name="pay"> Net Banking</label><p class="notice">Payment gateway is not connected yet. No payment will be collected from this preview.</p><button class="buy" disabled style="width:100%;opacity:.55">Proceed to Payment (Unavailable)</button></div></section>
