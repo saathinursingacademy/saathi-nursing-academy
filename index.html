@@ -146,44 +146,39 @@ function authNotice(msg){alert(msg)}
 function val(id){return document.getElementById(id).value.trim()}
 function showAuthMessage(msg){alert(msg)}
 async function studentLogin(){
+ if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('loginEmail'),password=val('loginPassword');
  if(!email||!password)return showAuthMessage('Email aur password bhariye.');
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error)return showAuthMessage(error.message);
- const {data:profile}=await db.from('profiles').select('full_name').eq('id',data.user.id).maybeSingle();
- showAuthMessage('Login successful'+(profile?.full_name?', welcome '+profile.full_name:'')+'!');
- go('dashboard');
+ try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return showAuthMessage(error.message);const {data:profile}=await db.from('profiles').select('full_name').eq('id',data.user.id).maybeSingle();showAuthMessage('Login successful'+(profile?.full_name?', welcome '+profile.full_name:'')+'!');go('dashboard');}catch(e){showAuthMessage(e.message||'Login nahi ho paya. Dobara try karein.');}
 }
 async function sendSignupOtp(){
- const email=val('regEmail'),password=val('regPassword'),confirm=val('regConfirmPassword');
- if(!val('regName')||!email||!password||!confirm)return showAuthMessage('Name, email aur password details bhariye.');
+ if(!db?.auth)return showAuthMessage('Registration service abhi load nahi hui. Page refresh karke dobara try karein.');
+ const email=val('regEmail'),password=val('regPassword'),confirm=val('regConfirmPassword'),phone=val('regWhatsapp').replace(/\D/g,'');
+ if(!val('regName')||!val('regDob')||!val('regState')||!phone||!val('regQualification')||!email||!password||!confirm)return showAuthMessage('Sabhi registration details bhariye.');
+ if(phone.length!==10)return showAuthMessage('WhatsApp number 10 digits ka bhariye.');
  if(password.length<8)return showAuthMessage('Password kam se kam 8 characters ka hona chahiye.');
  if(password!==confirm)return showAuthMessage('Password aur Confirm Password match nahi kar rahe.');
- const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:val('regName'),date_of_birth:val('regDob')||null,state:val('regState'),whatsapp_number:val('regWhatsapp'),nursing_qualification:val('regQualification')}}});
- if(error)return showAuthMessage(error.message);
- if(data.session){await saveProfile(data.user);return showAuthMessage('Account create ho gaya aur login bhi ho gaya.');}
- showAuthMessage('OTP request process hui. Email check karein. Agar email mein 6-digit code ki jagah link aaye, Supabase Email Template mein confirmation template ko {{ .Token }} par set karna hoga.');
+ try{const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:val('regName'),date_of_birth:val('regDob'),state:val('regState'),whatsapp_number:phone,nursing_qualification:val('regQualification')}}});if(error)return showAuthMessage(error.message);if(data.session){const saved=await saveProfile(data.user);if(saved.error)return showAuthMessage('Account bana, lekin profile save nahi hui: '+saved.error.message);return showAuthMessage('Account create ho gaya aur login bhi ho gaya.');}showAuthMessage('OTP email par bhejne ki request ho gayi. Inbox aur Spam folder check karein. 6-digit code milne par yahan enter karein.');}catch(e){showAuthMessage(e.message||'OTP nahi bheja ja saka. Dobara try karein.');}
 }
 async function completeRegistration(){
+ if(!db?.auth)return showAuthMessage('Registration service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('regEmail'),token=val('regOtp');
  if(!email||!/^[0-9]{6}$/.test(token))return showAuthMessage('Email aur 6-digit OTP sahi bhariye.');
- const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});
- if(error)return showAuthMessage(error.message);
- const saved=await saveProfile(data.user);
- if(saved.error)return showAuthMessage('Account verify ho gaya, lekin profile save nahi hui: '+saved.error.message);
- showAuthMessage('Registration successful! Aap login kar sakte hain.');
- authMode('login');
+ try{const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});if(error)return showAuthMessage(error.message);const saved=await saveProfile(data.user);if(saved.error)return showAuthMessage('Account verify ho gaya, lekin profile save nahi hui: '+saved.error.message);showAuthMessage('Registration successful! Aap ab login kar sakte hain.');authMode('login');}catch(e){showAuthMessage(e.message||'OTP verify nahi ho saka. Dobara try karein.');}
 }
 async function saveProfile(user){
- return await db.from('profiles').upsert({id:user.id,full_name:val('regName')||user.user_metadata?.full_name||'Student',date_of_birth:val('regDob')||null,state:val('regState')||null,whatsapp_number:val('regWhatsapp')||null,nursing_qualification:val('regQualification')||null},{onConflict:'id'});
+ const meta=user?.user_metadata||{};
+ return await db.from('profiles').upsert({id:user.id,full_name:val('regName')||meta.full_name||'Student',date_of_birth:val('regDob')||meta.date_of_birth||null,state:val('regState')||meta.state||null,whatsapp_number:val('regWhatsapp').replace(/\D/g,'')||meta.whatsapp_number||null,nursing_qualification:val('regQualification')||meta.nursing_qualification||null},{onConflict:'id'});
 }
 async function resetStudentPassword(){
+ if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('loginEmail');
  if(!email)return showAuthMessage('Pehle Email Address bhariye.');
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
  showAuthMessage(error?error.message:'Password reset email bhejne ki request ho gayi. Inbox check karein.');
 }
 async function adminLogin(){
+ if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('adminEmail'),password=val('adminPassword');
  if(!email||!password)return showAuthMessage('Admin email aur password bhariye.');
  const {data,error}=await db.auth.signInWithPassword({email,password});
