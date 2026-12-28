@@ -37,7 +37,7 @@ const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let pageHistory=['home'];
-function renderPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const isHome=id==='home';document.querySelector('.top').classList.toggle('hidden',!isHome);document.querySelector('.nav').classList.remove('hidden');document.getElementById('backbar').style.display=isHome?'none':'block';window.scrollTo(0,0)}
+function renderPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));const activePage=document.getElementById(id);activePage.classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const isHome=id==='home';document.querySelector('.top').classList.toggle('hidden',!isHome);document.querySelector('.nav').classList.remove('hidden');const hasLocalBack=!!activePage.querySelector('button[onclick*="backPage"],button[onclick*="go(\'tests\')"]');document.getElementById('backbar').style.display=(isHome||hasLocalBack)?'none':'block';window.scrollTo(0,0)}
 function go(id){if(!document.getElementById(id))return;if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);renderPage(id);if(id==='tests')refreshTestCategoryCounts()}
 function backPage(){if(pageHistory.length>1)pageHistory.pop();renderPage(pageHistory[pageHistory.length-1]||'home')}
 
