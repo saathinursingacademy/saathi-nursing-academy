@@ -169,7 +169,19 @@ async function studentLogin(){
  if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
  const email=val('loginEmail'),password=val('loginPassword');
  if(!email||!password)return showAuthMessage('Email aur password bhariye.');
- try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return showAuthMessage(error.message);const {data:profile}=await db.from('profiles').select('full_name').eq('id',data.user.id).maybeSingle();go('home');}catch(e){showAuthMessage(e.message||'Login nahi ho paya. Dobara try karein.');}
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)return showAuthMessage(error.message);
+  if(data.user?.id==='152fa003-16b6-4112-a2d5-e449c9378f5b' && data.user?.email?.toLowerCase()==='saathinursingacademy@gmail.com' && data.user?.email_confirmed_at){
+   const grant=await db.functions.invoke('grant-initial-admin',{body:{}});
+   if(grant.error||!grant.data?.success)return showAuthMessage('Admin setup complete nahi hua: '+(grant.data?.error||grant.error?.message||'Please retry.'));
+   showAuthMessage('Admin role successfully activate ho gaya. Admin panel open ho raha hai.');
+   location.assign('admin.html');
+   return;
+  }
+  const {data:profile}=await db.from('profiles').select('full_name').eq('id',data.user.id).maybeSingle();
+  go('home');
+ }catch(e){showAuthMessage(e.message||'Login nahi ho paya. Dobara try karein.');}
 }
 async function sendSignupOtp(){
  if(!db?.auth)return showAuthMessage('Registration service abhi load nahi hui. Page refresh karke dobara try karein.');
