@@ -43,12 +43,12 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 </div></section>
 <section id="freeTestZone" class="page hidden"><h1>Free Test Zone</h1><div class="panel free-test-list">
 <ol style="margin:0;padding-left:24px;display:grid;gap:16px">
-<li><b>Daily Practice Test</b></li>
-<li><b>Weekly Test</b></li>
-<li><b>Monthly Grand Test</b></li>
-<li><b>Subject-wise Test</b></li>
-<li><b>High Yield Topics</b></li>
-<li><b>Previous Year Questions (PYQ)</b></li>
+<li><button type="button" class="free-test-folder" onclick="openQuickNotFound('Daily Practice Test')"><b>Daily Practice Test</b></button></li>
+<li><button type="button" class="free-test-folder" onclick="openQuickNotFound('Weekly Test')"><b>Weekly Test</b></button></li>
+<li><button type="button" class="free-test-folder" onclick="openQuickNotFound('Monthly Grand Test')"><b>Monthly Grand Test</b></button></li>
+<li><button type="button" class="free-test-folder" onclick="openQuickNotFound('Subject-wise Test')"><b>Subject-wise Test</b></button></li>
+<li><button type="button" class="free-test-folder" onclick="openQuickNotFound('High Yield Topics')"><b>High Yield Topics</b></button></li>
+<li><button type="button" class="free-test-folder" onclick="openQuickNotFound('Previous Year Questions (PYQ)')"><b>Previous Year Questions (PYQ)</b></button></li>
 </ol></div></section>
 <section id="testcategory" class="page hidden"><h1 id="testCategoryTitle">Test Category</h1><div id="testCategoryItems" class="panel"></div></section><section id="testdetail" class="page hidden"><h1 id="testDetailTitle">Test Details</h1><div id="testDetailBody" class="panel"></div></section><section id="notfound" class="page hidden"><div class="panel" style="text-align:center"><h1>Not Found</h1><p class="muted">No Tests Available in this category yet.</p></div></section><section id="norcet" class="page hidden"><div class="norcet-banner"><img src="file_00000000830c921199abbcc1ca959bab.png" alt="NORCET 12 Test Series Success Banner" class="norcet-banner-image"></div><div class="norcet-actions"><button class="outline" onclick="openCourse('NORCET')">Explore</button><button class="buy" onclick="payment('NORCET 12')">Buy Now</button></div></section>
 <section id="course" class="page hidden"><div id="courseDetailBanner" class="course-detail-banner" aria-label="Course banner"></div><div class="panel"><div class="eyebrow">SAATHI NURSING ACADEMY • OUR COURSES</div><h1 id="courseTitle">Course</h1><div class="tabs"><button id="descTab" class="active" onclick="tab('description')">Description</button><button id="contentTab" onclick="tab('content')">Content</button></div><div id="description"></div><div id="content" class="hidden"></div></div></section>
