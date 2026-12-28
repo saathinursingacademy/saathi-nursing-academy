@@ -182,7 +182,7 @@ async function loadPublishedCourses(){
 async function openContentItem(id){
  const r=await db.from('course_contents').select('id,title,content_type,file_path,external_url').eq('id',id).maybeSingle();
  if(r.error||!r.data){alert('Content abhi available nahi hai ya account ko access nahi hai.');return;}
- const x=r.data;if(x.external_url){window.open(x.external_url,'_blank','noopener');return;}
+ const x=r.data;if(x.external_url?.startsWith('saathi://test-category/')){const categoryId=x.external_url.split('/').pop();openTestCategory(categoryId);return;}if(x.external_url){window.open(x.external_url,'_blank','noopener');return;}
  if(!x.file_path){alert('Is content ki file attach nahi hai.');return;}
  const signed=await db.storage.from('course-content').createSignedUrl(x.file_path,900);
  if(signed.error||!signed.data?.signedUrl){alert('File open nahi hui: '+(signed.error?.message||'Access denied'));return;}
@@ -217,7 +217,7 @@ async function openTestCategory(id){
  const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks').eq('course_id',currentCourseId).eq('is_published',true).eq('test_type',cat[3]);
  if(r.error){document.getElementById('testCategoryItems').textContent='Unable to load tests.';return;}
  const rows=r.data||[];
- if(!rows.length){go('notfound');return;}
+ if(!rows.length){document.getElementById('testCategoryItems').innerHTML='<div class="panel"><h3>Tests are being uploaded</h3><p class="muted">Is category ke tests academy jald upload karegi. Please check again soon.</p></div>';return;}
  document.getElementById('testCategoryItems').innerHTML='<p class="muted">'+currentCourseName+' · '+cat[2]+'</p>'+rows.map((t,i)=>'<button class="tile" style="width:100%;margin:6px 0" onclick="openPublishedTest(\''+t.id+'\')">'+(i+1)+'. '+t.title+' ›</button>').join('');
 }
 async function openPublishedTest(id){const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks,positive_marks,negative_marks').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();if(r.error||!r.data){go('notfound');return;}const t=r.data;document.getElementById('testDetailTitle').textContent=t.title;document.getElementById('testDetailBody').innerHTML='<p>Type: '+t.test_type+'</p><p>Subject: '+(t.subject||'—')+'</p><p>Duration: '+t.duration_minutes+' minutes</p><p>Total Marks: '+t.total_marks+'</p><p>Marking: +'+t.positive_marks+' / -'+t.negative_marks+'</p><p class=\'notice\'>Test attempt engine is not connected yet.</p>';go('testdetail');}
