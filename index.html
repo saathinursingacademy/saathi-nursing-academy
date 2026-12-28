@@ -35,8 +35,8 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <div class="backbar" id="backbar"><button onclick="backPage()" aria-label="Back">←</button></div><main class="wrap">
 <section id="home" class="page"><div class="hello"><div><h2 id="homeWelcome">Welcome 👋</h2></div></div><div class="quick-links" aria-label="Student quick links"><button class="quick-link" onclick="openQuickNotFound('My Course')"><span>▣</span>My Course</button><button class="quick-link" onclick="openQuickNotFound('Live Classes')"><span>▶</span>Live Classes</button><button class="quick-link" onclick="openQuickNotFound('Live Test')"><span>✎</span>Live Test</button></div>
 <div class="hero hero-swipe" id="homeHero"><div><span class="pill" id="heroTag">SAATHI NURSING ACADEMY</span><h2 id="heroTitle">Your Nursing Success Partner</h2><p id="heroText">Learn • Practise • Improve • Succeed</p><button class="gold" id="heroAction" onclick="go('tests')">Explore Test Series</button></div></div><div class="dots" id="heroDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="tiles"><button class="tile" onclick="openNorcetLanding()">NORCET</button><button class="tile" onclick="go('tests')">Test Series</button><button class="tile" onclick="openCourse('Last Minute Revision')">Last Minute Revision</button><button class="tile" onclick="go('study')">Study Material</button></div></section>
-<section id="tests" class="page hidden"><div class="eyebrow">SAATHI NURSING ACADEMY</div><h1>Published Courses &amp; Test Series</h1><div id="publishedTestCourses"><p class="muted">Loading published courses…</p></div></section>
+<div class="tiles"><button class="tile" onclick="openNorcetLanding()">NORCET</button><button class="tile" onclick="go('tests')">Test Series</button><button class="tile" onclick="openCourse('Last Minute Revision')">Last Minute Revision</button><button class="tile" onclick="go('study')">Study Material</button></div><section class="popular-wrap" aria-label="Popular Test Series"><h2 class="popular-heading">Popular Test Series</h2><div id="publishedHomeFeature"><p class="muted">Loading popular course…</p></div></section></section>
+<section id="tests" class="page hidden"><div class="eyebrow">COURSE CATALOGUE</div><h1>Test Series</h1><p class="muted">Choose your exam preparation course.</p><div id="publishedTestCourses"><p class="muted">Loading test series…</p></div></section>
 <section id="purchasedTests" class="page hidden"><h1>Test Series</h1><div id="purchasedTestList"></div></section><section id="purchasedTestContent" class="page hidden"><h1 id="purchasedTestTitle">Course Content</h1><div id="purchasedTestCategories" class="panel"></div></section>
 <section id="testcategory" class="page hidden"><h1 id="testCategoryTitle">Test Category</h1><div id="testCategoryItems" class="panel"></div></section><section id="testdetail" class="page hidden"><h1 id="testDetailTitle">Test Details</h1><div id="testDetailBody" class="panel"></div></section><section id="notfound" class="page hidden"><div class="panel" style="text-align:center"><h1>Not Found</h1><p class="muted">No Tests Available in this category yet.</p></div></section><section id="norcet" class="page hidden"><div class="norcet-banner"><img src="file_00000000830c921199abbcc1ca959bab.png" alt="NORCET 12 Test Series Success Banner" class="norcet-banner-image"></div><div class="nor-price-panel"><div class="nor-validity">Validity: <b>120 Days</b></div><div class="nor-price-line"><span class="nor-old-price">₹999</span><span class="nor-discount">30% OFF</span><span class="nor-final-price">₹699</span></div></div><div class="norcet-actions"><button class="outline" onclick="openCourse('NORCET')">Explore</button><button class="buy" onclick="payment('NORCET 12')">Buy Now</button></div></section>
 <section id="course" class="page hidden"><div id="courseDetailBanner" class="course-detail-banner" aria-label="Course banner"></div><div id="courseDetailPrice"></div><div class="panel"><div class="eyebrow">SAATHI NURSING ACADEMY • OUR COURSES</div><h1 id="courseTitle">Course</h1><div class="tabs"><button id="descTab" class="active" onclick="tab('description')">Description</button><button id="contentTab" onclick="tab('content')">Content</button></div><div id="description"></div><div id="content" class="hidden"></div></div></section>
@@ -170,14 +170,35 @@ async function openCourse(n){
  }catch(e){console.error('Course load error',e);openLegacyCourse(n);}
 }
 
+function studentCoursePrice(c){
+ const price=Number(c.price_inr||0),original=Number(c.original_price_inr||0);
+ if(price===0)return '<span class="nor-final-price">FREE</span>';
+ return (original>price?'<span class="nor-old-price">₹'+original.toLocaleString('en-IN')+'</span>':'')+'<span class="nor-final-price">₹'+price.toLocaleString('en-IN')+'</span>';
+}
+function studentCourseBanner(c){
+ if(c.banner_url)return '<img class="course-banner" src="'+escCourse(c.banner_url)+'" alt="'+escCourse(c.title)+' banner">';
+ const key=(c.title||'').toLowerCase();
+ const cls=key.includes('rajasthan')?'rajasthan':key.includes('bihar')?'bihar':key.includes('rrb')?'rrb':'';
+ return '<div class="course-art '+cls+'"><h3>'+escCourse(c.title)+'</h3></div>';
+}
 async function loadPublishedCourses(){
- const boxes=['publishedCourseCatalog','publishedTestCourses'].map(id=>document.getElementById(id)).filter(Boolean);
- if(!boxes.length)return;
+ const testBox=document.getElementById('publishedTestCourses'),homeBox=document.getElementById('publishedHomeFeature');
+ if(!testBox&&!homeBox)return;
  const r=await db.from('courses').select('id,title,description,category,price_inr,original_price_inr,banner_url').eq('is_published',true).order('created_at',{ascending:false});
- if(r.error){boxes.forEach(b=>b.innerHTML='<p class="muted">Courses load nahi hue: '+escCourse(r.error.message)+'</p>');return;}
+ if(r.error){
+  [testBox,homeBox].filter(Boolean).forEach(b=>b.innerHTML='<p class="muted">Courses load nahi hue: '+escCourse(r.error.message)+'</p>');
+  return;
+ }
  const rows=r.data||[];
- const html=rows.length?'<div class="course-grid">'+rows.map(c=>'<div class="course" style="overflow:hidden"><img class="course-banner" src="'+(c.banner_url?escCourse(c.banner_url):'')+'" alt="'+escCourse(c.title)+'" style="object-fit:cover;'+(c.banner_url?'':'display:none')+'"><div class="course-body"><b>'+escCourse(c.title)+'</b><p class="muted">'+escCourse(c.description||'Course details coming soon.')+'</p><div class="nor-price-panel"><div class="nor-validity">'+escCourse(c.category||'Nursing Course')+'</div><div class="nor-price-line">'+(Number(c.price_inr||0)===0?'<span class="nor-final-price">FREE</span>':(Number(c.original_price_inr||0)>Number(c.price_inr||0)?'<span class="nor-old-price">₹'+Number(c.original_price_inr).toLocaleString('en-IN')+'</span>':'')+'<span class="nor-final-price">₹'+Number(c.price_inr||0).toLocaleString('en-IN')+'</span>')+'</div></div><button class="outline" onclick="openCourse(&quot;'+escCourse(c.title)+'&quot;)">Explore Course</button></div></div>').join('')+'</div>':'<div class="panel"><h3>No courses published yet</h3><p class="muted">New courses will appear here after the academy publishes them.</p></div>';
- boxes.forEach(b=>b.innerHTML=html);
+ if(testBox){
+  testBox.innerHTML=rows.length?'<div class="course-grid">'+rows.map(c=>'<div class="course">'+studentCourseBanner(c)+'<div class="course-body"><div class="nor-price-panel"><div class="nor-course-name">'+escCourse(c.title)+'</div><div class="nor-validity">'+escCourse(c.category||'Nursing Course')+'</div><div class="nor-price-line">'+studentCoursePrice(c)+'</div></div><button class="outline" onclick="openCourse(&quot;'+escCourse(c.title)+'&quot;)">Explore</button><button class="buy" onclick="payment(&quot;'+escCourse(c.title)+'&quot;)">Buy Now</button></div></div>').join('')+'</div>':'<div class="panel"><h3>No courses published yet</h3><p class="muted">New courses will appear here after the academy publishes them.</p></div>';
+ }
+ if(homeBox){
+  const featured=rows.find(c=>(c.title||'').toLowerCase().includes('norcet'))||rows[0];
+  if(!featured){homeBox.innerHTML='<div class="panel"><p class="muted">Popular test series will appear here when a course is published.</p></div>';return;}
+  const banner=featured.banner_url?'<div class="popular-image-card"><img class="popular-banner-img" src="'+escCourse(featured.banner_url)+'" alt="'+escCourse(featured.title)+' banner"><span class="popular-live-overlay"><i class="live-dot"></i> LIVE</span></div>':'<div class="course-art"><h3>'+escCourse(featured.title)+'</h3></div>';
+  homeBox.innerHTML=banner+'<div class="nor-price-panel"><div class="nor-course-name">'+escCourse(featured.title)+'</div><div class="nor-validity">'+escCourse(featured.category||'Nursing Course')+'</div><div class="nor-price-line">'+studentCoursePrice(featured)+'</div></div><div class="popular-actions image-banner-actions"><button class="popular-explore" onclick="openCourse(&quot;'+escCourse(featured.title)+'&quot;)">Explore</button><button class="popular-buy" onclick="payment(&quot;'+escCourse(featured.title)+'&quot;)">Buy Now</button></div>';
+ }
 }
 async function openContentItem(id){
  const r=await db.from('course_contents').select('id,title,content_type,file_path,external_url').eq('id',id).maybeSingle();
