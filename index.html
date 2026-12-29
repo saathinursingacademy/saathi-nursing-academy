@@ -95,6 +95,30 @@ const courseCats={
 'Free Nursing Test Series':[['practice','🩺','Nursing Practice Tests','nursing_practice'],['mixed','📝','Mixed Subject Tests','mixed_subject'],['mini','⚡','Mini Mock Tests','mini_mock']]
 };
 let currentCourseId=null,currentCourseName='';
+function tab(which){
+ const desc=which==='description';
+ document.getElementById('description')?.classList.toggle('hidden',!desc);
+ document.getElementById('content')?.classList.toggle('hidden',desc);
+ document.getElementById('descTab')?.classList.toggle('active',desc);
+ document.getElementById('contentTab')?.classList.toggle('active',!desc);
+ if(!desc&&currentCourseId)loadCourseContent(currentCourseId,'content');
+}
+async function openCourse(idOrName){
+ if(!db)return;
+ let query=db.from('courses').select('id,slug,title,description,category,price_inr,original_price_inr,discount_percent,banner_url,is_published').eq('is_published',true);
+ const value=String(idOrName||'');
+ query=value.includes('-')&&value.length>24?query.eq('id',value):query.ilike('title',value);
+ const {data,error}=await query.maybeSingle();
+ if(error||!data){go('notfound');return;}
+ currentCourseId=data.id;currentCourseName=data.title;
+ const title=document.getElementById('courseTitle');if(title)title.textContent=data.title;
+ const banner=document.getElementById('courseDetailBanner');
+ if(banner)banner.innerHTML=data.banner_url?'<img src="'+studentEsc(data.banner_url)+'" alt="'+studentEsc(data.title)+' banner" style="width:100%;height:auto;display:block;border-radius:14px">':'<div style="padding:30px 16px;text-align:center;border-radius:14px;background:linear-gradient(120deg,#102b59,#245bb0);color:#fff;font-size:24px;font-weight:800">'+studentEsc(data.title)+'</div>';
+ const price=document.getElementById('courseDetailPrice');if(price)price.innerHTML='<div class="nor-price-panel">'+studentPriceMarkup(data)+'</div>';
+ const description=document.getElementById('description');if(description)description.innerHTML='<p>'+studentEsc(data.description||'Course details will be updated soon.').replace(/\n/g,'<br>')+'</p>';
+ const content=document.getElementById('content');if(content)content.innerHTML='<p class="muted">Loading folders…</p>';
+ tab('description');await loadCourseContent(data.id,'content');go('course');
+}
 function openNorcetLanding(){go('norcet')}
 function courseBannerPrice(n){const d=courseInfo[n],p=coursePricing[n]||coursePricing['NORCET'];if(!d)return '';return '<div class="nor-price-panel"><div class="nor-validity">Validity: <b>'+d.validity+' Days</b></div><div class="nor-price-line">'+(p.free?'<span class="nor-final-price">FREE</span>':'<span class="nor-old-price">₹'+p.original.toLocaleString('en-IN')+'</span><span class="nor-discount">'+p.discount+'% OFF</span><span class="nor-final-price">₹'+p.final+'</span>')+'</div></div>'}
 let studentCourseCache=[];
