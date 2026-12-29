@@ -258,7 +258,7 @@ async function tsLoadFolders(){
 function tsRenderFolderTree(parentId,depth){
  return tsFolders.filter(x=>(x.parent_id||null)===(parentId||null)).map(x=>{
   const child=tsRenderFolderTree(x.id,depth+1);
-  return '<div class="content-item" style="padding-left:'+(depth*18)+'px"><div><b>'+esc(x.title)+'</b><small>'+esc(tsPathFor(x.id))+' · '+(x.is_published?'Published':'Unpublished')+'</small></div><div class="course-row-actions"><button onclick="tsRenameFolder(\''+x.id+'\')">Rename</button><button onclick="tsToggleFolder(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteFolder(\''+x.id+'\')">Delete</button></div></div>'+child;
+  return '<div class="content-item" style="padding-left:'+(depth*18)+'px"><div><b>'+esc(x.title)+'</b><small>'+esc(tsPathFor(x.id))+' · '+(x.is_published?'Published':'Unpublished')+'</small></div><div class="course-row-actions"><button onclick="tsRenameFolder(\''+x.id+'\')">Rename</button><button data-id="'+x.id+'" onclick="tsMoveFolder(this.dataset.id)">Move</button><button onclick="tsToggleFolder(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteFolder(\''+x.id+'\')">Delete</button></div></div>'+child;
  }).join("");
 }
 function tsRenderFolders(){
@@ -278,6 +278,17 @@ async function tsRenameFolder(id){
  const r=await db.from("test_series_folders").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Rename nahi hua: "+(r.error?.message||"No row updated."));
  await tsLoadFolders();
+}
+async function tsMoveFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;
+ const descendants=new Set([id]);let changed=true;
+ while(changed){changed=false;tsFolders.forEach(z=>{if(z.parent_id&&descendants.has(z.parent_id)&&!descendants.has(z.id)){descendants.add(z.id);changed=true;}});}
+ const choices=[{id:"",label:"Category root"},...tsFolders.filter(z=>!descendants.has(z.id)).map(z=>({id:z.id,label:tsPathFor(z.id)}))];
+ const answer=prompt("Destination number choose karein:\n"+choices.map((z,i)=>i+". "+z.label).join("\n"),"0");
+ if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<0||n>=choices.length)return alert("Invalid destination.");
+ const r=await db.from("test_series_folders").update({parent_id:choices[n].id||null}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder move nahi hua: "+(r.error?.message||"No row updated."));
+ tsFolderPath=[];await tsLoadFolders();
 }
 async function tsToggleFolder(id){
  const x=tsFolders.find(z=>z.id===id);if(!x)return;
@@ -349,7 +360,7 @@ function tsParseMcqs(raw){
   const optionMatches=[...block.matchAll(/(?:^|\n|\s)([A-D])\s*[\).:-]\s*/gi)];
   if(optionMatches.length<2)continue;
   const first=optionMatches[0],stem=block.slice(first.index+first[0].length).trim();
-  const prefix=block.slice(0,first.index).replace(/^(?:Q(?:uestion)?\s*)?\d{1,3}\s*[\).:-]\s*/i,"").trim();
+  const prefix=block.slice(0,first.index).replace(/^\s*(?:Q(?:uestion)?\s*)?\d{1,3}\s*[\).:-]\s*/i,"").trim();
   const questionText=prefix.trim();
   const answerMatch=block.match(/(?:correct\s+answer|answer\s*key|answer|ans)\s*[:\-]?\s*([A-D1-4])\b/i);
   if(!questionText||!answerMatch)continue;
@@ -420,12 +431,31 @@ async function tsLoadTests(){
  if(r.error){box.innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  tsTests=r.data||[];
  if(!tsTests.length){box.innerHTML='<div class="empty"><strong>No tests in this category yet.</strong>Upload PDF/HTML above to create draft tests.</div>';return;}
- box.innerHTML='<div class="table-wrap"><table style="min-width:700px"><thead><tr><th>TEST</th><th>FOLDER</th><th>MCQ</th><th>DURATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+tsTests.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div class="course-hint">'+esc(x.source_file_name||"")+'</div></td><td>'+esc(x.folder_id?tsPathFor(x.folder_id):"Category root")+'</td><td>'+esc(x.total_questions||0)+'</td><td>'+esc(x.duration_seconds?Math.floor(x.duration_seconds/60)+"m "+(x.duration_seconds%60)+"s":x.duration_minutes+"m")+'</td><td><span class="pill '+(x.is_published?'live':'draft')+'">'+(x.is_published?'Published':'Draft')+'</span></td><td><div class="course-row-actions"><button onclick="tsRenameTest(\''+x.id+'\')">Edit</button><button onclick="tsToggleTest(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteTest(\''+x.id+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div>';
+ box.innerHTML='<div class="table-wrap"><table style="min-width:700px"><thead><tr><th>TEST</th><th>FOLDER</th><th>MCQ</th><th>DURATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+tsTests.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div class="course-hint">'+esc(x.source_file_name||"")+'</div></td><td>'+esc(x.folder_id?tsPathFor(x.folder_id):"Category root")+'</td><td>'+esc(x.total_questions||0)+'</td><td>'+esc(x.duration_seconds?Math.floor(x.duration_seconds/60)+"m "+(x.duration_seconds%60)+"s":x.duration_minutes+"m")+'</td><td><span class="pill '+(x.is_published?'live':'draft')+'">'+(x.is_published?'Published':'Draft')+'</span></td><td><div class="course-row-actions"><button onclick="tsRenameTest(\''+x.id+'\')">Edit</button><button data-id="'+x.id+'" onclick="tsMoveTest(this.dataset.id)">Move</button><button onclick="tsToggleTest(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteTest(\''+x.id+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div>';
 }
 async function tsRenameTest(id){
  const x=tsTests.find(z=>z.id===id);if(!x)return;const title=prompt("Test ka naam:",x.title);if(!title||!title.trim())return;
  const r=await db.from("tests").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Test rename nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
+}
+async function tsMoveTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;
+ const menu=tsCategories.map((z,i)=>i+". "+z.title).join("\n");
+ const answer=prompt("Kis category mein move karna hai?\n"+menu,"0");
+ if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<0||n>=tsCategories.length)return alert("Invalid category.");
+ const target=tsCategories[n];let folderId=null;
+ const f=await db.from("test_series_folders").select("id,parent_id,title").eq("category_id",target.id).order("sort_order");
+ if(f.error)return alert(f.error.message);
+ const rows=f.data||[];
+ if(rows.length){
+  const path=id=>{let a=[],z=rows.find(y=>y.id===id),g=0;while(z&&g++<20){a.unshift(z.title);z=rows.find(y=>y.id===z.parent_id);}return a.join(" / ");};
+  const choices=[{id:"",label:"Category root"},...rows.map(z=>({id:z.id,label:path(z.id)}))];
+  const pick=prompt("Folder destination number:\n"+choices.map((z,i)=>i+". "+z.label).join("\n"),"0");
+  if(pick===null)return;const fi=Number(pick);if(!Number.isInteger(fi)||fi<0||fi>=choices.length)return alert("Invalid folder.");
+  folderId=choices[fi].id||null;
+ }
+ const r=await db.from("tests").update({category_id:target.id,subject:target.title,folder_id:folderId}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test move nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
 }
 async function tsToggleTest(id){
  const x=tsTests.find(z=>z.id===id);if(!x)return;
