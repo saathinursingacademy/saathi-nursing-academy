@@ -259,6 +259,8 @@ function menuSettings(){closeMenu();alert('Settings: Dark Mode can be changed fr
 async function signOutStudent(){if(!db?.auth)return;const {data:{session}}=await db.auth.getSession();if(session?.user&&window.SNA_PUSH_STOP)await window.SNA_PUSH_STOP(db,session.user.id);await db.auth.signOut();location.reload();}
 function showNotifications(){alert("You are all caught up! No new notifications.");}
 function backPage(){if(pageHistory.length>1)pageHistory.pop();const target=pageHistory[pageHistory.length-1]||'home';try{sessionStorage.setItem('sna-last-page',target);localStorage.setItem('sna-last-page',target);}catch(e){}saveStudentPageHistory();if(target==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){openCourse(cid);return;}}if(target==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;openCourseChapterTests(cat);return;}}renderPage(target)}
+window.SNA_HANDLE_ANDROID_BACK=function(){try{const menu=document.getElementById('home-menu');if(menu){closeMenu();return true;}if(typeof pageHistory!=='undefined'&&pageHistory.length>1){backPage();return true;}return false;}catch(e){console.error('Android back navigation failed:',e);return false;}};
+
 
 const courseCats={
 'Rajasthan CHO':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
