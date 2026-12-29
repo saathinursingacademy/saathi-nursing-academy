@@ -371,6 +371,48 @@ async function tsExtractSealedHtml(raw){
  if(!questions.length)throw new Error("Embedded data mila, lekin valid MCQs detect nahi hue.");
  return {title:String(data.title||"").trim(),durationMinutes:Number(data.durationMinutes)||null,structured:tsExtractStructuredMcqs(questions)};
 }
+function tsExtractQuestionArrayFromHtml(raw){
+ const source=String(raw||"");
+ const marker=/(?:const|let|var)\\s+questions\\s*=\\s*\\[/g;
+ let match;
+ while((match=marker.exec(source))){
+  const start=source.indexOf("[",match.index),stack=[];
+  let quote="",escaped=false,end=-1;
+  for(let i=start;i<source.length;i++){
+   const ch=source[i];
+   if(quote){
+    if(escaped)escaped=false;
+    else if(ch==="\\\\")escaped=true;
+    else if(ch===quote)quote="";
+    continue;
+   }
+   if(ch==="\\"'||ch==='"'||ch==="\`"){quote=ch;continue;}
+   if(ch==="[")stack.push(ch);
+   else if(ch==="]"){stack.pop();if(!stack.length){end=i+1;break;}}
+  }
+  if(end<0)continue;
+  try{
+   const rows=JSON.parse(source.slice(start,end));
+   if(!Array.isArray(rows))continue;
+   const converted=[];
+   for(const row of rows){
+    if(!row||typeof row!=="object"||String(row.deleted||"0")==="1")continue;
+    const question=tsSafeQuestionHtml(row.question||"");
+    const options=[];
+    for(let i=1;i<=10;i++){const value=tsSafeQuestionHtml(row["option_"+i]||"");if(value)options.push(value);}
+    const rawAnswer=String(row.answer??"").trim();
+    let correct=-1;
+    if(/^[1-9]$/.test(rawAnswer))correct=Number(rawAnswer)-1;
+    else if(/^[A-J]$/i.test(rawAnswer))correct=rawAnswer.toUpperCase().charCodeAt(0)-65;
+    if(question&&options.length>=2&&options.length<=10&&correct>=0&&correct<options.length){
+     converted.push({question_text:question,options,correct_option:correct,explanation:tsSafeQuestionHtml(row.solution_text||"")||null,marks:Number(row.positive_marks)||1,negative_marks:Number(row.negative_marks)||0});
+    }
+   }
+   if(converted.length)return tsExtractStructuredMcqs(converted);
+  }catch(e){}
+ }
+ return [];
+}
 async function tsExtractFileText(file){
  const ext=file.name.split(".").pop().toLowerCase();
  if(ext==="html"||ext==="htm"){
@@ -379,7 +421,7 @@ async function tsExtractFileText(file){
   if(sealed)return {text:"",structured:sealed.structured,title:sealed.title,durationMinutes:sealed.durationMinutes};
   const doc=new DOMParser().parseFromString(raw,"text/html");
   const visible=(doc.body?.innerText||doc.body?.textContent||"").replace(/\u00a0/g," ");
-  const structured=[];
+  const structured=tsExtractQuestionArrayFromHtml(raw);
   const scripts=[...doc.querySelectorAll('script[type="application/json"],script[type="application/ld+json"],script[type^="application/vnd"][type$="+json"]')];
   const collect=(value,depth=0)=>{
    if(depth>12||value==null)return;
@@ -408,7 +450,7 @@ async function tsExtractFileText(file){
   };
   for(const script of scripts){try{collect(JSON.parse(script.textContent||""));}catch(e){}}
   doc.querySelectorAll("script,style,noscript,iframe,object,embed,svg").forEach(n=>n.remove());
-  return {text:visible,structured:tsExtractStructuredMcqs(structured)};
+  return {text:visible,structured:tsExtractStructuredMcqs(structured),title:(doc.title||"").trim()};
  }
  if(ext==="pdf"){
   if(!window.pdfjsLib)throw new Error("PDF reader load nahi hua. Page refresh karke try karein.");
