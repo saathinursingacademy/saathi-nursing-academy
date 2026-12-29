@@ -203,7 +203,7 @@ async function loadCourseContent(courseId,targetId){
  for(const folder of fr.data||[])hasFolders[folder.category_id]=true;
  const visible=chapters.filter(ch=>hasFolders[ch.id]||(counts[ch.id]||0)>0);
  if(!visible.length){box.innerHTML='<p class="muted">No published test series content available yet.</p>';return;}
- box.innerHTML=visible.map((ch,i)=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\\''+ch.id+'\\')"><b style="min-width:28px;color:#245bb0">'+(i+1)+'.</b><span style="flex:1;min-width:0">'+studentEsc(ch.title)+'</span>'+(counts[ch.id]>0?'<b style="min-width:28px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+counts[ch.id]+'</b>':'')+'</button>').join('');
+ box.innerHTML=visible.map((ch,i)=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\''+ch.id+'\')"><b style="min-width:28px;color:#245bb0">'+(i+1)+'.</b><span style="flex:1;min-width:0">'+studentEsc(ch.title)+'</span>'+(counts[ch.id]>0?'<b style="min-width:28px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+counts[ch.id]+'</b>':'')+'</button>').join('');
 }
 async function hasActiveCourseAccess(courseId){
  const c=await db.from('courses').select('title,price_inr').eq('id',courseId).maybeSingle();
@@ -587,8 +587,40 @@ async function initializeAppAccess(){
   authMode('login');renderPage('profile');
  }
 }
+
+const snaHomeSlides=[
+ {tag:'SAATHI NURSING ACADEMY',title:'Your Nursing Success Partner',text:'Learn • Practise • Improve • Succeed',action:'Explore Test Series',page:'tests',bg:'linear-gradient(115deg,#102b59,#2863b5)'},
+ {tag:'NORCET 12',title:'Prepare for AIIMS NORCET',text:'Structured practice to strengthen your nursing exam preparation.',action:'Explore NORCET',page:'norcet',bg:'linear-gradient(115deg,#071b3b,#24518b)'},
+ {tag:'PRACTICE EVERY DAY',title:'Build Your Exam Confidence',text:'Attempt practice tests and track your preparation journey.',action:'Start Practising',page:'tests',bg:'linear-gradient(115deg,#123c61,#278c9c)'},
+ {tag:'SUBJECT-WISE LEARNING',title:'Learn One Topic at a Time',text:'Organised nursing topics and focused test practice.',action:'View Courses',page:'tests',bg:'linear-gradient(115deg,#17366c,#526fba)'},
+ {tag:'REVISION THAT WORKS',title:'Revise Smarter',text:'Make every study session count with focused revision.',action:'Explore Revision',page:'study',bg:'linear-gradient(115deg,#124b49,#287e73)'},
+ {tag:'SAATHI NURSING ACADEMY',title:'Your Success Starts Here',text:'Stay consistent. Keep practising. Move closer to your goal.',action:'Explore Test Series',page:'tests',bg:'linear-gradient(115deg,#102b59,#8a642b)'}
+];
+let snaHomeSlideIndex=0,snaHomeSlideTimer=null;
+function showHomeSlide(index){
+ const hero=document.getElementById('homeHero');if(!hero)return;
+ snaHomeSlideIndex=(index+snaHomeSlides.length)%snaHomeSlides.length;
+ const slide=snaHomeSlides[snaHomeSlideIndex];
+ const tag=document.getElementById('heroTag'),title=document.getElementById('heroTitle'),copy=document.getElementById('heroText'),action=document.getElementById('heroAction'),dots=document.querySelectorAll('#heroDots i');
+ if(tag)tag.textContent=slide.tag;if(title)title.textContent=slide.title;if(copy)copy.textContent=slide.text;
+ if(action){action.textContent=slide.action;action.onclick=()=>go(slide.page);}
+ hero.style.background=slide.bg;hero.classList.remove('image-slide');
+ dots.forEach((dot,i)=>{dot.style.width=i===snaHomeSlideIndex?'21px':'6px';dot.style.background=i===snaHomeSlideIndex?'#c69a3c':'#bdc8d8';dot.style.cursor='pointer';dot.setAttribute('role','button');dot.setAttribute('aria-label','Show banner '+(i+1));dot.onclick=()=>{showHomeSlide(i);restartHomeSlideTimer();};});
+}
+function restartHomeSlideTimer(){if(snaHomeSlideTimer)clearInterval(snaHomeSlideTimer);snaHomeSlideTimer=setInterval(()=>showHomeSlide(snaHomeSlideIndex+1),4500);}
+function initHomeBannerSlider(){
+ const hero=document.getElementById('homeHero');if(!hero||hero.dataset.sliderReady==='1')return;
+ hero.dataset.sliderReady='1';showHomeSlide(0);restartHomeSlideTimer();
+ let startX=0;
+ hero.addEventListener('touchstart',e=>{startX=e.changedTouches?.[0]?.clientX||0;},{passive:true});
+ hero.addEventListener('touchend',e=>{const endX=e.changedTouches?.[0]?.clientX||0,delta=endX-startX;if(Math.abs(delta)>45){showHomeSlide(snaHomeSlideIndex+(delta<0?1:-1));restartHomeSlideTimer();}},{passive:true});
+ hero.addEventListener('mouseenter',()=>{if(snaHomeSlideTimer)clearInterval(snaHomeSlideTimer);});
+ hero.addEventListener('mouseleave',restartHomeSlideTimer);
+}
+
 initializeAppAccess();
 updateHomeWelcome();
+initHomeBannerSlider();
 </script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
 
 </body></html>
