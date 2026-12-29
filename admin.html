@@ -140,11 +140,18 @@ function showAdminAccessError(message){
 }
 async function boot(){
  try{
-  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(!db?.auth)throw new Error("Secure sign-in service could not initialize. Refresh the page and try again.");
+  const sessionResult=await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Admin verification timed out. Return to Student Panel, sign out and sign in again.")),12000))
+  ]);
+  const {data:{session},error:sessionError}=sessionResult;
   if(sessionError)throw sessionError;
-  if(!session){window.location.replace("./");return;}
-  const {data:{user},error}=await db.auth.getUser();
-  if(error||!user||user.app_metadata?.role!=="admin"){window.location.replace("./");return;}
+  const user=session?.user;
+  if(!user){window.location.replace("./");return;}
+  // The session contains Supabase's signed app_metadata claim. Avoid a second
+  // network getUser() request that can leave the access screen spinning.
+  if(user.app_metadata?.role!=="admin"){window.location.replace("./");return;}
   $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
