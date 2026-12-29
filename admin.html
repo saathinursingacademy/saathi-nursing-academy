@@ -44,6 +44,15 @@
  .notice{font-size:10px;padding:10px 11px}
 }
 
+
+.qb-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.qb-toolbar .search{flex:1 1 220px}
+.qb-list{display:grid;gap:11px}.qb-item{border:1px solid #e3e9f2;border-radius:12px;padding:14px;background:#fff}
+.qb-question{font-size:13px;font-weight:750;color:#18385f;line-height:1.55}.qb-meta{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0;color:#74839a;font-size:10px}.qb-meta>span:not(.pill){background:#f1f5fa;padding:5px 8px;border-radius:20px}
+.qb-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.qb-options>div{background:#f7f9fc;border:1px solid #e8edf4;border-radius:8px;padding:8px;font-size:11px;line-height:1.5}.qb-options>div.correct{background:#eaf7f0;border-color:#b9e2ce;color:#126443;font-weight:700}
+.qb-explanation{margin-top:10px;font-size:11px;color:#415875}.qb-explanation summary{cursor:pointer;font-weight:800}.qb-explanation>div{padding:9px;background:#f7f9fc;border-radius:8px;margin-top:7px;line-height:1.55}
+.qb-actions,.qb-pagination{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:12px}.qb-pagination{justify-content:center}.qb-pagination span{font-size:11px;color:#718097}
+@media(max-width:650px){.qb-options{grid-template-columns:1fr}.qb-item{padding:11px}.qb-pagination{justify-content:space-between}}
+
 .course-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .course-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .course-toolbar .search{flex:1 1 220px}
@@ -688,6 +697,7 @@ async function tsDeleteTest(id){
 }
 
 async function loadList(view){
+ if(view==="questions"){await loadQuestionBank();return;}
  if(view==="tests"){await loadTestSeries();return;}
  if(view==="students"){await loadStudents();return;}
  if(view==="courses"){await loadCourses();return;}
@@ -706,6 +716,36 @@ async function loadList(view){
  if(r.error){$("tableData").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  currentRows=r.data||[];renderRows(view,cfg,currentRows);
 }
+
+let questionBankRows=[],questionBankPage=1,questionBankPageSize=40,questionBankSubject="all";
+async function loadQuestionBank(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Question Bank</h2><p>All MCQs saved with your tests, in one searchable library.</p></div><span class="welcome-tag">MCQ LIBRARY</span></div><section class="panel"><div class="panel-head"><div><h2>Question Library</h2><p class="panel-sub" id="qbCount">Loading MCQs…</p></div><button class="btn" onclick="loadQuestionBank()">↻ Refresh</button></div><div class="qb-toolbar"><input id="qbSearch" class="search" placeholder="Search question text…" oninput="renderQuestionBank()"><select id="qbSubject" class="search" onchange="questionBankSubject=this.value;renderQuestionBank()"><option value="all">All subjects</option></select></div><div id="qbTable" class="loading">Loading question records…</div></section><div class="notice">MCQs uploaded through Test Series are saved in this same Question Bank automatically. Draft test questions are included for admin review; students only receive questions through the published test access rules.</div>';
+ const [qr,tr]=await Promise.all([db.from("questions").select("id,test_id,question_text,options,marks,negative_marks,position,created_at").order("created_at",{ascending:false}).limit(1000),db.from("tests").select("id,title,subject,is_published")]);
+ if(qr.error){$("qbTable").innerHTML='<div class="error">'+esc(qr.error.message)+'</div>';return;}
+ if(tr.error){$("qbTable").innerHTML='<div class="error">Test details could not load: '+esc(tr.error.message)+'</div>';return;}
+ const tests=new Map((tr.data||[]).map(t=>[t.id,t])),keysByTest=new Map();
+ for(const testId of [...new Set((qr.data||[]).map(q=>q.test_id).filter(Boolean))]){
+  const kr=await db.rpc("admin_list_question_keys",{p_test_id:testId});
+  if(!kr.error)keysByTest.set(testId,new Map((kr.data||[]).map(k=>[k.question_id,k])));
+ }
+ questionBankRows=(qr.data||[]).map(q=>({...q,test:tests.get(q.test_id)||{},key:keysByTest.get(q.test_id)?.get(q.id)||{}}));
+ const subjects=[...new Set(questionBankRows.map(q=>q.test.subject).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $("qbSubject").innerHTML='<option value="all">All subjects</option>'+subjects.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ $("qbCount").textContent=questionBankRows.length+" MCQ record(s) loaded · 40 per page";questionBankPage=1;renderQuestionBank();
+}
+function renderQuestionBank(){
+ const q=($("qbSearch")?.value||"").trim().toLowerCase();
+ let rows=questionBankRows.filter(x=>(questionBankSubject==="all"||(x.test.subject||"")===questionBankSubject)&&(!q||[x.question_text,x.test.title,x.test.subject].join(" ").toLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(rows.length/questionBankPageSize));questionBankPage=Math.min(questionBankPage,pages);
+ const start=(questionBankPage-1)*questionBankPageSize,visible=rows.slice(start,start+questionBankPageSize);
+ $("qbCount").textContent=rows.length+" matching MCQ(s) · Page "+questionBankPage+" of "+pages+" · "+questionBankRows.length+" loaded";
+ if(!rows.length){$("qbTable").innerHTML='<div class="empty"><strong>No matching MCQs</strong>Try another search or subject.</div>';return;}
+ $("qbTable").innerHTML='<div class="qb-list">'+visible.map(x=>{
+  const opts=(x.options||[]),correct=Number(x.key.correct_option);
+  return '<article class="qb-item"><div class="qb-question">'+tsSafeQuestionHtml(x.question_text)+'</div><div class="qb-meta"><span>'+esc(x.test.subject||"Uncategorised")+'</span><span>'+esc(x.test.title||"Test")+'</span><span>'+esc(x.marks??1)+' mark(s)</span><span class="pill '+(x.test.is_published?'live':'draft')+'">'+(x.test.is_published?'Published test':'Draft test')+'</span></div><div class="qb-options">'+opts.map((o,i)=>'<div class="'+(i===correct?'correct':'')+'"><b>'+String.fromCharCode(65+i)+'.</b> '+tsSafeQuestionHtml(o)+(i===correct?' ✓':'')+'</div>').join("")+'</div>'+(x.key.explanation?'<details class="qb-explanation"><summary>View explanation</summary><div>'+tsSafeQuestionHtml(x.key.explanation)+'</div></details>':'')+'<div class="qb-actions"><button class="btn" onclick="tsManageQuestions(\''+x.test_id+'\')">Open Test MCQ Editor</button><span class="course-hint">Question '+esc(x.position||"—")+'</span></div></article>';
+ }).join("")+'</div><div class="qb-pagination"><button class="btn" '+(questionBankPage<=1?'disabled':'')+' onclick="questionBankPage--;renderQuestionBank()">← Previous</button><span>Page '+questionBankPage+' / '+pages+'</span><button class="btn" '+(questionBankPage>=pages?'disabled':'')+' onclick="questionBankPage++;renderQuestionBank()">Next →</button></div>';
+}
+
 function renderRows(view,cfg,rows){
  if(!rows.length){$("tableData").innerHTML='<div class="empty"><strong>'+cfg.empty+'</strong></div>';return;}
  let heads=[],cells;
