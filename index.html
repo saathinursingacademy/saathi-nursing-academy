@@ -107,7 +107,7 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <script>
 const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
-let db=null;try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}}catch(e){console.error("Supabase initialization failed:",e);}
+let db=null;try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}});}}catch(e){console.error("Supabase initialization failed:",e);}
 let pageHistory=['home'];
 async function updateHomeWelcome(){const el=document.getElementById('homeWelcome');if(!el)return;try{const {data:{session}}=await db.auth.getSession();if(!session?.user){el.textContent='Welcome 👋';return;}let name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||'';const {data:profile}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(profile?.full_name)name=profile.full_name;el.textContent='Welcome'+(name?', '+name:'')+' 👋';}catch(e){el.textContent='Welcome 👋';}}
 let snaNavigationVersion=0;
@@ -439,12 +439,13 @@ async function saveProfile(user){
  const meta=user?.user_metadata||{};
  return await db.from('profiles').upsert({id:user.id,full_name:val('regName')||meta.full_name||'Student',date_of_birth:val('regDob')||meta.date_of_birth||null,state:val('regState')||meta.state||null,whatsapp_number:val('regWhatsapp').replace(/\D/g,'')||meta.whatsapp_number||null,nursing_qualification:val('regQualification')||meta.nursing_qualification||null},{onConflict:'id'});
 }
+let recoverySessionReady=false;
 async function resetStudentPassword(){
  if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
- const email=val('loginEmail');
+ const email=val('loginEmail').trim();
  if(!email)return showAuthMessage('Pehle Email Address bhariye.');
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://saathinursingacademy.github.io/saathi-nursing-academy/?reset=1'});
- showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Email link par click karein; yahin new password set karne ka page khulega.');
+ showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Inbox aur Spam folder check karein.');
 }
 function showPasswordRecovery(){
  const profile=document.getElementById('profile');
@@ -466,22 +467,54 @@ async function saveNewStudentPassword(){
  const password=val('resetNewPassword'),confirm=val('resetConfirmPassword');
  if(password.length<8)return showAuthMessage('Password kam se kam 8 characters ka hona chahiye.');
  if(password!==confirm)return showAuthMessage('Dono password match nahi kar rahe.');
+ if(!recoverySessionReady)return showAuthMessage('Reset link verify nahi hua ya expire ho gaya. Forgot Password se naya link mangwayein.');
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session?.user)return showAuthMessage('Password reset session expire ho gaya. Naya reset link mangwayein.');
  const {error}=await db.auth.updateUser({password});
  if(error)return showAuthMessage(error.message);
+ recoverySessionReady=false;
+ try{sessionStorage.removeItem('sna-password-recovery-ready');}catch(e){}
+ const email=session.user.email||'';
+ await db.auth.signOut({scope:'local'});
  document.getElementById('authResetPassword').classList.add('auth-hidden');
  document.getElementById('authSwitch').classList.remove('auth-hidden');
  authMode('login');
- document.getElementById('loginEmail').value=(await db.auth.getUser()).data.user?.email||'';
+ document.getElementById('loginEmail').value=email;
  document.getElementById('loginPassword').value='';
  showAuthMessage('Password successfully update ho gaya. Ab naye password se login karein.');
 }
 
 
-if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();return;}if(event==='SIGNED_OUT'){try{localStorage.removeItem('sna-last-page');sessionStorage.removeItem('sna-last-page');}catch(e){}renderPage('profile');}});}
-function detectPasswordRecovery(){try{const params=new URLSearchParams(window.location.search);const hashText=window.location.hash.replace(/^#/,'');const hashParams=new URLSearchParams(hashText);const shouldRecover=params.get('reset')==='1'||hashParams.get('type')==='recovery'||params.get('type')==='recovery'||hashText.includes('access_token=')||hashText.includes('error=');if(shouldRecover){showPasswordRecovery();requestAnimationFrame(showPasswordRecovery);}}catch(e){console.error('Recovery detection failed:',e);}}
-detectPasswordRecovery();
-window.addEventListener('DOMContentLoaded',detectPasswordRecovery);
-window.addEventListener('hashchange',detectPasswordRecovery);
+if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(event==='PASSWORD_RECOVERY'){recoverySessionReady=!!session?.user;try{if(recoverySessionReady)sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}showPasswordRecovery();return;}if(event==='SIGNED_OUT'){recoverySessionReady=false;try{sessionStorage.removeItem('sna-password-recovery-ready');localStorage.removeItem('sna-last-page');sessionStorage.removeItem('sna-last-page');}catch(e){}renderPage('profile');}});}
+async function handlePasswordRecoveryRedirect(){
+ if(!db?.auth)return;
+ const url=new URL(window.location.href),hashParams=new URLSearchParams(url.hash.replace(/^#/,'')),type=url.searchParams.get('type')||hashParams.get('type');
+ const hasRecoveryIntent=url.searchParams.get('reset')==='1'||type==='recovery'||hashParams.has('access_token')||url.searchParams.has('code')||url.searchParams.has('token_hash');
+ if(!hasRecoveryIntent)return;
+ showPasswordRecovery();
+ try{
+  let result=null;
+  if(url.searchParams.get('code')) result=await db.auth.exchangeCodeForSession(url.searchParams.get('code'));
+  else if(hashParams.get('access_token')&&hashParams.get('refresh_token')) result=await db.auth.setSession({access_token:hashParams.get('access_token'),refresh_token:hashParams.get('refresh_token')});
+  else if(url.searchParams.get('token_hash')&&type==='recovery') result=await db.auth.verifyOtp({token_hash:url.searchParams.get('token_hash'),type:'recovery'});
+  else if(hashParams.get('token_hash')&&type==='recovery') result=await db.auth.verifyOtp({token_hash:hashParams.get('token_hash'),type:'recovery'});
+  else if(url.searchParams.get('error_description')||hashParams.get('error_description')){
+   const desc=url.searchParams.get('error_description')||hashParams.get('error_description');
+   showAuthMessage(decodeURIComponent(desc.replace(/\\+/g,' ')));return;
+  }
+  if(result?.error){showAuthMessage(result.error.message);return;}
+  const {data:{session},error}=await db.auth.getSession();
+  if(error||!session?.user){showAuthMessage('Reset link verify nahi ho saka ya expire ho gaya. Forgot Password se naya link mangwayein.');return;}
+  recoverySessionReady=true;
+  try{sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}
+  history.replaceState({},document.title,url.pathname+'?reset=1');
+  showPasswordRecovery();
+  showAuthMessage('Email verify ho gaya. Ab apna new password set karein.');
+ }catch(e){showAuthMessage(e.message||'Reset link verify nahi ho saka. Naya reset link mangwayein.');}
+}
+try{recoverySessionReady=sessionStorage.getItem('sna-password-recovery-ready')==='1';}catch(e){}
+handlePasswordRecoveryRedirect();
+window.addEventListener('DOMContentLoaded',handlePasswordRecoveryRedirect);
 async function loadStudentProfileName(){try{const {data:{session}}=await db.auth.getSession();const el=document.getElementById('studentWelcome');if(!el||!session?.user)return;let name=session.user.user_metadata?.full_name||'Student';const {data:p}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(p?.full_name)name=p.full_name;el.textContent=name;}catch(e){}}
 async function initializeAppAccess(){
  const startupNavigationVersion=snaNavigationVersion;
@@ -515,79 +548,6 @@ async function initializeAppAccess(){
 initializeAppAccess();
 updateHomeWelcome();
 </script><script>
-(function(){
- function forceRecoveryView(){
-  try{
-   const p=new URLSearchParams(location.search);
-   const h=new URLSearchParams(location.hash.replace(/^#/,''));
-   if(p.get('reset')!=='1' && p.get('type')!=='recovery' && h.get('type')!=='recovery' && !location.hash.includes('access_token='))return;
-   const profile=document.getElementById('profile');
-   const form=document.getElementById('authResetPassword');
-   if(!profile||!form)return;
-   document.querySelectorAll('.page').forEach(el=>{el.classList.add('hidden');el.style.setProperty('display','none','important');});
-   profile.classList.remove('hidden');
-   profile.style.setProperty('display','block','important');
-   document.querySelectorAll('#authSwitch,#authLogin,#authRegister,#authAdmin').forEach(el=>{el.classList.add('auth-hidden');el.style.setProperty('display','none','important');});
-   form.classList.remove('auth-hidden');
-   form.style.setProperty('display','block','important');
-   document.querySelector('.top')?.classList.add('hidden');
-   document.querySelector('.nav')?.classList.add('hidden');
-   const back=document.getElementById('backbar');if(back)back.style.display='none';
-  }catch(e){console.error('Recovery view error',e);}
- }
- forceRecoveryView();
- document.addEventListener('DOMContentLoaded',forceRecoveryView);
- window.addEventListener('load',forceRecoveryView);
-})();
-</script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
-<style>
-#recoveryStandalone{display:none;position:fixed;inset:0;z-index:99999;overflow:auto;background:#f4f7fc;padding:24px 16px;box-sizing:border-box}
-#recoveryStandalone .recovery-card{max-width:420px;margin:8vh auto 0;background:#fff;border:1px solid #e2e9f3;border-radius:20px;padding:26px 22px;box-shadow:0 14px 40px #102b5920;font-family:Arial,sans-serif}
-#recoveryStandalone h1{color:#102b59;font-size:23px;margin:0 0 8px}
-#recoveryStandalone p{color:#66758d;font-size:13px;line-height:1.5}
-#recoveryStandalone label{display:block;color:#31435f;font-size:12px;font-weight:700;margin:15px 0 6px}
-#recoveryStandalone input{width:100%;height:46px;box-sizing:border-box;border:1px solid #cbd6e5;border-radius:10px;padding:0 12px;font-size:15px}
-#recoveryStandalone button{width:100%;height:48px;margin-top:18px;border:0;border-radius:10px;background:#102b59;color:white;font-weight:800;font-size:14px}
-#recoveryStandalone #recoveryMessage{min-height:18px;color:#a32626}
-</style>
-<section id="recoveryStandalone" aria-label="Set new password">
- <div class="recovery-card">
-  <h1>Set New Password</h1>
-  <p>Create a new password for your Saathi Nursing Academy account.</p>
-  <label for="recoveryNewPassword">New Password</label>
-  <input id="recoveryNewPassword" type="password" autocomplete="new-password" placeholder="Enter new password">
-  <label for="recoveryConfirmPassword">Confirm New Password</label>
-  <input id="recoveryConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password">
-  <button type="button" onclick="submitStandaloneRecovery()">UPDATE PASSWORD</button>
-  <p id="recoveryMessage" role="status"></p>
- </div>
-</section>
-<script>
-(function(){
- const page=document.getElementById('recoveryStandalone');
- function show(){
-  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,'')); 
-  const wanted=q.get('reset')==='1'||q.get('type')==='recovery'||h.get('type')==='recovery'||location.hash.includes('access_token=')||location.hash.includes('error=');
-  if(!wanted)return;
-  document.querySelectorAll('.page,.top,.nav,#backbar').forEach(el=>{el.style.setProperty('display','none','important');});
-  document.querySelector('main.wrap')?.style.setProperty('display','none','important');
-  page.style.display='block';
-  if(h.get('error_description'))document.getElementById('recoveryMessage').textContent=decodeURIComponent(h.get('error_description').replace(/\+/g,' '));
- }
- window.submitStandaloneRecovery=async function(){
-  const msg=document.getElementById('recoveryMessage'),a=document.getElementById('recoveryNewPassword').value,b=document.getElementById('recoveryConfirmPassword').value;
-  msg.textContent='';
-  if(a.length<8){msg.textContent='Password kam se kam 8 characters ka hona chahiye.';return;}
-  if(a!==b){msg.textContent='Dono password match nahi kar rahe.';return;}
-  if(!window.supabase||typeof db==='undefined'||!db?.auth){msg.textContent='Login service load nahi hui. Page refresh karke dobara try karein.';return;}
-  const {data,error}=await db.auth.updateUser({password:a});
-  if(error){msg.textContent=error.message;return;}
-  msg.style.color='#16733b';msg.textContent='Password successfully update ho gaya. Ab naye password se login karein.';
-  document.getElementById('recoveryNewPassword').value='';document.getElementById('recoveryConfirmPassword').value='';
-  setTimeout(()=>{location.href='https://saathinursingacademy.github.io/saathi-nursing-academy/';},1800);
- };
- show();document.addEventListener('DOMContentLoaded',show);window.addEventListener('load',show);window.addEventListener('hashchange',show);
- if(typeof db!=='undefined'&&db?.auth)db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')show();});
-})();
-</script>
+<script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
+
 </body></html>
