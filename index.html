@@ -399,6 +399,7 @@ async function openPublishedTest(id){
  if(!isLive)testQuery=testQuery.eq('course_id',currentCourseId);
  const r=await testQuery.maybeSingle();
  if(r.error||!r.data){go('notfound');return;}
+ if(isLive&&r.data.course_id){currentCourseId=r.data.course_id;try{sessionStorage.setItem('sna-last-course-id',currentCourseId);localStorage.setItem('sna-last-course-id',currentCourseId);}catch(e){}}
  activeTest=r.data;activeAttempt=null;activeQuestions=[];activeAnswers={};activeQuestionIndex=0;
  const q=await db.from('questions').select('id,question_text,image_url,options,marks,negative_marks,position').eq('test_id',id).order('position',{ascending:true});
  if(q.error){showAuthMessage('MCQs load nahi hue: '+q.error.message);return;}
