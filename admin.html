@@ -242,7 +242,8 @@ async function tsDeleteCategory(id){
  if(c.count)return alert("Is category mein "+c.count+" existing course content item(s) hain. Pehle unhe Course Management se move/remove karein; safety ke liye category delete nahi ki.");
  const n=await db.from("tests").select("id",{count:"exact",head:true}).eq("category_id",id);
  if(n.error)return alert(n.error.message);
- if(!confirm('Category "'+x.title+'" aur uske folders remove karne hain? '+(n.count||0)+' tests category se unassigned ho jayenge; tests delete nahi honge.'))return;
+ if(n.count)return alert("Is category mein "+n.count+" tests hain. Pehle unhe kisi doosri category mein Move ya Delete karein.");
+ if(!confirm('Category "'+x.title+'" aur uske folders remove karne hain?'))return;
  const r=await db.from("course_chapters").delete().eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Category remove nahi hui: "+(r.error?.message||"No row deleted."));
  tsCategoryId="";await tsLoadCategories();
