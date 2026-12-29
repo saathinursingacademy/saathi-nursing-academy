@@ -199,9 +199,11 @@ async function loadCourseContent(courseId,targetId){
   db.from('tests').select('id,category_id,folder_id').eq('course_id',courseId).eq('is_published',true).in('category_id',ids)
  ]);
  if(fr.error||tr.error){box.innerHTML='<p class="muted">Test series content could not be loaded.</p>';return;}
- const counts={},folderCounts={};for(const t of tr.data||[])counts[t.category_id]=(counts[t.category_id]||0)+1;
- for(const f of fr.data||[])folderCounts[f.category_id]=(folderCounts[f.category_id]||0)+1;
- box.innerHTML=chapters.map(ch=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\''+ch.id+'\')"><span>'+studentEsc(ch.title)+'</span><b style="min-width:30px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+(folderCounts[ch.id]||0)+' folders · '+(counts[ch.id]||0)+' tests</b></button>').join('');
+ const counts={},hasFolders={};for(const t of tr.data||[])counts[t.category_id]=(counts[t.category_id]||0)+1;
+ for(const folder of fr.data||[])hasFolders[folder.category_id]=true;
+ const visible=chapters.filter(ch=>hasFolders[ch.id]||(counts[ch.id]||0)>0);
+ if(!visible.length){box.innerHTML='<p class="muted">No published test series content available yet.</p>';return;}
+ box.innerHTML=visible.map((ch,i)=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\\''+ch.id+'\\')"><b style="min-width:28px;color:#245bb0">'+(i+1)+'.</b><span style="flex:1;min-width:0">'+studentEsc(ch.title)+'</span>'+(counts[ch.id]>0?'<b style="min-width:28px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+counts[ch.id]+'</b>':'')+'</button>').join('');
 }
 async function hasActiveCourseAccess(courseId){
  const c=await db.from('courses').select('title,price_inr').eq('id',courseId).maybeSingle();
