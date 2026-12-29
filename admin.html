@@ -558,18 +558,31 @@ async function tsMoveTest(id){
 
 async function tsManageQuestions(testId){
  const test=tsTests.find(z=>z.id===testId);if(!test)return;
- const r=await db.from("questions").select("id,question_text,options,correct_option,explanation,marks,negative_marks,position").eq("test_id",testId).order("position");
- if(r.error)return alert("MCQs load nahi hue: "+r.error.message);
+ const [r,k]=await Promise.all([
+  db.from("questions").select("id,question_text,options,marks,negative_marks,position").eq("test_id",testId).order("position"),
+  db.rpc("admin_list_question_keys",{p_test_id:testId})
+ ]);
+ if(r.error||k.error)return alert("MCQs load nahi hue: "+(r.error?.message||k.error?.message));
+ const keys=new Map((k.data||[]).map(x=>[x.question_id,x]));
  const rows=r.data||[],old=document.getElementById("tsQuestionPanel");if(old)old.remove();
- const html='<section class="panel" id="tsQuestionPanel"><div class="panel-head"><div><h2>MCQ Editor · '+esc(test.title)+'</h2><p class="panel-sub">'+rows.length+' question(s). Add, edit or remove individual MCQs.</p></div><button class="btn" onclick="$(\'tsQuestionPanel\').remove()">Close</button></div><button class="btn primary" onclick="tsQuestionForm(\''+testId+'\')">+ Add MCQ</button><div id="tsQuestionForm"></div><div id="tsQuestionRows">'+(rows.length?rows.map(q=>'<div class="content-item"><div style="min-width:0"><b>'+esc(q.position)+'. '+esc(q.question_text)+'</b><small>'+((q.options||[]).map((o,i)=>(String.fromCharCode(65+i)+'. '+esc(o)+(i===q.correct_option?' ✓':''))).join(' · '))+'</small></div><div class="course-row-actions"><button onclick="tsQuestionForm(\''+testId+'\',\''+q.id+'\')">Edit</button><button class="danger" onclick="tsDeleteQuestion(\''+testId+'\',\''+q.id+'\')">Delete</button></div></div>').join(""):'<div class="empty">No MCQs yet.</div>')+'</div></section>';
+ const html='<section class="panel" id="tsQuestionPanel"><div class="panel-head"><div><h2>MCQ Editor · '+esc(test.title)+'</h2><p class="panel-sub">'+rows.length+' question(s). Add, edit or remove individual MCQs.</p></div><button class="btn" onclick="$(\'tsQuestionPanel\').remove()">Close</button></div><button class="btn primary" onclick="tsQuestionForm(\''+testId+'\')">+ Add MCQ</button><div id="tsQuestionForm"></div><div id="tsQuestionRows">'+(rows.length?rows.map(q=>{const key=keys.get(q.id)||{};return '<div class="content-item"><div style="min-width:0"><b>'+esc(q.position)+'. '+esc(q.question_text)+'</b><small>'+((q.options||[]).map((o,i)=>(String.fromCharCode(65+i)+'. '+esc(o)+(i===Number(key.correct_option)?' ✓':''))).join(' · '))+'</small></div><div class="course-row-actions"><button onclick="tsQuestionForm(\''+testId+'\',\''+q.id+'\')">Edit</button><button class="danger" onclick="tsDeleteQuestion(\''+testId+'\',\''+q.id+'\')">Delete</button></div></div>';}).join(""):'<div class="empty">No MCQs yet.</div>')+'</div></section>';
  $("tsTestList").insertAdjacentHTML("afterend",html);
 }
+
 async function tsQuestionForm(testId,questionId){
  let q={question_text:"",options:["","","",""],correct_option:0,explanation:"",marks:1,negative_marks:0};
- if(questionId){const r=await db.from("questions").select("*").eq("id",questionId).maybeSingle();if(r.error||!r.data)return alert(r.error?.message||"Question not found.");q=r.data;}
+ if(questionId){
+  const [r,k]=await Promise.all([
+   db.from("questions").select("id,question_text,options,marks,negative_marks,position").eq("id",questionId).maybeSingle(),
+   db.rpc("admin_get_question_key",{p_question_id:questionId})
+  ]);
+  if(r.error||k.error||!r.data)return alert(r.error?.message||k.error?.message||"Question not found.");
+  q={...r.data,...(k.data||{})};
+ }
  $("tsQuestionForm").innerHTML='<div class="content-form" style="margin:12px 0"><textarea id="tsQText" class="wide" rows="3" placeholder="Question text">'+esc(q.question_text)+'</textarea>'+[0,1,2,3].map(i=>'<input id="tsQOpt'+i+'" class="wide" value="'+esc(q.options?.[i]||"")+'" placeholder="Option '+String.fromCharCode(65+i)+'">').join("")+'<select id="tsQCorrect"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select><textarea id="tsQExplanation" class="wide" rows="2" placeholder="Explanation (optional)">'+esc(q.explanation||"")+'</textarea><div><label>Marks</label><input id="tsQMarks" type="number" min="0" step="0.25" value="'+esc(q.marks??1)+'"></div><div><label>Negative marks</label><input id="tsQNegative" type="number" min="0" step="0.25" value="'+esc(q.negative_marks??0)+'"></div><div class="wide" style="display:flex;gap:8px"><button class="btn primary" onclick="tsSaveQuestion(\''+testId+'\',\''+(questionId||"")+'\')">Save MCQ</button><button class="btn" onclick="$(\'tsQuestionForm\').innerHTML=\'\'">Cancel</button></div></div>';
  $("tsQCorrect").value=String(q.correct_option??0);
 }
+
 async function tsSaveQuestion(testId,questionId){
  const question_text=$("tsQText").value.trim(),options=[0,1,2,3].map(i=>$("tsQOpt"+i).value.trim()),correct_option=Number($("tsQCorrect").value),marks=Number($("tsQMarks").value),negative_marks=Number($("tsQNegative").value),explanation=$("tsQExplanation").value.trim()||null;
  if(!question_text||options.some(x=>!x))return alert("Question aur chaaron options bharna zaroori hai.");
@@ -641,7 +654,7 @@ async function loadList(view){
  students:{table:"profiles",select:"id,full_name,state,nursing_qualification,created_at",title:"Registered students",sub:"Student profile records",empty:"No student profiles found."},
  courses:{table:"courses",select:"id,title,category,price_inr,is_published,created_at",title:"Academy courses",sub:"Current course catalogue",empty:"No courses found."},
  tests:{table:"tests",select:"id,title,subject,test_type,duration_minutes,is_published,created_at",title:"Test series",sub:"Tests currently stored in the database",empty:"No tests created yet. We will build test upload tools after the folder structure step."},
- questions:{table:"questions",select:"id,question_text,correct_option,marks,created_at",title:"Question bank",sub:"MCQ records",empty:"No questions added yet."},
+ questions:{table:"questions",select:"id,question_text,marks,created_at",title:"Question bank",sub:"MCQ records",empty:"No questions added yet."},
  results:{table:"test_attempts",select:"id,user_id,test_id,score,status,submitted_at",title:"Test attempts and results",sub:"Student test performance records",empty:"No test attempts yet."},
  enrollments:{table:"enrollments",select:"id,user_id,course_id,status,access_type,enrolled_at",title:"Course enrollments",sub:"Student access records",empty:"No enrollments found or admin read permission is not enabled."}
  };
@@ -658,7 +671,7 @@ function renderRows(view,cfg,rows){
  if(view==="students"){heads=["STUDENT","STATE","QUALIFICATION","REGISTERED"];cells=x=>'<td><b>'+esc(x.full_name||"Unnamed student")+'</b><div style="font-size:10px;color:#8491a4;margin-top:4px">'+esc(x.id).slice(0,8)+'…</div></td><td>'+esc(x.state||"—")+'</td><td>'+esc(x.nursing_qualification||"—")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString():"—")+'</td>';}
  else if(view==="courses"){heads=["COURSE","CATEGORY","PRICE","VISIBILITY"];cells=x=>'<td><b>'+esc(x.title)+'</b></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td>';}
  else if(view==="tests"){heads=["TEST","SUBJECT","TYPE","DURATION","STATUS"];cells=x=>'<td><b>'+esc(x.title)+'</b></td><td>'+esc(x.subject||"—")+'</td><td>'+esc(x.test_type)+'</td><td>'+esc(x.duration_minutes)+' min</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td>';}
- else if(view==="questions"){heads=["QUESTION","CORRECT OPTION","MARKS"];cells=x=>'<td><b>'+esc(x.question_text).slice(0,150)+'</b></td><td>'+esc(x.correct_option)+'</td><td>'+esc(x.marks)+'</td>';}
+ else if(view==="questions"){heads=["QUESTION","ANSWER KEY","MARKS"];cells=x=>'<td><b>'+esc(x.question_text).slice(0,150)+'</b></td><td>Protected · open Test Series editor</td><td>'+esc(x.marks)+'</td>';}
  else if(view==="results"){heads=["STUDENT ID","TEST ID","SCORE","STATUS","SUBMITTED"];cells=x=>'<td>'+esc(x.user_id).slice(0,8)+'…</td><td>'+esc(x.test_id).slice(0,8)+'…</td><td>'+esc(x.score??"—")+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.submitted_at?new Date(x.submitted_at).toLocaleDateString():"—")+'</td>';}
  else {heads=["STUDENT ID","COURSE ID","ACCESS","STATUS","ENROLLED"];cells=x=>'<td>'+esc(x.user_id).slice(0,8)+'…</td><td>'+esc(x.course_id).slice(0,8)+'…</td><td>'+esc(x.access_type)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.enrolled_at?new Date(x.enrolled_at).toLocaleDateString():"—")+'</td>';}
  $("tableData").innerHTML='<div class="table-wrap"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody id="tableBody">'+rows.map(x=>'<tr>'+cells(x)+'</tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' record(s), maximum 200.</div>';
