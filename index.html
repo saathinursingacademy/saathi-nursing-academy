@@ -201,7 +201,7 @@ async function loadCourseContent(courseId,targetId){
  if(fr.error||tr.error){box.innerHTML='<p class="muted">Test series content could not be loaded.</p>';return;}
  const counts={},folderCounts={};for(const t of tr.data||[])counts[t.category_id]=(counts[t.category_id]||0)+1;
  for(const f of fr.data||[])folderCounts[f.category_id]=(folderCounts[f.category_id]||0)+1;
- box.innerHTML=chapters.map(ch=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\\''+ch.id+'\\')"><span>'+studentEsc(ch.title)+'</span><b style="min-width:30px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+(folderCounts[ch.id]||0)+' folders · '+(counts[ch.id]||0)+' tests</b></button>').join('');
+ box.innerHTML=chapters.map(ch=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\''+ch.id+'\')"><span>'+studentEsc(ch.title)+'</span><b style="min-width:30px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+(folderCounts[ch.id]||0)+' folders · '+(counts[ch.id]||0)+' tests</b></button>').join('');
 }
 async function hasActiveCourseAccess(courseId){
  const c=await db.from('courses').select('title,price_inr').eq('id',courseId).maybeSingle();
@@ -226,7 +226,7 @@ async function openCourseChapterTests(categoryId,folderId=null){
  if(ch.error||!ch.data){go('notfound');return;}
  document.getElementById('testCategoryItems').innerHTML='<p class="muted">Loading…</p>';go('testcategory');
  const session=await db.auth.getSession();
- if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\\'profile\\');authMode(\\'login\\')">Login</button>';return;}
+ if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
  const [fr,tr,sf]=await Promise.all([
   db.from('test_series_folders').select('id,title,parent_id,sort_order').eq('category_id',categoryId).eq('is_published',true).order('sort_order',{ascending:true}),
   db.from('tests').select('id,title,created_at,folder_id').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true}),
@@ -241,9 +241,9 @@ async function openCourseChapterTests(categoryId,folderId=null){
  heading.textContent=title;heading.classList.toggle('hidden',!parent&&String(ch.data.title||'').trim().toLowerCase()==='full-length mock tests');
  const hasAccess=await hasActiveCourseAccess(currentCourseId),lockLabel=hasAccess?'':'<b style="margin-left:auto;white-space:nowrap;color:#9a6a12;font-size:12px">🔒 Locked</b>';
  let html='';
- if(parent)html+='<button type="button" class="outline" style="width:100%;margin-bottom:12px" onclick="openCourseChapterTests(\\''+categoryId+'\\',\\''+(sf.data.parent_id||'')+'\\')">← Back to parent folder</button>';
- if(children.length)html+='<div style="font-weight:800;color:#102b59;margin:4px 0 10px">Folders & Subfolders</div>'+children.map(x=>'<button type="button" class="tile" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;text-align:left" onclick="openStudentTestFolder(\\''+x.id+'\\')"><span>📁 '+studentEsc(x.title)+'</span><b style="color:#245bb0">Open ›</b></button>').join('');
- if(visibleTests.length)html+='<div style="font-weight:800;color:#102b59;margin:14px 0 10px">Tests</div>'+visibleTests.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\\''+t.id+'\\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span>'+(hasAccess?'<b style="margin-left:auto;color:#168447;font-size:12px">Start Test ›</b>':lockLabel)+'</button>').join('');
+ if(parent)html+='<button type="button" class="outline" style="width:100%;margin-bottom:12px" onclick="openCourseChapterTests(\''+categoryId+'\',\''+(sf.data.parent_id||'')+'\')">← Back to parent folder</button>';
+ if(children.length)html+='<div style="font-weight:800;color:#102b59;margin:4px 0 10px">Folders & Subfolders</div>'+children.map(x=>'<button type="button" class="tile" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;text-align:left" onclick="openStudentTestFolder(\''+x.id+'\')"><span>📁 '+studentEsc(x.title)+'</span><b style="color:#245bb0">Open ›</b></button>').join('');
+ if(visibleTests.length)html+='<div style="font-weight:800;color:#102b59;margin:14px 0 10px">Tests</div>'+visibleTests.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span>'+(hasAccess?'<b style="margin-left:auto;color:#168447;font-size:12px">Start Test ›</b>':lockLabel)+'</button>').join('');
  if(!html)html='<p class="muted">No folders or tests are available here yet.</p>';
  box.innerHTML=html;
 }
