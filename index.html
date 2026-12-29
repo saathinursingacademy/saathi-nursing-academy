@@ -250,7 +250,7 @@ async function startPublishedTest(){
   activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;activeAnswerSaveQueue=Promise.resolve();
   if(existing.data){
    const saved=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',activeAttempt.id);
-   if(saved.error){showAuthMessage('Saved answers load nahi hue: '+saved.error.message);return;}
+   if(saved.error){activeAttempt=null;showAuthMessage('Saved answers load nahi hue: '+saved.error.message);return;}
    (saved.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
   }
   renderActiveQuestion();go('testdetail');startTestClock();
@@ -294,7 +294,7 @@ async function resumeStudentTestAttempt(expectedTestId){
   if(q.error||!q.data?.length)return false;
   const ans=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',r.data.id);
   if(ans.error)return false;
-  activeTest=t.data;activeAttempt=r.data;activeQuestions=q.data;activeAnswers={};(ans.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
+  activeTest=t.data;activeAttempt=r.data;activeQuestions=q.data;activeAnswers={};activeAnswerSaveQueue=Promise.resolve();(ans.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
   activeQuestionIndex=0;activeSubmitting=false;
   document.getElementById('testDetailTitle').textContent=activeTest.title;
   renderActiveQuestion();return true;
