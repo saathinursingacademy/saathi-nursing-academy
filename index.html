@@ -155,7 +155,7 @@ async function openCourseChapterTests(categoryId){
  if(r.error){document.getElementById('testCategoryItems').innerHTML='<p class="muted">Tests could not be loaded. Please refresh and try again.</p>';return;}
  const rows=r.data||[];
  if(!rows.length){go('notfound');return;}
- document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\\''+t.id+'\\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span></button>').join('');
+ document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span></button>').join('');
 }
 let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false;
 async function openPublishedTest(id){
