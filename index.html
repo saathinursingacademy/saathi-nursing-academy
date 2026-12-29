@@ -219,7 +219,7 @@ async function openPublishedTest(id){
  const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();
  if(r.error||!r.data){go('notfound');return;}
  activeTest=r.data;activeAttempt=null;activeQuestions=[];activeAnswers={};activeQuestionIndex=0;
- const q=await db.from('questions').select('id,question_text,options,correct_option,explanation,marks,negative_marks,position').eq('test_id',id).order('position',{ascending:true});
+ const q=await db.from('questions').select('id,question_text,options,marks,negative_marks,position').eq('test_id',id).order('position',{ascending:true});
  if(q.error){showAuthMessage('MCQs load nahi hue: '+q.error.message);return;}
  if(!q.data?.length){showAuthMessage('Is test mein abhi MCQs available nahi hain.');return;}
  activeQuestions=q.data;
@@ -317,22 +317,49 @@ function moveActiveQuestion(delta){activeQuestionIndex=Math.max(0,Math.min(activ
 function jumpActiveQuestion(i){activeQuestionIndex=i;renderActiveQuestion();}
 function confirmSubmitActiveTest(){if(confirm('Kya aap test submit karna chahte hain?'))submitActiveTest(false);}
 async function submitActiveTest(auto){
- if(!activeAttempt||activeSubmitting)return;activeSubmitting=true;if(activeTimer)clearInterval(activeTimer);
- let correct=0,wrong=0,unanswered=0,score=0,total=0,positiveEarned=0,negativeDeducted=0,attempted=0;const rows=[];
- for(const q of activeQuestions){
-  const selected=activeAnswers[q.id],has=selected!==undefined&&selected!==null,ok=has&&Number(selected)===Number(q.correct_option);
-  const marks=Number(q.marks??activeTest.positive_marks??1),questionNegative=Number(q.negative_marks||0),testNegative=Number(activeTest.negative_marks||0),negative=questionNegative>0?questionNegative:(testNegative>0?testNegative:1/3);
-  if(!has)unanswered++;else{attempted++;if(ok){correct++;score+=marks;positiveEarned+=marks;}else{wrong++;score-=negative;negativeDeducted+=negative;}}
-  total+=marks;if(has)rows.push({attempt_id:activeAttempt.id,question_id:q.id,selected_option:Number(selected),is_correct:!!ok,marks_awarded:ok?marks:-negative});
+ if(!activeAttempt||activeSubmitting)return;
+ activeSubmitting=true;if(activeTimer)clearInterval(activeTimer);
+ const attemptId=activeAttempt.id;
+ const payload=Object.entries(activeAnswers).map(([question_id,selected_option])=>({question_id,selected_option:Number(selected_option)}));
+ const graded=await db.rpc('student_submit_test_attempt',{p_attempt_id:attemptId,p_answers:payload});
+ if(graded.error||!graded.data){
+  activeSubmitting=false;
+  showAuthMessage('Result submit nahi hua: '+(graded.error?.message||'Backend returned no result.'));
+  return;
  }
- if(rows.length){const saved=await db.from('attempt_answers').upsert(rows,{onConflict:'attempt_id,question_id'});if(saved.error){activeSubmitting=false;showAuthMessage('Answers save nahi hue: '+saved.error.message);return;}}
- const upd=await db.from('test_attempts').update({submitted_at:new Date().toISOString(),score,correct_count:correct,incorrect_count:wrong,unanswered_count:unanswered,status:'submitted'}).eq('id',activeAttempt.id);
- if(upd.error){activeSubmitting=false;showAuthMessage('Result save nahi hua: '+upd.error.message);return;}
+ const review=await db.rpc('student_get_test_review',{p_attempt_id:attemptId});
+ let positiveEarned=0,negativeDeducted=0,total=0;
+ if(!review.error&&Array.isArray(review.data)){
+  activeQuestions=review.data;
+  activeAnswers={};
+  for(const q of activeQuestions){
+   const marks=Number(q.marks??activeTest.positive_marks??1);
+   total+=marks;
+   if(q.selected_option!==null&&q.selected_option!==undefined){
+    activeAnswers[q.id]=Number(q.selected_option);
+    if(Number(q.selected_option)===Number(q.correct_option))positiveEarned+=marks;
+    else{
+     const qNeg=Number(q.negative_marks||0),tNeg=Number(activeTest.negative_marks||0);
+     negativeDeducted+=qNeg>0?qNeg:(tNeg>0?tNeg:1/3);
+    }
+   }
+  }
+ }else{
+  total=Number(activeTest.total_marks||0);
+  showAuthMessage('Result save ho gaya, lekin answer review load nahi hua. Aap result summary dekh sakte hain.');
+ }
+ const result=graded.data;
  document.getElementById('testDetailTitle').textContent='Test Result';
  try{localStorage.setItem('sna-test-result-view','summary');}catch(e){}
- renderTestResultSummary({correct,wrong,unanswered,score,total,positiveEarned,negativeDeducted,attempted,auto});
+ renderTestResultSummary({
+  correct:Number(result.correct||0),wrong:Number(result.wrong||0),
+  unanswered:Number(result.unanswered||0),score:Number(result.score||0),
+  total:total||Number(result.total||0),positiveEarned,negativeDeducted,
+  attempted:Number(result.attempted||0),auto
+ });
  activeAttempt=null;activeSubmitting=false;
 }
+
 
 
 function renderTestResultSummary(r){
