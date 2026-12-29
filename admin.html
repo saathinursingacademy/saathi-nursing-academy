@@ -392,14 +392,14 @@ function tsExtractStructuredMcqs(rows){
 }
 function tsParseMcqs(raw){
  let text=String(raw||"").replace(/\r\n?/g,"\n").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n").trim();
- const starts=[...text.matchAll(/(?:^|\n)\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?\s*\d{1,4}\s*[:.)-])\s*/gi)];
+ const starts=[...text.matchAll(/(?:^|\n)\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?[.:\s-]*\d{1,4}(?:\s*[:.)-]|\s+))\s*/gi)];
  if(!starts.length)return [];
  const blocks=starts.map((m,i)=>text.slice(m.index+(m[0].startsWith("\n")?1:0),i+1<starts.length?starts[i+1].index:text.length));
  const out=[];
  for(const block of blocks){
   const optionMatches=[...block.matchAll(/(?:^|\n|\s|\()([A-F])\s*[).:-]\s*/gi)];
   if(optionMatches.length<2)continue;
-  const first=optionMatches[0],questionText=block.slice(0,first.index).replace(/^\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?\s*\d{1,4}\s*[:.)-])\s*/i,"").trim();
+  const first=optionMatches[0],questionText=block.slice(0,first.index).replace(/^\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?[.:\s-]*\d{1,4}(?:\s*[:.)-]|\s+))\s*/i,"").trim();
   const answerMatch=block.match(/(?:correct\s*(?:answer|option)|answer\s*key|ans(?:wer)?\s*[:.)-]?)\s*[:.)-]?\s*(?:option\s*)?\(?([A-F1-6])\)?/i);
   if(!questionText||!answerMatch)continue;
   const labels=[],options=[];
