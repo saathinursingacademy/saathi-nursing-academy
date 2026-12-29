@@ -131,6 +131,16 @@
  #view .qb-meta{gap:5px}
  #view .qb-meta>span:not(.pill){font-size:9px}
 }
+
+/* Results & Rankings only */
+.result-tools{margin:12px 0 15px}
+.result-tools .search{flex:1 1 190px}
+.result-sub{display:block;color:#8491a4;font-size:10px;margin-top:4px}
+.result-table{min-width:1050px}
+.result-table td{vertical-align:top}
+#resultDetailPanel .qb-item{margin-top:10px}
+@media(max-width:650px){.result-tools .search{flex:1 1 100%}.result-table{min-width:1050px}}
+
 </style>
 </head>
 <body>
@@ -199,7 +209,7 @@ function showView(view){
  $("sidebar").classList.remove("open");
  const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
  $("pageTitle").textContent=titles[view]||"Admin Panel";
- if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else loadList(view);
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
 }
 
 let boxRows=[],boxEditId=null,boxImageFile=null;
@@ -761,6 +771,55 @@ async function loadList(view){
 }
 
 
+
+let resultRows=[],resultStudents=[],resultTests=[],resultRankMap=new Map();
+function resultDate(v){return v?new Date(v).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
+function resultDuration(a){if(!a.started_at||!a.submitted_at)return "—";const sec=Math.max(0,Math.round((new Date(a.submitted_at)-new Date(a.started_at))/1000));return Math.floor(sec/60)+"m "+(sec%60)+"s";}
+function resultRankings(){
+ resultRankMap=new Map();
+ const groups=new Map();
+ resultRows.filter(x=>x.status==="submitted").forEach(x=>{if(!groups.has(x.test_id))groups.set(x.test_id,[]);groups.get(x.test_id).push(x);});
+ groups.forEach(rows=>{rows.sort((a,b)=>Number(b.score||0)-Number(a.score||0));let lastScore=null,rank=0;rows.forEach((x,i)=>{const score=Number(x.score||0);if(lastScore===null||score!==lastScore)rank=i+1;resultRankMap.set(x.id,rank);lastScore=score;});});
+}
+async function loadResults(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Results &amp; Rankings</h2><p>Review student performance, attempt status and test-wise rankings.</p></div><span class="welcome-tag">PERFORMANCE CENTRE</span></div><div class="grid student-stats" id="resultStats"><div class="loading">Loading performance summary…</div></div><section class="panel"><div class="panel-head"><div><h2>Test Attempts</h2><p class="panel-sub">Completed and in-progress student attempts · newest first</p></div><button class="btn" onclick="loadResults()">↻ Refresh</button></div><div class="student-tools result-tools"><input id="resultSearch" class="search" placeholder="Search student, mobile or test…" oninput="renderResults()"><select id="resultStatus" class="search" onchange="renderResults()"><option value="all">All statuses</option><option value="submitted">Completed</option><option value="in_progress">In Progress</option><option value="expired">Expired</option></select><select id="resultTestFilter" class="search" onchange="renderResults()"><option value="all">All tests</option></select><button class="btn" onclick="exportResultsCsv()">Export CSV</button></div><div id="resultTable" class="loading">Loading records…</div></section><section class="panel" id="resultDetailPanel" style="display:none"><div class="panel-head"><div><h2 id="resultDetailTitle">Attempt Details</h2><p class="panel-sub">Answer review and score breakdown</p></div><button class="btn" onclick="$('resultDetailPanel').style.display='none'">Close</button></div><div id="resultDetailBody"></div></section>';
+ const [ar,sr,tr]=await Promise.all([
+  db.from("test_attempts").select("id,user_id,test_id,started_at,submitted_at,score,correct_count,incorrect_count,unanswered_count,status").order("started_at",{ascending:false}).limit(2000),
+  db.from("profiles").select("id,full_name,whatsapp_number,state,nursing_qualification").limit(3000),
+  db.from("tests").select("id,title,subject,test_type,duration_minutes,total_marks,total_questions").limit(2000)
+ ]);
+ if(ar.error||sr.error||tr.error){$("resultTable").innerHTML='<div class="error">'+esc(ar.error?.message||sr.error?.message||tr.error?.message)+'</div>';return;}
+ resultRows=ar.data||[];resultStudents=sr.data||[];resultTests=tr.data||[];
+ resultRankings();
+ const submitted=resultRows.filter(x=>x.status==="submitted"),inProgress=resultRows.filter(x=>x.status==="in_progress"),expired=resultRows.filter(x=>x.status==="expired");
+ const avg=submitted.length?submitted.reduce((n,x)=>n+Number(x.score||0),0)/submitted.length:0;
+ const top=submitted.reduce((m,x)=>Math.max(m,Number(x.score||0)),0);
+ $("resultStats").innerHTML=statCard("TOTAL ATTEMPTS",resultRows.length,"📝","All recorded attempts")+statCard("COMPLETED",submitted.length,"✓","Submitted tests")+statCard("IN PROGRESS",inProgress.length,"◷","Not submitted yet")+statCard("AVERAGE SCORE",avg.toFixed(1),"★","Top score "+top.toFixed(1));
+ const sel=$("resultTestFilter");sel.innerHTML='<option value="all">All tests</option>'+resultTests.slice().sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title||"Untitled test")+'</option>').join("");
+ renderResults();
+}
+function renderResults(){
+ const q=($("resultSearch")?.value||"").trim().toLowerCase(),status=$("resultStatus")?.value||"all",testId=$("resultTestFilter")?.value||"all",sm=new Map(resultStudents.map(x=>[x.id,x])),tm=new Map(resultTests.map(x=>[x.id,x]));
+ const rows=resultRows.filter(x=>{const s=sm.get(x.user_id)||{},t=tm.get(x.test_id)||{};return(status==="all"||x.status===status)&&(testId==="all"||x.test_id===testId)&&(!q||[s.full_name,s.whatsapp_number,s.state,t.title,t.subject,x.user_id].join(" ").toLowerCase().includes(q));});
+ if(!rows.length){$("resultTable").innerHTML='<div class="empty"><strong>No matching results</strong>Try another filter or search term.</div>';return;}
+ $("resultTable").innerHTML='<div class="table-wrap"><table class="result-table"><thead><tr><th>STUDENT</th><th>TEST</th><th>SCORE</th><th>RIGHT / WRONG / SKIP</th><th>ACCURACY</th><th>TIME TAKEN</th><th>RANK</th><th>SUBMITTED</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+rows.map(x=>{const s=sm.get(x.user_id)||{},t=tm.get(x.test_id)||{},done=Number(x.correct_count||0)+Number(x.incorrect_count||0),acc=done?Math.round(Number(x.correct_count||0)*100/done):0,rank=resultRankMap.get(x.id);return '<tr><td><b>'+esc(s.full_name||"Student")+'</b><small class="result-sub">'+esc(s.whatsapp_number||"")+'</small></td><td><b>'+esc(t.title||"Test unavailable")+'</b><small class="result-sub">'+esc(t.subject||"")+'</small></td><td><b>'+Number(x.score||0).toFixed(2)+'</b><small class="result-sub">of '+(t.total_marks??"—")+'</small></td><td>'+Number(x.correct_count||0)+' / '+Number(x.incorrect_count||0)+' / '+Number(x.unanswered_count||0)+'</td><td>'+acc+'%</td><td>'+resultDuration(x)+'</td><td>'+(rank?"#"+rank:"—")+'</td><td>'+resultDate(x.submitted_at)+'</td><td><span class="pill '+(x.status==="submitted"?"live":"neutral")+'">'+(x.status==="submitted"?"Completed":x.status==="in_progress"?"In Progress":"Expired")+'</span></td><td><button class="btn" onclick="viewResultDetail(\''+x.id+'\')">View Details</button></td></tr>';}).join("")+'</tbody></table></div><p class="panel-sub">Showing '+rows.length+' of '+resultRows.length+' attempts. Equal scores share the same rank.</p>';
+}
+function exportResultsCsv(){
+ const sm=new Map(resultStudents.map(x=>[x.id,x])),tm=new Map(resultTests.map(x=>[x.id,x]));
+ const rows=[["Student","WhatsApp","Test","Score","Correct","Incorrect","Unanswered","Accuracy %","Duration","Rank","Status","Submitted At"]];
+ resultRows.forEach(x=>{const s=sm.get(x.user_id)||{},t=tm.get(x.test_id)||{},n=Number(x.correct_count||0)+Number(x.incorrect_count||0);rows.push([s.full_name||"",s.whatsapp_number||"",t.title||"",x.score??"",x.correct_count??0,x.incorrect_count??0,x.unanswered_count??0,n?Math.round(Number(x.correct_count||0)*100/n):0,resultDuration(x),resultRankMap.get(x.id)||"",x.status,resultDate(x.submitted_at)]);});
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="saathi-test-results.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function viewResultDetail(id){
+ const x=resultRows.find(y=>y.id===id);if(!x)return;
+ const s=resultStudents.find(y=>y.id===x.user_id)||{},t=resultTests.find(y=>y.id===x.test_id)||{};
+ $("resultDetailPanel").style.display="block";$("resultDetailTitle").textContent=(s.full_name||"Student")+" · "+(t.title||"Test Result");$("resultDetailBody").innerHTML='<div class="loading">Loading answer review…</div>';$("resultDetailPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ const r=await db.from("attempt_answers").select("question_id,selected_option,is_correct,marks_awarded,answered_at,questions(question_text,options,correct_option,explanation,marks,negative_marks,position)").eq("attempt_id",id).order("answered_at",{ascending:true});
+ if(r.error){$("resultDetailBody").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ const total=Number(x.correct_count||0)+Number(x.incorrect_count||0)+Number(x.unanswered_count||0),acc=total?Math.round(Number(x.correct_count||0)*100/total):0;
+ $("resultDetailBody").innerHTML='<div class="detail-grid"><div class="detail-item"><small>SCORE</small><b>'+Number(x.score||0).toFixed(2)+' / '+(t.total_marks??"—")+'</b></div><div class="detail-item"><small>ACCURACY</small><b>'+acc+'%</b></div><div class="detail-item"><small>RANK</small><b>'+(resultRankMap.get(x.id)?"#"+resultRankMap.get(x.id):"—")+'</b></div><div class="detail-item"><small>CORRECT</small><b>'+Number(x.correct_count||0)+'</b></div><div class="detail-item"><small>INCORRECT</small><b>'+Number(x.incorrect_count||0)+'</b></div><div class="detail-item"><small>UNANSWERED</small><b>'+Number(x.unanswered_count||0)+'</b></div><div class="detail-item"><small>TIME TAKEN</small><b>'+resultDuration(x)+'</b></div><div class="detail-item"><small>STARTED</small><b>'+resultDate(x.started_at)+'</b></div><div class="detail-item"><small>SUBMITTED</small><b>'+resultDate(x.submitted_at)+'</b></div></div><div class="detail-section"><h3>Answer Review</h3>'+(r.data||[]).map((a,i)=>{const z=a.questions||{},opts=Array.isArray(z.options)?z.options:[],selected=Number(a.selected_option),correct=Number(z.correct_option);return '<article class="qb-item"><div class="qb-question">Q'+(i+1)+'. '+tsSafeQuestionHtml(z.question_text||"Question unavailable")+'</div><div class="qb-meta"><span>Marks: '+Number(a.marks_awarded||0).toFixed(2)+'</span><span class="pill '+(a.is_correct?"live":"neutral")+'">'+(a.is_correct?"Correct":a.selected_option===null?"Unanswered":"Incorrect")+'</span></div><div class="qb-options">'+opts.map((o,j)=>'<div class="'+(j===correct?"correct":"")+'">'+String.fromCharCode(65+j)+'. '+tsSafeQuestionHtml(o)+(j===correct?' ✓':"")+(j===selected?' · Selected':"")+'</div>').join("")+'</div>'+(z.explanation?'<div class="qb-explanation"><b>Explanation</b><div>'+tsSafeQuestionHtml(z.explanation)+'</div></div>':"")+'</article>';}).join("")||'<div class="empty">No answer rows were saved for this attempt.</div>'+'</div>';
+}
+
 let enrollmentRows=[],enrollmentStudents=[],enrollmentCourses=[];
 function enrollmentExpiry(x){const d=new Date(x.enrolled_at);if(!Number.isFinite(d.getTime())||!x.validity_days)return null;d.setDate(d.getDate()+Number(x.validity_days));return d;}
 function enrollmentState(x){if(x.status!=="active")return x.status||"unknown";const e=enrollmentExpiry(x);return e&&e.getTime()<Date.now()?"expired":"active";}
@@ -1110,7 +1169,7 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 
 
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
-function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="enrollments")loadEnrollments();else loadList(currentView);}
+function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
 boot();
