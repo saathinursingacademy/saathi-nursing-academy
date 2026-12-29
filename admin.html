@@ -181,6 +181,7 @@ function courseTable(rows){
 }
 
 let tsCourses=[],tsCategories=[],tsFolders=[],tsTests=[],tsCourseId="",tsCategoryId="",tsFolderPath=[];
+let tsPendingUploads=[];
 if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
 const tsFileName=f=>String(f||"test").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim().slice(0,140)||"Imported Test";
 function tsPathFor(folderId){
@@ -336,8 +337,36 @@ async function tsExtractFileText(file){
  const ext=file.name.split(".").pop().toLowerCase();
  if(ext==="html"||ext==="htm"){
   const raw=await file.text(),doc=new DOMParser().parseFromString(raw,"text/html");
+  const visible=(doc.body?.innerText||doc.body?.textContent||"").replace(/\\u00a0/g," ");
+  const structured=[];
+  const scripts=[...doc.querySelectorAll('script[type="application/json"],script[type="application/ld+json"],script[type="application/vnd.*+json"]')];
+  const collect=(value,depth=0)=>{
+   if(depth>12||value==null)return;
+   if(Array.isArray(value)){value.forEach(v=>collect(v,depth+1));return;}
+   if(typeof value!=="object")return;
+   const pick=(...keys)=>{for(const k of keys){if(value[k]!==undefined&&value[k]!==null)return value[k];}return null;};
+   const rawOptions=pick("options","choices","answers","optionList");
+   const rawQuestion=pick("question_text","questionText","question","prompt","text");
+   if(typeof rawQuestion==="string"&&Array.isArray(rawOptions)){
+    const options=rawOptions.map(o=>typeof o==="string"?o:(o?.text??o?.value??o?.label??"")).map(String).map(x=>x.trim()).filter(Boolean);
+    const answer=pick("correct_option","correctOption","correct_answer","correctAnswer","answer_index","answerIndex","answer","correct");
+    let correct=-1;
+    if(typeof answer==="number"&&Number.isInteger(answer))correct=pick("correct_option","correctOption","answer_index","answerIndex")!==null?answer:(answer>=1?answer-1:answer);
+    else if(typeof answer==="string"){
+     const a=answer.trim().replace(/[().]/g,"").toUpperCase();
+     if(/^[A-F]$/.test(a))correct=a.charCodeAt(0)-65;
+     else if(/^[1-6]$/.test(a))correct=Number(a)-1;
+     else correct=options.findIndex(o=>o.toLowerCase()===answer.trim().toLowerCase());
+    }
+    if(options.length>=2&&options.length<=6&&correct>=0&&correct<options.length){
+     structured.push({question_text:rawQuestion.trim(),options,correct_option:correct,explanation:String(pick("explanation","solution")||"").trim()||null,marks:Number(pick("marks","positive_marks")??1),negative_marks:Number(pick("negative_marks")??0)});
+    }
+   }
+   Object.values(value).forEach(v=>collect(v,depth+1));
+  };
+  for(const script of scripts){try{collect(JSON.parse(script.textContent||""));}catch(e){}}
   doc.querySelectorAll("script,style,noscript,iframe,object,embed,svg").forEach(n=>n.remove());
-  return (doc.body?.innerText||doc.body?.textContent||"").replace(/\u00a0/g," ");
+  return {text:visible,structured};
  }
  if(ext==="pdf"){
   if(!window.pdfjsLib)throw new Error("PDF reader load nahi hua. Page refresh karke try karein.");
@@ -345,39 +374,47 @@ async function tsExtractFileText(file){
   let pages=[];
   for(let p=1;p<=pdf.numPages;p++){
    const page=await pdf.getPage(p),data=await page.getTextContent();
-   pages.push(data.items.map(i=>i.str+(i.hasEOL?"\n":" ")).join("").replace(/[ \t]+\n/g,"\n"));
+   pages.push(data.items.map(i=>i.str+(i.hasEOL?"\\n":" ")).join("").replace(/[ \\t]+\\n/g,"\\n"));
   }
-  return pages.join("\n");
+  return {text:pages.join("\\n"),structured:[]};
  }
  throw new Error("Only PDF and HTML files are supported.");
 }
+function tsExtractStructuredMcqs(rows){
+ const seen=new Set(),out=[];
+ for(const q of rows||[]){
+  const key=String(q.question_text||"").trim().toLowerCase();
+  if(!key||seen.has(key))continue;
+  seen.add(key);
+  out.push({...q,question_text:String(q.question_text).trim(),options:(q.options||[]).map(String),marks:Number.isFinite(Number(q.marks))?Number(q.marks):1,negative_marks:Number.isFinite(Number(q.negative_marks))?Number(q.negative_marks):0});
+ }
+ return out;
+}
 function tsParseMcqs(raw){
- let text=String(raw||"").replace(/\r/g,"\n").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n").trim();
- const starts=[...text.matchAll(/(?:^|\n)\s*(?:Q(?:uestion)?\s*)?\d{1,3}\s*[\).:-]\s+/gi)];
+ let text=String(raw||"").replace(/\\r\\n?/g,"\\n").replace(/\\u00a0/g," ").replace(/[ \\t]+/g," ").replace(/\\n{3,}/g,"\\n").trim();
+ const starts=[...text.matchAll(/(?:^|\\n)\\s*(?:(?:Q(?:uestion)?\\s*)?\\d{1,4}\\s*[.)、:-]|Q(?:uestion)?\\s*\\d{1,4}\\s*[:.)-])\\s*/gi)];
  if(!starts.length)return [];
- const blocks=starts.map((m,i)=>text.slice(m.index+(m[0].startsWith("\n")?1:0),i+1<starts.length?starts[i+1].index:text.length));
+ const blocks=starts.map((m,i)=>text.slice(m.index+(m[0].startsWith("\\n")?1:0),i+1<starts.length?starts[i+1].index:text.length));
  const out=[];
  for(const block of blocks){
-  const optionMatches=[...block.matchAll(/(?:^|\n|\s)([A-D])\s*[\).:-]\s*/gi)];
+  const optionMatches=[...block.matchAll(/(?:^|\\n|\\s|\\()([A-F])\\s*[).:-]\\s*/gi)];
   if(optionMatches.length<2)continue;
-  const first=optionMatches[0],stem=block.slice(first.index+first[0].length).trim();
-  const prefix=block.slice(0,first.index).replace(/^\s*(?:Q(?:uestion)?\s*)?\d{1,3}\s*[\).:-]\s*/i,"").trim();
-  const questionText=prefix.trim();
-  const answerMatch=block.match(/(?:correct\s+answer|answer\s*key|answer|ans)\s*[:\-]?\s*([A-D1-4])\b/i);
+  const first=optionMatches[0],questionText=block.slice(0,first.index).replace(/^\\s*(?:(?:Q(?:uestion)?\\s*)?\\d{1,4}\\s*[.)、:-]|Q(?:uestion)?\\s*\\d{1,4}\\s*[:.)-])\\s*/i,"").trim();
+  const answerMatch=block.match(/(?:correct\\s*(?:answer|option)|answer\\s*key|ans(?:wer)?\\s*[:.)-]?)\\s*[:.)-]?\\s*(?:option\\s*)?[([]?([A-F1-6])[])]?/i);
   if(!questionText||!answerMatch)continue;
   const labels=[],options=[];
   for(let i=0;i<optionMatches.length;i++){
    const m=optionMatches[i],start=m.index+m[0].length,end=i+1<optionMatches.length?optionMatches[i+1].index:block.length;
-   const value=block.slice(start,end).replace(/(?:correct\s+answer|answer\s*key|answer|ans)\s*[:\-]?.*$/is,"").replace(/(?:explanation|solution)\s*[:\-]?.*$/is,"").trim();
+   const value=block.slice(start,end).replace(/(?:correct\\s*(?:answer|option)|answer\\s*key|ans(?:wer)?\\s*[:.)-]?)\\s*[:.)-]?.*$/is,"").replace(/(?:explanation|solution)\\s*[:.)-]?.*$/is,"").trim();
    if(value){labels.push(m[1].toUpperCase());options.push(value);}
   }
-  const answer=answerMatch[1].toUpperCase(),correct=answer>="1"&&answer<="4"?Number(answer)-1:labels.indexOf(answer);
-  if(options.length>=2&&correct>=0&&correct<options.length&&questionText.length>5){
-   const exp=(block.match(/(?:explanation|solution)\s*[:\-]\s*([\s\S]*)$/i)||[])[1]||null;
-   out.push({question_text:questionText,options:options.slice(0,6),correct_option:correct,explanation:exp?exp.trim().slice(0,5000):null,marks:1,negative_marks:0});
+  const answer=answerMatch[1].toUpperCase(),correct=/^[1-6]$/.test(answer)?Number(answer)-1:labels.indexOf(answer);
+  if(options.length>=2&&options.length<=6&&correct>=0&&correct<options.length&&questionText.length>3){
+   const exp=(block.match(/(?:explanation|solution)\\s*[:.)-]\\s*([\\s\\S]*)$/i)||[])[1]||null;
+   out.push({question_text:questionText,options,correct_option:correct,explanation:exp?exp.trim().slice(0,5000):null,marks:1,negative_marks:0});
   }
  }
- return out;
+ return tsExtractStructuredMcqs(out);
 }
 async function tsUploadFiles(){
  const files=Array.from($("tsFiles")?.files||[]),seconds=Number($("tsSeconds")?.value||54),status=$("tsUploadStatus"),button=$("tsUploadBtn");
@@ -385,44 +422,57 @@ async function tsUploadFiles(){
  if(!Number.isInteger(seconds)||seconds<1||seconds>600)return alert("Seconds per MCQ 1 se 600 ke beech rakhein.");
  if(!tsCategoryId)return alert("Course category select karein.");
  if(files.some(f=>f.size>50*1024*1024))return alert("Har file 50 MB ya usse chhoti honi chahiye.");
- const folderId=tsSelectedFolderId(),category=tsCategories.find(x=>x.id===tsCategoryId),course=tsCourses.find(x=>x.id===tsCourseId);
+ const folderId=tsSelectedFolderId();
  if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
  button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
- let done=0,errors=[];
+ tsPendingUploads=[];
+ const errors=[];
  for(const file of files){
+  try{
+   const extracted=await tsExtractFileText(file);
+   let questions=tsParseMcqs(extracted.text);
+   if(!questions.length&&extracted.structured?.length)questions=tsExtractStructuredMcqs(extracted.structured);
+   if(!questions.length)throw new Error("MCQ pattern detect nahi hua. File ka text layout ya embedded data format supported nahi hai.");
+   tsPendingUploads.push({file,questions,title:tsFileName(file.name),seconds,courseId:tsCourseId,categoryId:tsCategoryId,folderId});
+  }catch(e){errors.push(file.name+": "+e.message);}
+ }
+ button.disabled=false;
+ const good=tsPendingUploads.map((p,i)=>'<label class="content-item" style="align-items:flex-start;gap:12px"><input type="checkbox" class="tsPendingCheck" data-index="'+i+'" checked style="margin-top:4px"><div style="flex:1;min-width:0"><b>'+esc(p.file.name)+'</b><small>'+p.questions.length+' MCQs detected · '+Math.floor(p.questions.length*p.seconds/60)+'m '+((p.questions.length*p.seconds)%60)+'s · '+(p.folderId?esc(tsPathFor(p.folderId)):'Category root')+'</small><input class="tsPendingTitle" data-index="'+i+'" maxlength="140" value="'+esc(p.title)+'" aria-label="Test title" style="width:100%;margin-top:8px;border:1px solid #d9e1ed;border-radius:8px;padding:9px;font:inherit;font-size:12px"><small>Preview: '+esc(p.questions[0].question_text.slice(0,180))+'</small></div></label>').join("");
+ status.innerHTML=(good?'<div class="notice"><b>Detection preview ready.</b> Check files and test titles. Nothing has been uploaded yet.</div>'+good+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="tsSavePendingBtn" onclick="tsSavePendingUploads()">Save selected as Draft Tests</button><button class="btn" onclick="tsPendingUploads=[];$(\'tsUploadStatus\').innerHTML=\'\'">Cancel preview</button></div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
+ if(!good&&!errors.length)status.innerHTML='<div class="empty">No files were processed.</div>';
+}
+async function tsSavePendingUploads(){
+ const checks=[...document.querySelectorAll(".tsPendingCheck:checked")],selected=checks.map(el=>tsPendingUploads[Number(el.dataset.index)]).filter(Boolean);
+ if(!selected.length)return alert("Kam se kam ek detected file select karein.");
+ const saveButton=$("tsSavePendingBtn");if(saveButton)saveButton.disabled=true;
+ const status=$("tsUploadStatus");let done=0,errors=[];
+ for(const item of selected){
   let uploadedPath=null,testId=null;
   try{
-   const raw=await tsExtractFileText(file),questions=tsParseMcqs(raw);
-   if(!questions.length)throw new Error("Readable MCQ + options + answer key detect nahi hua. Scanned PDF/OCR ya different layout ho sakta hai.");
-   const durationSeconds=questions.length*seconds,durationMinutes=Math.ceil(durationSeconds/60);
-   const safeName=safeFileName(file.name),path="test-series/"+tsCourseId+"/"+tsCategoryId+"/"+(folderId||"root")+"/"+Date.now()+"-"+safeName;
-   const up=await db.storage.from("course-content").upload(path,file,{contentType:file.type|| (file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"text/html"),upsert:false});
+   const titleInput=document.querySelector('.tsPendingTitle[data-index="'+tsPendingUploads.indexOf(item)+'"]');
+   const title=(titleInput?.value||item.title).trim();if(!title)throw new Error("Test title blank hai.");
+   const safeName=safeFileName(item.file.name),path="test-series/"+item.courseId+"/"+item.categoryId+"/"+(item.folderId||"root")+"/"+Date.now()+"-"+safeName;
+   const up=await db.storage.from("course-content").upload(path,item.file,{contentType:item.file.type||(item.file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"text/html"),upsert:false});
    if(up.error)throw new Error("Source file upload failed: "+up.error.message);
    uploadedPath=up.data.path;
-   const test=await db.from("tests").insert({
-    course_id:tsCourseId,category_id:tsCategoryId,folder_id:folderId,
-    title:tsFileName(file.name),subject:category?.title||null,test_type:/pyq/i.test(category?.title||"")?"pyq":"practice",
-    duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:seconds,
-    total_marks:questions.length,positive_marks:1,negative_marks:0,total_questions:questions.length,
-    is_published:false,source_file_path:uploadedPath,source_file_name:file.name
-   }).select("id").maybeSingle();
+   const durationSeconds=item.questions.length*item.seconds,durationMinutes=Math.max(1,Math.ceil(durationSeconds/60));
+   const category=tsCategories.find(x=>x.id===item.categoryId);
+   const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:/pyq/i.test(category?.title||"")?"pyq":"practice",duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:0,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
    if(test.error||!test.data)throw new Error("Test record save failed: "+(test.error?.message||"No test created."));
    testId=test.data.id;
-   for(let i=0;i<questions.length;i+=100){
-    const batch=questions.slice(i,i+100).map((q,j)=>({...q,test_id:testId,position:i+j+1}));
-    const ins=await db.from("questions").insert(batch);
-    if(ins.error)throw new Error("Question save failed: "+ins.error.message);
+   for(let i=0;i<item.questions.length;i+=100){
+    const batch=item.questions.slice(i,i+100).map((q,j)=>({...q,test_id:testId,position:i+j+1}));
+    const ins=await db.from("questions").insert(batch);if(ins.error)throw new Error("Question save failed: "+ins.error.message);
    }
    done++;
   }catch(e){
-   errors.push(file.name+": "+e.message);
+   errors.push(item.file.name+": "+e.message);
    if(testId)await db.from("tests").delete().eq("id",testId);
    if(uploadedPath)await db.storage.from("course-content").remove([uploadedPath]);
   }
-  status.innerHTML='<div class="notice">'+done+' / '+files.length+' file(s) processed.</div>';
  }
- button.disabled=false;
- status.innerHTML=(done?'<div class="notice">'+done+' draft test(s) created. Each file is a separate test. Review and Publish from the list below.</div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
+ tsPendingUploads=[];
+ status.innerHTML=(done?'<div class="notice">'+done+' draft test(s) saved. Open MCQs to review/edit before publishing.</div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
  $("tsFiles").value="";await tsLoadTests();
 }
 async function tsLoadTests(){
@@ -494,12 +544,17 @@ async function tsDeleteQuestion(testId,questionId){
 async function tsRecountQuestions(testId){
  const r=await db.from("questions").select("id,marks").eq("test_id",testId);if(r.error)return alert(r.error.message);
  const test=tsTests.find(z=>z.id===testId),count=(r.data||[]).length,seconds=(test?.seconds_per_question||54),duration=count*seconds;
- const upd=await db.from("tests").update({total_questions:count,total_marks:(r.data||[]).reduce((n,x)=>n+Number(x.marks||0),0),duration_seconds:duration,duration_minutes:Math.ceil(duration/60)}).eq("id",testId);
+ const upd=await db.from("tests").update({total_questions:count,total_marks:(r.data||[]).reduce((n,x)=>n+Number(x.marks||0),0),duration_seconds:duration,duration_minutes:Math.max(1,Math.ceil(duration/60))}).eq("id",testId);
  if(upd.error)alert("MCQ count save nahi hua: "+upd.error.message);
  await tsLoadTests();
 }
 async function tsToggleTest(id){
  const x=tsTests.find(z=>z.id===id);if(!x)return;
+ if(!x.is_published){
+  const q=await db.from("questions").select("id",{count:"exact",head:true}).eq("test_id",id);
+  if(q.error)return alert(q.error.message);
+  if(!q.count)return alert("Is test mein abhi MCQs nahi hain. Pehle MCQs add karein, phir publish karein.");
+ }
  const r=await db.from("tests").update({is_published:!x.is_published}).eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Test status update nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
 }
