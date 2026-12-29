@@ -491,6 +491,7 @@ async function handlePasswordRecoveryRedirect(){
  const url=new URL(window.location.href),hashParams=new URLSearchParams(url.hash.replace(/^#/,'')),type=url.searchParams.get('type')||hashParams.get('type');
  const hasRecoveryIntent=url.searchParams.get('reset')==='1'||type==='recovery'||hashParams.has('access_token')||url.searchParams.has('code')||url.searchParams.has('token_hash');
  if(!hasRecoveryIntent)return;
+ const previouslyVerifiedRecovery=recoverySessionReady;
  showPasswordRecovery();
  try{
   let result=null;
@@ -503,6 +504,7 @@ async function handlePasswordRecoveryRedirect(){
    showAuthMessage(decodeURIComponent(desc.replace(/\\+/g,' ')));return;
   }
   if(result?.error){showAuthMessage(result.error.message);return;}
+  if(!result&&!previouslyVerifiedRecovery){showAuthMessage('Reset link mein valid recovery token nahi mila. Forgot Password se naya link mangwayein.');return;}
   const {data:{session},error}=await db.auth.getSession();
   if(error||!session?.user){showAuthMessage('Reset link verify nahi ho saka ya expire ho gaya. Forgot Password se naya link mangwayein.');return;}
   recoverySessionReady=true;
