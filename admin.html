@@ -373,7 +373,7 @@ async function tsExtractSealedHtml(raw){
 }
 function tsExtractQuestionArrayFromHtml(raw){
  const source=String(raw||"");
- const marker=/(?:const|let|var)\\s+questions\\s*=\\s*\\[/g;
+ const marker=/(?:const|let|var)\s+questions\s*=\s*\[/g;
  let match;
  while((match=marker.exec(source))){
   const start=source.indexOf("[",match.index),stack=[];
@@ -382,11 +382,11 @@ function tsExtractQuestionArrayFromHtml(raw){
    const ch=source[i];
    if(quote){
     if(escaped)escaped=false;
-    else if(ch==="\\\\")escaped=true;
+    else if(ch==="\\")escaped=true;
     else if(ch===quote)quote="";
     continue;
    }
-   if(ch==="\\"'||ch==='"'||ch==="\`"){quote=ch;continue;}
+   if(ch==="'"||ch==='"'){quote=ch;continue;}
    if(ch==="[")stack.push(ch);
    else if(ch==="]"){stack.pop();if(!stack.length){end=i+1;break;}}
   }
