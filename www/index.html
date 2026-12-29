@@ -180,9 +180,22 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <section id="payment" class="page hidden">
  <div class="payment-shell">
   <div class="payment-banner"><img id="payCourseBannerImage" src="./file_00000000830c921199abbcc1ca959bab.png" alt="Course banner" onerror="this.style.display='none'"></div>
-  <div class="payment-course-row"><div class="payment-course-copy"><b id="payCourse">NORCET</b><span id="payCourseValidity">120 days</span></div></div>
-  <div class="payment-total"><strong id="payCoursePrice">₹699</strong></div>
-  <button id="payNowButton" class="payment-pay-button" type="button" onclick="startCoursePayment()"><span>Pay ₹699</span><span>→</span></button>
+  <div class="payment-heading">
+   <div class="payment-kicker">SAATHI NURSING ACADEMY</div>
+   <h1>Complete Your Enrolment</h1>
+   <p>Get ready to move closer to your nursing career goals.</p>
+  </div>
+  <div class="payment-course-row">
+   <div class="payment-course-icon" aria-hidden="true">✦</div>
+   <div class="payment-course-copy"><b id="payCourse">NORCET</b><span id="payCourseValidity">Course access · 120 days</span></div>
+   <span class="payment-lock">✓ Selected</span>
+  </div>
+  <div class="payment-total">
+   <div><span>Course fee</span><small>One-time payment</small></div>
+   <strong id="payCoursePrice">₹699</strong>
+  </div>
+  <button id="payNowButton" class="payment-pay-button" type="button" onclick="startCoursePayment()"><span>Pay ₹699 Securely</span><span aria-hidden="true">→</span></button>
+  <div class="payment-trust"><span aria-hidden="true">🔒</span><div><b>Secure payment powered by Razorpay</b><small>Your course access is activated after successful payment verification.</small></div></div>
  </div>
 </section>
 <section id="quickNotFound" class="page hidden"><div style="padding:18px 4px;font-size:20px;font-weight:800;color:#102b59">Not Found</div></section>
