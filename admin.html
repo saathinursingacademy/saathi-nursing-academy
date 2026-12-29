@@ -115,46 +115,27 @@
 <script>
 const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let currentView="overview",currentRows=[],activeConfig=null,studentFilter="all",studentSort="newest",studentRows=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-function renderAdminLogin(message=""){
+function showAdminAccessError(message){
  $("app").style.display="none";
  $("access").className="";
- $("access").innerHTML='<div style="max-width:430px;margin:8vh auto;background:#fff;padding:28px;border:1px solid #e3e9f2;border-radius:18px;color:#172b4d"><h2 style="color:#102b59">Admin Login</h2>'+(message?'<div class="error">'+esc(message)+'</div>':'')+'<form onsubmit="adminLogin(event)" style="display:grid;gap:12px"><label>Admin Email<input id="adminLoginEmail" type="email" required value="saathinursingacademy@gmail.com" autocomplete="username"></label><label>Password<input id="adminLoginPassword" type="password" required autocomplete="current-password"></label><button id="adminLoginButton" type="submit">Secure Admin Sign In</button></form><a href="./">Back to Student Panel</a></div>';
-}
-function setAccessError(message){renderAdminLogin(message);}
-async function adminLogin(event){
- event.preventDefault();
- const email=$("adminLoginEmail").value.trim();
- const password=$("adminLoginPassword").value;
- const button=$("adminLoginButton");
- button.disabled=true;button.textContent="Verifying admin access…";
- try{
-  const signed=await db.auth.signInWithPassword({email,password});
-  if(signed.error){renderAdminLogin(signed.error.message);return;}
-  const verified=await db.auth.getUser();
-  if(verified.error||!verified.data.user||verified.data.user.app_metadata?.role!=="admin"){
-   await db.auth.signOut();
-   renderAdminLogin("This account is not authorized as an admin. Use the approved admin Gmail account.");
-   return;
-  }
-  await boot();
- }catch(e){renderAdminLogin(e.message||"Login could not be completed.");}
+ $("access").innerHTML='<div style="max-width:430px;margin:8vh auto;background:#fff;padding:28px;border:1px solid #e3e9f2;border-radius:18px;color:#172b4d"><h2 style="color:#102b59">Admin access unavailable</h2><div class="error">'+esc(message)+'</div><a href="./">Return to Student Panel login</a></div>';
 }
 async function boot(){
  try{
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
-  if(!session){renderAdminLogin();return;}
+  if(!session){window.location.replace("./");return;}
   const {data:{user},error}=await db.auth.getUser();
-  if(error||!user||user.app_metadata?.role!=="admin"){renderAdminLogin("This account does not have the required admin role.");return;}
+  if(error||!user||user.app_metadata?.role!=="admin"){window.location.replace("./");return;}
   $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
   await loadOverview();
- }catch(e){setAccessError(e.message||"Could not verify your admin session.");}
+ }catch(e){showAdminAccessError(e.message||"Could not verify your admin session.");}
 }
 function toggleSidebar(){$("sidebar").classList.toggle("open")}
 function showView(view){
@@ -469,7 +450,7 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
 function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
-db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")renderAdminLogin("Your admin session has ended.");});
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
 boot();
 </script>
 </body></html>
