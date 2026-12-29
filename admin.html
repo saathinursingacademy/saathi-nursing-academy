@@ -350,7 +350,7 @@ function tsParseMcqs(raw){
   if(optionMatches.length<2)continue;
   const first=optionMatches[0],stem=block.slice(first.index+first[0].length).trim();
   const prefix=block.slice(0,first.index).replace(/^(?:Q(?:uestion)?\s*)?\d{1,3}\s*[\).:-]\s*/i,"").trim();
-  const questionText=(prefix+" "+stem).trim();
+  const questionText=prefix.trim();
   const answerMatch=block.match(/(?:correct\s+answer|answer\s*key|answer|ans)\s*[:\-]?\s*([A-D1-4])\b/i);
   if(!questionText||!answerMatch)continue;
   const labels=[],options=[];
@@ -373,7 +373,7 @@ async function tsUploadFiles(){
  if(!Number.isInteger(seconds)||seconds<1||seconds>600)return alert("Seconds per MCQ 1 se 600 ke beech rakhein.");
  if(!tsCategoryId)return alert("Course category select karein.");
  if(files.some(f=>f.size>50*1024*1024))return alert("Har file 50 MB ya usse chhoti honi chahiye.");
- const folderId=tsSelectedFolderId(),category=tsCategories.find(x=>x.id===tsCategoryId),course=tsCourses.find(x=>x.id===tsCourseId);
+ const folderId=tsSelectedFolderId(),category=tsCategories.find(x=>x.id===tsCategoryId),course=tsCourses.find(x=>x.id===tsCourseId);\n if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
  button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
  let done=0,errors=[];
  for(const file of files){
@@ -415,7 +415,7 @@ async function tsUploadFiles(){
 async function tsLoadTests(){
  const box=$("tsTestList");if(!box)return;
  if(!tsCategoryId){box.innerHTML='<div class="empty">Select a category.</div>';return;}
- const r=await db.from("tests").select("id,title,subject,test_type,duration_minutes,duration_seconds,seconds_per_question,total_questions,is_published,created_at,folder_id,source_file_name").eq("course_id",tsCourseId).eq("category_id",tsCategoryId).order("created_at",{ascending:false});
+ const r=await db.from("tests").select("id,title,subject,test_type,duration_minutes,duration_seconds,seconds_per_question,total_questions,is_published,created_at,folder_id,source_file_name,source_file_path").eq("course_id",tsCourseId).eq("category_id",tsCategoryId).order("created_at",{ascending:false});
  if(r.error){box.innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  tsTests=r.data||[];
  if(!tsTests.length){box.innerHTML='<div class="empty"><strong>No tests in this category yet.</strong>Upload PDF/HTML above to create draft tests.</div>';return;}
@@ -440,7 +440,7 @@ async function tsDeleteTest(id){
  const q=await db.from("questions").delete().eq("test_id",id);if(q.error)return alert("Questions delete nahi hue: "+q.error.message);
  const r=await db.from("tests").delete().eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Test delete nahi hua: "+(r.error?.message||"No row deleted."));
- if(x.source_file_name){const meta=await db.from("tests").select("source_file_path").eq("id",id).maybeSingle();if(meta.data?.source_file_path)await db.storage.from("course-content").remove([meta.data.source_file_path]);}
+ if(x.source_file_path)await db.storage.from("course-content").remove([x.source_file_path]);
  await tsLoadTests();
 }
 
