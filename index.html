@@ -115,7 +115,7 @@ async function loadCourseContent(courseId,targetId){
  const tr=await db.from('tests').select('id,category_id').eq('course_id',courseId).eq('is_published',true).in('category_id',ids);
  if(tr.error){box.innerHTML='<p class="muted">Tests could not be loaded.</p>';return;}
  const counts={};for(const test of (tr.data||[])){counts[test.category_id]=(counts[test.category_id]||0)+1;}
- box.innerHTML=chapters.map(ch=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\\''+ch.id+'\\')"><span>'+studentEsc(ch.title)+'</span><b style="min-width:30px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+(counts[ch.id]||0)+'</b></button>').join('');
+ box.innerHTML=chapters.map(ch=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\''+ch.id+'\')"><span>'+studentEsc(ch.title)+'</span><b style="min-width:30px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+(counts[ch.id]||0)+'</b></button>').join('');
 }
 async function openCourseChapterTests(categoryId){
  if(!db||!currentCourseId)return;
@@ -124,11 +124,11 @@ async function openCourseChapterTests(categoryId){
  document.getElementById('testCategoryTitle').textContent=currentCourseName+' · '+ch.data.title;
  document.getElementById('testCategoryItems').innerHTML='<p class="muted">Loading tests…</p>';go('testcategory');
  const session=await db.auth.getSession();
- if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\\'profile\\');authMode(\\'login\\')">Login</button>';return;}
+ if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
  const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true});
  if(r.error){document.getElementById('testCategoryItems').textContent='Unable to load tests.';return;}
  const rows=r.data||[];
- document.getElementById('testCategoryItems').innerHTML=rows.length?rows.map((t,i)=>'<button class="tile" style="width:100%;margin:6px 0;text-align:left" onclick="openPublishedTest(\\''+t.id+'\\')">'+(i+1)+'. '+studentEsc(t.title)+' ›</button>').join(''):'<p class="muted">No published tests in this folder yet.</p>';
+ document.getElementById('testCategoryItems').innerHTML=rows.length?rows.map((t,i)=>'<button class="tile" style="width:100%;margin:6px 0;text-align:left" onclick="openPublishedTest(\''+t.id+'\')">'+(i+1)+'. '+studentEsc(t.title)+' ›</button>').join(''):'<p class="muted">No published tests in this folder yet.</p>';
 }
 function studentDescriptionMarkup(raw){
  const lines=String(raw||'Course details will be updated soon.').split(/\r?\n/);let html='',listOpen=false;
