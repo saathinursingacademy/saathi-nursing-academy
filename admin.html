@@ -480,7 +480,11 @@ async function tsUploadFiles(){
  }
  button.disabled=false;
  const good=tsPendingUploads.map((p,i)=>'<label class="content-item" style="align-items:flex-start;gap:12px"><input type="checkbox" class="tsPendingCheck" data-index="'+i+'" checked style="margin-top:4px"><div style="flex:1;min-width:0"><b>'+esc(p.file.name)+'</b><small>'+p.questions.length+' MCQs detected · '+Math.floor(p.questions.length*p.seconds/60)+'m '+((p.questions.length*p.seconds)%60)+'s · '+(p.folderId?esc(tsPathFor(p.folderId)):'Category root')+'</small><input class="tsPendingTitle" data-index="'+i+'" maxlength="140" value="'+esc(p.title)+'" aria-label="Test title" style="width:100%;margin-top:8px;border:1px solid #d9e1ed;border-radius:8px;padding:9px;font:inherit;font-size:12px"><small>Preview: '+esc(p.questions[0].question_text.slice(0,180))+'</small></div></label>').join("");
- status.innerHTML=(good?'<div class="notice"><b>Detection preview ready.</b> Check files and test titles. Nothing has been uploaded yet.</div>'+good+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="tsSavePendingBtn" onclick="tsSavePendingUploads()">Save selected as Draft Tests</button><button class="btn" onclick="tsPendingUploads=[];$(\'tsUploadStatus\').innerHTML=\'\'">Cancel preview</button></div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
+ status.innerHTML=(good?'<div class="notice"><b>Detection preview ready.</b> Check files and test titles. Nothing has been uploaded yet.</div>'+good+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="tsSavePendingBtn">Save selected as Draft Tests</button><button type="button" class="btn" id="tsCancelPendingBtn">Cancel preview</button></div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
+ const savePendingButton=$("tsSavePendingBtn");
+ if(savePendingButton)savePendingButton.addEventListener("click",()=>tsSavePendingUploads().catch(e=>{status.innerHTML='<div class="error">Save failed: '+esc(e?.message||String(e))+'</div>';const b=$("tsSavePendingBtn");if(b)b.disabled=false;}));
+ const cancelPendingButton=$("tsCancelPendingBtn");
+ if(cancelPendingButton)cancelPendingButton.addEventListener("click",()=>{tsPendingUploads=[];status.innerHTML="";});
  if(!good&&!errors.length)status.innerHTML='<div class="empty">No files were processed.</div>';
 }
 async function tsSavePendingUploads(){
@@ -488,6 +492,7 @@ async function tsSavePendingUploads(){
  if(!selected.length)return alert("Kam se kam ek detected file select karein.");
  const saveButton=$("tsSavePendingBtn");if(saveButton)saveButton.disabled=true;
  const status=$("tsUploadStatus");let done=0,errors=[];
+ status.innerHTML='<div class="loading">Saving '+selected.length+' draft test(s)…</div>';
  for(const item of selected){
   let uploadedPath=null,testId=null;
   try{
