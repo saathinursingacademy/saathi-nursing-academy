@@ -504,7 +504,7 @@ async function tsSavePendingUploads(){
    uploadedPath=up.data.path;
    const durationSeconds=item.questions.length*item.seconds,durationMinutes=Math.max(1,Math.ceil(durationSeconds/60));
    const category=tsCategories.find(x=>x.id===item.categoryId);
-   const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:/pyq/i.test(category?.title||"")?"pyq":"practice",duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:0,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
+   const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:tsTestTypeForCategory(category?.title),duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:0,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
    if(test.error||!test.data)throw new Error("Test record save failed: "+(test.error?.message||"No test created."));
    testId=test.data.id;
    for(let i=0;i<item.questions.length;i+=100){
@@ -595,6 +595,20 @@ async function tsRecountQuestions(testId){
  if(upd.error)alert("MCQ count save nahi hua: "+upd.error.message);
  await tsLoadTests();
 }
+function tsTestTypeForCategory(title){
+ const t=String(title||"").toLowerCase().replace(/[-_]+/g," ").trim();
+ if(/subject/.test(t))return "subject_wise";
+ if(/topic/.test(t))return "topic_wise";
+ if(/full.*mock|grand mock/.test(t))return "full_mock";
+ if(/clinical/.test(t))return "clinical_scenario";
+ if(/pyq|previous year/.test(t))return "pyq";
+ if(/quick revision/.test(t))return "quick_revision";
+ if(/mixed subject/.test(t))return "mixed_subject";
+ if(/mixed mcq/.test(t))return "mixed_mcq";
+ if(/nursing practice/.test(t))return "nursing_practice";
+ if(/mini/.test(t))return "mini_mock";
+ return "practice";
+}
 async function tsToggleTest(id){
  const x=tsTests.find(z=>z.id===id);if(!x)return;
  if(!x.is_published){
@@ -602,7 +616,8 @@ async function tsToggleTest(id){
   if(q.error)return alert(q.error.message);
   if(!q.count)return alert("Is test mein abhi MCQs nahi hain. Pehle MCQs add karein, phir publish karein.");
  }
- const r=await db.from("tests").update({is_published:!x.is_published}).eq("id",id).select("id").maybeSingle();
+ const category=tsCategories.find(z=>z.id===x.category_id);
+ const r=await db.from("tests").update({is_published:!x.is_published,test_type:tsTestTypeForCategory(category?.title)}).eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Test status update nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
 }
 async function tsDeleteTest(id){
