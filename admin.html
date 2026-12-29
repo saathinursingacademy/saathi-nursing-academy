@@ -115,7 +115,7 @@
 <script>
 const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sna-admin-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let currentView="overview",currentRows=[],activeConfig=null,studentFilter="all",studentSort="newest",studentRows=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
