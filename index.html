@@ -220,7 +220,7 @@ async function openCourseChapterTests(categoryId){
  const rows=r.data||[];
  if(!rows.length){go('notfound');return;}
  const hasAccess=await hasActiveCourseAccess(currentCourseId);
- const lockLabel=hasAccess?'':'<b style="margin-left:auto;white-space:nowrap;color:#9a6a12;font-size:12px">🔒 Locked · ₹'+currentCoursePrice.toLocaleString('en-IN')+'</b>';
+ const lockLabel=hasAccess?'':'<b style="margin-left:auto;white-space:nowrap;color:#9a6a12;font-size:12px">🔒 Locked</b>';
  document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span>'+(hasAccess?'<b style="margin-left:auto;color:#168447;font-size:12px">Start Test ›</b>':lockLabel)+'</button>').join('');
 }
 let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false,activeStartPending=false,activeAnswerSaveQueue=Promise.resolve();
