@@ -69,7 +69,7 @@ async function getMyEnrollments(){const {data:{session}}=await db.auth.getSessio
 async function loadMyCourseEnrollments(){if(!db?.auth)return;const p=document.getElementById('paidCourseList'),q=document.getElementById('freeCourseList');if(!p||!q)return;const r=await getMyEnrollments();if(r.error){p.innerHTML=q.innerHTML='<p>Unable to load courses.</p>';return;}const rows=r.data||[],paid=rows.filter(x=>x.access_type==='paid'),free=rows.filter(x=>x.access_type==='free');p.innerHTML=paid.length?paid.map(x=>enrollmentCard(x,false)).join(''):'<p class="muted">No paid courses yet.</p>';q.innerHTML=free.length?free.map(x=>enrollmentCard(x,false)).join(''):'<p class="muted">No free courses yet.</p>'}
 async function loadPurchasedTestCourses(){const box=document.getElementById('purchasedTestList');if(!box||!db?.auth)return;const r=await getMyEnrollments();if(r.error){box.innerHTML='<p>Unable to load courses.</p>';return;}const rows=r.data||[];box.innerHTML=rows.length?rows.map(x=>enrollmentCard(x,true)).join(''):'<p class="muted">No enrolled test series yet.</p>'}
 async function openEnrolledCourse(id,name){currentCourseId=id;currentCourseName=name;document.getElementById('purchasedTestTitle').textContent=name+' · Content';await loadCourseContent(id,'purchasedTestCategories');go('purchasedTestContent')}
-function go(id){if(!document.getElementById(id))return;if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);try{sessionStorage.setItem('sna-last-page',id);}catch(e){}renderPage(id);if(id==='tests'){}}
+function go(id){if(!document.getElementById(id))return;if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);try{sessionStorage.setItem('sna-last-page',id);localStorage.setItem('sna-last-page',id);}catch(e){}renderPage(id);if(id==='tests'){} }
 function closeMenu(){const m=document.getElementById('home-menu');if(m)m.remove();}
 async function openAdminPanel(){try{const {data:{session}}=await db.auth.getSession();if(session?.user?.app_metadata?.role!=='admin'){closeMenu();alert('Admin access is not available for this account.');return;}window.location.href='admin.html';}catch(e){closeMenu();alert('Please login again to continue.');}}
 async function toggleMenu(){
@@ -183,6 +183,23 @@ async function startPublishedTest(){
  if(ins.error){showAuthMessage('Test start nahi hua: '+ins.error.message);return;}
  activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;
  renderActiveQuestion();go('testdetail');startTestClock();
+}
+async function resumeStudentTestAttempt(){
+ try{
+  const {data:{user}}=await db.auth.getUser();if(!user)return false;
+  const r=await db.from('test_attempts').select('id,test_id,started_at').eq('user_id',user.id).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+  if(r.error||!r.data)return false;
+  const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
+  if(t.error||!t.data)return false;
+  const q=await db.from('questions').select('id,question_text,options,correct_option,explanation,marks,negative_marks,position').eq('test_id',r.data.test_id).order('position',{ascending:true});
+  if(q.error||!q.data?.length)return false;
+  const ans=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',r.data.id);
+  if(ans.error)return false;
+  activeTest=t.data;activeAttempt=r.data;activeQuestions=q.data;activeAnswers={};(ans.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
+  activeQuestionIndex=0;activeSubmitting=false;
+  document.getElementById('testDetailTitle').textContent=activeTest.title;
+  renderActiveQuestion();return true;
+ }catch(e){console.error('Resume test failed',e);return false;}
 }
 function startTestClock(){if(activeTimer)clearInterval(activeTimer);updateTestClock();activeTimer=setInterval(updateTestClock,1000);}
 function updateTestClock(){
@@ -325,7 +342,24 @@ detectPasswordRecovery();
 window.addEventListener('DOMContentLoaded',detectPasswordRecovery);
 window.addEventListener('hashchange',detectPasswordRecovery);
 async function loadStudentProfileName(){try{const {data:{session}}=await db.auth.getSession();const el=document.getElementById('studentWelcome');if(!el||!session?.user)return;let name=session.user.user_metadata?.full_name||'Student';const {data:p}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(p?.full_name)name=p.full_name;el.textContent=name;}catch(e){}}
-async function initializeAppAccess(){if(location.search.includes('reset=1')||location.hash.includes('type=recovery')||location.hash.includes('access_token='))return;if(!db?.auth){renderPage('profile');return;}const {data:{session}}=await db.auth.getSession();if(session?.user){let saved='home';try{saved=sessionStorage.getItem('sna-last-page')||'home';}catch(e){}if(!document.getElementById(saved)||saved==='testdetail'||saved==='testcategory')saved='home';pageHistory=[saved];await renderPage(saved);}else{try{sessionStorage.removeItem('sna-last-page');}catch(e){}authMode('login');renderPage('profile');}}
+async function initializeAppAccess(){
+ if(location.search.includes('reset=1')||location.hash.includes('type=recovery')||location.hash.includes('access_token='))return;
+ if(!db?.auth){renderPage('profile');return;}
+ const {data:{session}}=await db.auth.getSession();
+ if(session?.user){
+  let saved='home';try{saved=localStorage.getItem('sna-last-page')||sessionStorage.getItem('sna-last-page')||'home';}catch(e){}
+  if(!document.getElementById(saved))saved='home';
+  if(saved==='testdetail'){
+   const resumed=await resumeStudentTestAttempt();
+   if(!resumed)saved='tests';
+  }
+  pageHistory=[saved];await renderPage(saved);
+  if(saved==='testdetail'&&activeAttempt)startTestClock();
+ }else{
+  try{sessionStorage.removeItem('sna-last-page');localStorage.removeItem('sna-last-page');}catch(e){}
+  authMode('login');renderPage('profile');
+ }
+}
 initializeAppAccess();
 updateHomeWelcome();
 </script><script>
