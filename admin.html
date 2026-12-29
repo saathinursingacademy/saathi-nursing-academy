@@ -373,7 +373,8 @@ async function tsUploadFiles(){
  if(!Number.isInteger(seconds)||seconds<1||seconds>600)return alert("Seconds per MCQ 1 se 600 ke beech rakhein.");
  if(!tsCategoryId)return alert("Course category select karein.");
  if(files.some(f=>f.size>50*1024*1024))return alert("Har file 50 MB ya usse chhoti honi chahiye.");
- const folderId=tsSelectedFolderId(),category=tsCategories.find(x=>x.id===tsCategoryId),course=tsCourses.find(x=>x.id===tsCourseId);\n if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
+ const folderId=tsSelectedFolderId(),category=tsCategories.find(x=>x.id===tsCategoryId),course=tsCourses.find(x=>x.id===tsCourseId);
+ if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
  button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
  let done=0,errors=[];
  for(const file of files){
