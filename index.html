@@ -159,7 +159,7 @@ async function openCourseChapterTests(categoryId){
 }
 let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false;
 async function openPublishedTest(id){
- try{sessionStorage.setItem('sna-last-test-id',id);}catch(e){}
+ try{sessionStorage.setItem('sna-last-test-id',id);localStorage.setItem('sna-last-test-id',id);}catch(e){}
  const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();
  if(r.error||!r.data){go('notfound');return;}
  activeTest=r.data;activeAttempt=null;activeQuestions=[];activeAnswers={};activeQuestionIndex=0;
@@ -187,10 +187,10 @@ async function startPublishedTest(){
  activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;
  renderActiveQuestion();go('testdetail');startTestClock();
 }
-async function resumeLatestSubmittedTestResult(){
+async function resumeLatestSubmittedTestResult(expectedTestId){
  try{
   const {data:{user}}=await db.auth.getUser();if(!user)return false;
-  const r=await db.from('test_attempts').select('id,test_id,started_at,submitted_at,score,correct_count,incorrect_count,unanswered_count,status').eq('user_id',user.id).eq('status','submitted').order('submitted_at',{ascending:false}).limit(1).maybeSingle();
+  const r=await db.from('test_attempts').select('id,test_id,started_at,submitted_at,score,correct_count,incorrect_count,unanswered_count,status').eq('user_id',user.id).eq('test_id',expectedTestId).eq('status','submitted').order('submitted_at',{ascending:false}).limit(1).maybeSingle();
   if(r.error||!r.data)return false;
   const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
   if(t.error||!t.data)return false;
@@ -214,10 +214,10 @@ async function resumeLatestSubmittedTestResult(){
   return true;
  }catch(e){console.error('Restore submitted result failed',e);return false;}
 }
-async function resumeStudentTestAttempt(){
+async function resumeStudentTestAttempt(expectedTestId){
  try{
   const {data:{user}}=await db.auth.getUser();if(!user)return false;
-  const r=await db.from('test_attempts').select('id,test_id,started_at').eq('user_id',user.id).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+  const r=await db.from('test_attempts').select('id,test_id,started_at').eq('user_id',user.id).eq('test_id',expectedTestId).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
   if(r.error||!r.data)return false;
   const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
   if(t.error||!t.data)return false;
@@ -387,14 +387,17 @@ async function initializeAppAccess(){
  const {data:{session}}=await db.auth.getSession();
  if(startupNavigationVersion!==snaNavigationVersion)return;
  if(session?.user){
-  let saved='home';try{saved=sessionStorage.getItem('sna-last-page')||localStorage.getItem('sna-last-page')||'home';const raw=sessionStorage.getItem('sna-page-history');const prior=raw?JSON.parse(raw):[];if(Array.isArray(prior))pageHistory=prior.filter(x=>typeof x==='string'&&document.getElementById(x));}catch(e){}
+  let saved='home',lastTestId='';try{saved=sessionStorage.getItem('sna-last-page')||localStorage.getItem('sna-last-page')||'home';lastTestId=sessionStorage.getItem('sna-last-test-id')||localStorage.getItem('sna-last-test-id')||'';const raw=sessionStorage.getItem('sna-page-history');const prior=raw?JSON.parse(raw):[];if(Array.isArray(prior))pageHistory=prior.filter(x=>typeof x==='string'&&document.getElementById(x));}catch(e){}
   if(!document.getElementById(saved))saved='home';if(!pageHistory.length){const fallback=saved==='course'?'norcet':saved==='testcategory'?'course':saved==='testdetail'?'testcategory':'home';pageHistory=fallback===saved?[saved]:[fallback,saved];}else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();
-  // An in-progress attempt is authoritative; resume it even if the browser lost the saved page key.
-  const resumed=saved==='testdetail'?await resumeStudentTestAttempt():false;
-  if(startupNavigationVersion!==snaNavigationVersion)return;
-  let restoredResult=false;
-  if(resumed)saved='testdetail';
-  else if(saved==='testdetail'){restoredResult=await resumeLatestSubmittedTestResult();if(!restoredResult){let tid='';try{tid=sessionStorage.getItem('sna-last-test-id')||'';}catch(e){}if(tid){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid)currentCourseId=cid;await openPublishedTest(tid);return;}saved='tests';}}
+  if(saved==='testdetail'){
+   if(!lastTestId)saved='tests';
+   else{
+    let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid)currentCourseId=cid;
+    const resumed=await resumeStudentTestAttempt(lastTestId);
+    if(startupNavigationVersion!==snaNavigationVersion)return;
+    if(!resumed){const restoredResult=await resumeLatestSubmittedTestResult(lastTestId);if(startupNavigationVersion!==snaNavigationVersion)return;if(!restoredResult){if(!currentCourseId){saved='tests';}else{await openPublishedTest(lastTestId);return;}}}
+   }
+  }
   if(startupNavigationVersion!==snaNavigationVersion)return;
   if(saved==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){await openCourse(cid);let ct='description';try{ct=sessionStorage.getItem('sna-course-tab')||'description';}catch(e){}if(ct==='content')tab('content');return;}saved='tests';}
   if(saved==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;await openCourseChapterTests(cat);return;}saved='tests';}
