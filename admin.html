@@ -96,6 +96,41 @@
 
 .ts-note{font-size:11px;color:#73839a;line-height:1.5}
 @media(max-width:650px){#tsCategoryManager .content-item,#tsFolderManager .content-item{align-items:flex-start;flex-direction:column}.course-row-actions{width:100%}}
+
+/* Question Bank responsive layout refinement */
+#view .qb-total-card{min-height:112px}
+#view .panel:has(.qb-toolbar){min-width:0;overflow:hidden}
+#view .qb-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) repeat(2,minmax(160px,1fr));gap:10px;margin:16px 0}
+#view .qb-toolbar .search{width:100%;min-width:0;flex:auto}
+#view .qb-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding:12px;margin:0 0 16px;background:#f6f8fc;border:1px solid #e3e9f2;border-radius:12px}
+#view .qb-actions>.btn{min-height:36px;white-space:nowrap}
+#view #qbImportPanel:empty,#view #qbEditor:empty{display:none}
+#view #qbImportPanel,#view #qbEditor{flex:1 1 100%;min-width:0}
+#view .qb-list{min-width:0}
+#view .qb-item{min-width:0;overflow-wrap:anywhere}
+#view .qb-question{overflow-wrap:anywhere}
+#view .qb-options>div{min-width:0;overflow-wrap:anywhere}
+#view .qb-meta{align-items:center}
+#view .qb-item>.qb-actions{background:transparent;border:0;padding:10px 0 0;margin:10px 0 0;border-top:1px solid #edf1f6}
+#view .qb-item>.qb-actions .btn{flex:0 1 auto}
+#view .qb-pagination{flex-wrap:wrap;padding:8px 0}
+@media(max-width:760px){
+ #view .qb-toolbar{grid-template-columns:1fr 1fr}
+ #view .qb-toolbar .search:first-child{grid-column:1/-1}
+ #view .qb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #view .qb-actions>.btn{width:100%;white-space:normal;line-height:1.25;padding:9px 8px}
+ #view .qb-item>.qb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .qb-item>.qb-actions .btn{width:100%;white-space:normal}
+}
+@media(max-width:420px){
+ #view .qb-toolbar{grid-template-columns:1fr}
+ #view .qb-toolbar .search:first-child{grid-column:auto}
+ #view .qb-actions{grid-template-columns:1fr 1fr;gap:7px;padding:9px}
+ #view .qb-total-card{align-items:flex-start}
+ #view .qb-total-card strong{font-size:27px}
+ #view .qb-meta{gap:5px}
+ #view .qb-meta>span:not(.pill){font-size:9px}
+}
 </style>
 </head>
 <body>
