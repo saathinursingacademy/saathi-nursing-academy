@@ -514,8 +514,7 @@ async function tsUploadFiles(){
  for(const file of files){
   try{
    const extracted=await tsExtractFileText(file);
-   let questions=tsParseMcqs(extracted.text);
-   if(!questions.length&&extracted.structured?.length)questions=tsExtractStructuredMcqs(extracted.structured);
+   let questions=extracted.structured?.length?tsExtractStructuredMcqs(extracted.structured):tsParseMcqs(extracted.text);
    if(!questions.length)throw new Error("MCQ pattern detect nahi hua. File ka text layout ya embedded data format supported nahi hai.");
    tsPendingUploads.push({file,questions,title:extracted.title||tsFileName(file.name),seconds,courseId:tsCourseId,categoryId:tsCategoryId,folderId});
   }catch(e){errors.push(file.name+": "+e.message);}
