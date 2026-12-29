@@ -388,7 +388,7 @@ async function initializeAppAccess(){
   let saved='home';try{saved=localStorage.getItem('sna-last-page')||sessionStorage.getItem('sna-last-page')||'home';}catch(e){}
   if(!document.getElementById(saved))saved='home';
   // An in-progress attempt is authoritative; resume it even if the browser lost the saved page key.
-  const resumed=await resumeStudentTestAttempt();
+  const resumed=saved==='testdetail'?await resumeStudentTestAttempt():false;
   if(startupNavigationVersion!==snaNavigationVersion)return;
   let restoredResult=false;
   if(resumed)saved='testdetail';
