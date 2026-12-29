@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b59"><title>Admin Panel | Saathi Nursing Academy</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--navy:#102b59;--blue:#245bb0;--gold:#e6bd59;--ink:#172b4d;--muted:#687891;--bg:#f3f6fb;--line:#e3e9f2;--white:#fff;--green:#16835d;--red:#bd3d48}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button,input{font:inherit}button{cursor:pointer}
@@ -82,6 +83,9 @@
 
 
 .box-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.box-form .wide{grid-column:1/-1}.box-form input:not([type=checkbox]):not([type=file]),.box-form textarea{width:100%;padding:11px;border:1px solid #d6dfeb;border-radius:9px;margin-top:6px}.box-form label{font-size:13px;font-weight:700;color:#344b6c}.box-form small{display:block;color:#687891;margin-top:5px}.box-flags{display:flex;gap:18px;flex-wrap:wrap}.box-course-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.box-course-option{display:flex;gap:8px;align-items:center;background:#f5f8fd;padding:10px;border-radius:9px}.box-course-option small{display:block;font-size:11px}@media(max-width:620px){.box-form{grid-template-columns:1fr}.box-form .wide{grid-column:1}.box-course-choices{grid-template-columns:1fr}}
+
+.ts-note{font-size:11px;color:#73839a;line-height:1.5}
+@media(max-width:650px){#tsCategoryManager .content-item,#tsFolderManager .content-item{align-items:flex-start;flex-direction:column}.course-row-actions{width:100%}}
 </style>
 </head>
 <body>
@@ -143,7 +147,7 @@ function showView(view){
  $("sidebar").classList.remove("open");
  const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
  $("pageTitle").textContent=titles[view]||"Admin Panel";
- if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else loadList(view);
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else loadList(view);
 }
 
 let boxRows=[],boxEditId=null,boxImageFile=null;
@@ -175,7 +179,273 @@ function courseTable(rows){
  if(!rows.length)return '<div class="empty"><strong>No courses found</strong>Courses will appear here when they are added.</div>';
  return '<div class="table-wrap"><table><thead><tr><th>COURSE</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td></tr>').join("")+'</tbody></table></div>';
 }
+
+let tsCourses=[],tsCategories=[],tsFolders=[],tsTests=[],tsCourseId="",tsCategoryId="",tsFolderPath=[];
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
+const tsFileName=f=>String(f||"test").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim().slice(0,140)||"Imported Test";
+function tsPathFor(folderId){
+ const out=[];let x=tsFolders.find(z=>z.id===folderId),guard=0;
+ while(x&&guard++<20){out.unshift(x.title);x=tsFolders.find(z=>z.id===x.parent_id);}
+ return out.join(" / ");
+}
+async function loadTestSeries(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Test Series Manager</h2><p>Course, category, folders, uploads and test publishing — all from one place.</p></div><span class="welcome-tag">ADMIN CONTROL</span></div><section class="panel"><div class="panel-head"><div><h2>1. Choose Course & Category</h2><p class="panel-sub">Only existing course categories are listed here.</p></div><button class="btn" onclick="loadTestSeries()">↻ Refresh</button></div><div class="course-form"><div class="course-field"><label>Course</label><select id="tsCourse" onchange="tsChangeCourse(this.value)"></select></div><div class="course-field"><label>Category</label><select id="tsCategory" onchange="tsChangeCategory(this.value)"></select></div></div><div id="tsCategoryManager" style="margin-top:14px"></div></section><section class="panel"><div class="panel-head"><div><h2>2. Manage Folders & Subfolders</h2><p class="panel-sub">Create a folder under the selected category or inside another folder.</p></div></div><div id="tsFolderManager"></div></section><section class="panel"><div class="panel-head"><div><h2>3. Upload PDF / HTML</h2><p class="panel-sub">Each selected file becomes a separate test. Bulk upload is supported.</p></div></div><div id="tsUploadArea"></div></section><section class="panel"><div class="panel-head"><div><h2>4. Tests in Selected Category</h2><p class="panel-sub">Edit title, publish/unpublish or delete tests.</p></div><button class="btn" onclick="tsLoadTests()">Refresh</button></div><div id="tsTestList" class="loading">Loading tests…</div></section>';
+ const r=await db.from("courses").select("id,title,is_published").order("title");
+ if(r.error){$("tsCategoryManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsCourses=r.data||[];
+ if(!tsCourses.length){$("tsCategoryManager").innerHTML='<div class="empty">No courses found.</div>';return;}
+ if(!tsCourseId||!tsCourses.some(x=>x.id===tsCourseId))tsCourseId=tsCourses[0].id;
+ $("tsCourse").innerHTML=tsCourses.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCourseId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("");
+ await tsLoadCategories();
+}
+async function tsLoadCategories(){
+ const r=await db.from("course_chapters").select("id,course_id,title,sort_order,is_published").eq("course_id",tsCourseId).order("sort_order");
+ if(r.error){$("tsCategoryManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsCategories=r.data||[];
+ if(!tsCategories.some(x=>x.id===tsCategoryId))tsCategoryId=tsCategories[0]?.id||"";
+ $("tsCategory").innerHTML=tsCategories.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCategoryId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Unpublished')+'</option>').join("")||'<option value="">No categories</option>';
+ tsRenderCategoryManager();
+ await tsLoadFolders();
+ await tsLoadTests();
+}
+async function tsChangeCourse(id){tsCourseId=id;tsCategoryId="";tsFolderPath=[];await tsLoadCategories();}
+async function tsChangeCategory(id){tsCategoryId=id;tsFolderPath=[];await tsLoadFolders();await tsLoadTests();}
+function tsRenderCategoryManager(){
+ const rows=tsCategories.map(x=>'<div class="content-item"><div><b>'+esc(x.title)+'</b><small>'+(x.is_published?'Published':'Unpublished')+'</small></div><div class="course-row-actions"><button onclick="tsRenameCategory(\''+x.id+'\')">Rename</button><button onclick="tsToggleCategory(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteCategory(\''+x.id+'\')">Remove</button></div></div>').join("");
+ $("tsCategoryManager").innerHTML='<div class="course-field"><label>Add a category to this course</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="tsNewCategory" maxlength="140" placeholder="New category name" style="flex:1;min-width:180px;border:1px solid #d9e1ed;border-radius:9px;padding:10px"><button class="btn primary" onclick="tsAddCategory()">+ Add Category</button></div></div><div style="margin-top:12px"><b style="font-size:12px">Existing categories</b>'+(rows||'<div class="empty">No categories yet. Add one above.</div>')+'</div>';
+}
+async function tsAddCategory(){
+ const title=$("tsNewCategory")?.value.trim();if(!title)return alert("Enter category name.");
+ if(tsCategories.some(x=>x.title.toLowerCase()===title.toLowerCase()))return alert("This category already exists.");
+ const order=tsCategories.reduce((n,x)=>Math.max(n,Number(x.sort_order)||0),-1)+1;
+ const r=await db.from("course_chapters").insert({course_id:tsCourseId,title,sort_order:order,is_published:false}).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Category add nahi hui: "+(r.error?.message||"No row saved."));
+ tsCategoryId=r.data.id;await tsLoadCategories();
+}
+async function tsRenameCategory(id){
+ const x=tsCategories.find(z=>z.id===id);if(!x)return;
+ const title=prompt("Category ka naya naam:",x.title);if(!title||!title.trim())return;
+ const r=await db.from("course_chapters").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Rename nahi hua: "+(r.error?.message||"No row updated."));
+ await tsLoadCategories();
+}
+async function tsToggleCategory(id){
+ const x=tsCategories.find(z=>z.id===id);if(!x)return;
+ const r=await db.from("course_chapters").update({is_published:!x.is_published}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Visibility update nahi hui: "+(r.error?.message||"No row updated."));
+ await tsLoadCategories();
+}
+async function tsDeleteCategory(id){
+ const x=tsCategories.find(z=>z.id===id);if(!x)return;
+ const c=await db.from("course_contents").select("id",{count:"exact",head:true}).eq("chapter_id",id);
+ if(c.error)return alert(c.error.message);
+ if(c.count)return alert("Is category mein "+c.count+" existing course content item(s) hain. Pehle unhe Course Management se move/remove karein; safety ke liye category delete nahi ki.");
+ const n=await db.from("tests").select("id",{count:"exact",head:true}).eq("category_id",id);
+ if(n.error)return alert(n.error.message);
+ if(!confirm('Category "'+x.title+'" aur uske folders remove karne hain? '+(n.count||0)+' tests category se unassigned ho jayenge; tests delete nahi honge.'))return;
+ const r=await db.from("course_chapters").delete().eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Category remove nahi hui: "+(r.error?.message||"No row deleted."));
+ tsCategoryId="";await tsLoadCategories();
+}
+async function tsLoadFolders(){
+ if(!tsCategoryId){tsFolders=[];$("tsFolderManager").innerHTML='<div class="empty">Pehle category add/select karein.</div>';$("tsUploadArea").innerHTML='<div class="empty">Select a category to upload tests.</div>';return;}
+ const r=await db.from("test_series_folders").select("id,category_id,parent_id,title,sort_order,is_published").eq("category_id",tsCategoryId).order("sort_order");
+ if(r.error){$("tsFolderManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsFolders=r.data||[];
+ if(!tsFolders.some(x=>x.id===tsFolderPath[tsFolderPath.length-1]))tsFolderPath=[];
+ tsRenderFolders();tsRenderUploadArea();
+}
+function tsRenderFolderTree(parentId,depth){
+ return tsFolders.filter(x=>(x.parent_id||null)===(parentId||null)).map(x=>{
+  const child=tsRenderFolderTree(x.id,depth+1);
+  return '<div class="content-item" style="padding-left:'+(depth*18)+'px"><div><b>'+esc(x.title)+'</b><small>'+esc(tsPathFor(x.id))+' · '+(x.is_published?'Published':'Unpublished')+'</small></div><div class="course-row-actions"><button onclick="tsRenameFolder(\''+x.id+'\')">Rename</button><button onclick="tsToggleFolder(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteFolder(\''+x.id+'\')">Delete</button></div></div>'+child;
+ }).join("");
+}
+function tsRenderFolders(){
+ const parentOptions='<option value="">Main folder (inside category)</option>'+tsFolders.map(x=>'<option value="'+esc(x.id)+'">'+esc(tsPathFor(x.id))+'</option>').join("");
+ $("tsFolderManager").innerHTML='<div class="course-form"><div class="course-field"><label>New folder name</label><input id="tsNewFolder" maxlength="140" placeholder="Enter folder name"></div><div class="course-field"><label>Create inside</label><select id="tsParentFolder">'+parentOptions+'</select></div><div class="course-form-actions"><button class="btn primary" onclick="tsAddFolder()">+ Create Folder</button></div></div><div style="margin-top:12px"><b style="font-size:12px">Folder structure</b>'+(tsFolders.length?tsRenderFolderTree(null,0):'<div class="empty">Is category mein abhi koi folder nahi hai. Upload ke waqt Folder dropdown nahi dikhega.</div>')+'</div>';
+}
+async function tsAddFolder(){
+ const title=$("tsNewFolder")?.value.trim(),parent=$("tsParentFolder")?.value||null;if(!title)return alert("Folder name enter karein.");
+ if(parent&&!tsFolders.some(x=>x.id===parent))return alert("Selected parent folder valid nahi hai.");
+ const order=tsFolders.filter(x=>(x.parent_id||null)===parent).reduce((n,x)=>Math.max(n,Number(x.sort_order)||0),-1)+1;
+ const r=await db.from("test_series_folders").insert({category_id:tsCategoryId,parent_id:parent,title,sort_order:order,is_published:false}).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder create nahi hua: "+(r.error?.message||"No row saved."));
+ await tsLoadFolders();
+}
+async function tsRenameFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;const title=prompt("Folder ka naya naam:",x.title);if(!title||!title.trim())return;
+ const r=await db.from("test_series_folders").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Rename nahi hua: "+(r.error?.message||"No row updated."));
+ await tsLoadFolders();
+}
+async function tsToggleFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;
+ const r=await db.from("test_series_folders").update({is_published:!x.is_published}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder visibility update nahi hui: "+(r.error?.message||"No row updated."));
+ await tsLoadFolders();
+}
+async function tsDeleteFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;
+ const count=await db.from("tests").select("id",{count:"exact",head:true}).eq("folder_id",id);
+ if(count.error)return alert(count.error.message);
+ if(!confirm('"'+x.title+'" aur iske subfolders delete karne hain? '+(count.count||0)+' tests folder se unassigned ho jayenge; test records delete nahi honge.'))return;
+ const r=await db.from("test_series_folders").delete().eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder delete nahi hua: "+(r.error?.message||"No row deleted."));
+ tsFolderPath=[];await tsLoadFolders();await tsLoadTests();
+}
+function tsRenderUploadArea(){
+ if(!tsCategoryId){$("tsUploadArea").innerHTML='<div class="empty">Select category first.</div>';return;}
+ const roots=tsFolders.filter(x=>!x.parent_id);
+ let folderUI="";
+ if(roots.length){
+  let html='<div class="course-field"><label>Select Content Folder</label><div class="course-form" style="margin-top:0">';
+  let parent=null,level=0,selected=null;
+  while(level<12){
+   const opts=tsFolders.filter(x=>(x.parent_id||null)===(parent||null));
+   if(!opts.length)break;
+   const val=tsFolderPath[level]||"";
+   html+='<div class="course-field"><label>'+(level===0?'Folder':'Subfolder '+level)+'</label><select onchange="tsSelectFolder('+level+',this.value)"><option value="">Choose folder</option>'+opts.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===val?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("")+'</select></div>';
+   selected=opts.find(x=>x.id===val)||null;
+   if(!selected)break;
+   parent=selected.id;level++;
+  }
+  html+='</div><p class="course-hint">Agar category mein folders hain to yahan choose karein. Jis folder ke andar subfolder hoga, uska next dropdown khulega.</p></div>';
+  folderUI=html;
+ }
+ $("tsUploadArea").innerHTML=folderUI+'<div class="course-form"><div class="course-field"><label>Upload PDF / HTML files</label><input id="tsFiles" type="file" accept=".pdf,.html,.htm,application/pdf,text/html" multiple><small class="course-hint">Multiple files select kar sakte hain. Har file alag test banegi. Max 50 MB per file.</small></div><div class="course-field"><label>Seconds per MCQ</label><input id="tsSeconds" type="number" min="1" max="600" value="54"><small class="course-hint">Default 54 sec per question (100 MCQ = 90 minutes).</small></div><div class="course-form-actions"><button class="btn primary" id="tsUploadBtn" onclick="tsUploadFiles()">Detect MCQs &amp; Create Draft Tests</button></div></div><div id="tsUploadStatus"></div>';
+}
+function tsSelectFolder(level,id){
+ tsFolderPath=tsFolderPath.slice(0,level);if(id)tsFolderPath[level]=id;
+ tsRenderUploadArea();
+}
+function tsSelectedFolderId(){return tsFolderPath.length?tsFolderPath[tsFolderPath.length-1]:null;}
+async function tsExtractFileText(file){
+ const ext=file.name.split(".").pop().toLowerCase();
+ if(ext==="html"||ext==="htm"){
+  const raw=await file.text(),doc=new DOMParser().parseFromString(raw,"text/html");
+  doc.querySelectorAll("script,style,noscript,iframe,object,embed,svg").forEach(n=>n.remove());
+  return (doc.body?.innerText||doc.body?.textContent||"").replace(/\u00a0/g," ");
+ }
+ if(ext==="pdf"){
+  if(!window.pdfjsLib)throw new Error("PDF reader load nahi hua. Page refresh karke try karein.");
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  let pages=[];
+  for(let p=1;p<=pdf.numPages;p++){
+   const page=await pdf.getPage(p),data=await page.getTextContent();
+   pages.push(data.items.map(i=>i.str+(i.hasEOL?"\n":" ")).join("").replace(/[ \t]+\n/g,"\n"));
+  }
+  return pages.join("\n");
+ }
+ throw new Error("Only PDF and HTML files are supported.");
+}
+function tsParseMcqs(raw){
+ let text=String(raw||"").replace(/\r/g,"\n").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n").trim();
+ const starts=[...text.matchAll(/(?:^|\n)\s*(?:Q(?:uestion)?\s*)?\d{1,3}\s*[\).:-]\s+/gi)];
+ if(!starts.length)return [];
+ const blocks=starts.map((m,i)=>text.slice(m.index+(m[0].startsWith("\n")?1:0),i+1<starts.length?starts[i+1].index:text.length));
+ const out=[];
+ for(const block of blocks){
+  const optionMatches=[...block.matchAll(/(?:^|\n|\s)([A-D])\s*[\).:-]\s*/gi)];
+  if(optionMatches.length<2)continue;
+  const first=optionMatches[0],stem=block.slice(first.index+first[0].length).trim();
+  const prefix=block.slice(0,first.index).replace(/^(?:Q(?:uestion)?\s*)?\d{1,3}\s*[\).:-]\s*/i,"").trim();
+  const questionText=(prefix+" "+stem).trim();
+  const answerMatch=block.match(/(?:correct\s+answer|answer\s*key|answer|ans)\s*[:\-]?\s*([A-D1-4])\b/i);
+  if(!questionText||!answerMatch)continue;
+  const labels=[],options=[];
+  for(let i=0;i<optionMatches.length;i++){
+   const m=optionMatches[i],start=m.index+m[0].length,end=i+1<optionMatches.length?optionMatches[i+1].index:block.length;
+   const value=block.slice(start,end).replace(/(?:correct\s+answer|answer\s*key|answer|ans)\s*[:\-]?.*$/is,"").replace(/(?:explanation|solution)\s*[:\-]?.*$/is,"").trim();
+   if(value){labels.push(m[1].toUpperCase());options.push(value);}
+  }
+  const answer=answerMatch[1].toUpperCase(),correct=answer>="1"&&answer<="4"?Number(answer)-1:["A","B","C","D"].indexOf(answer);
+  if(options.length>=2&&correct>=0&&correct<options.length&&questionText.length>5){
+   const exp=(block.match(/(?:explanation|solution)\s*[:\-]\s*([\s\S]*)$/i)||[])[1]||null;
+   out.push({question_text:questionText,options:options.slice(0,6),correct_option:correct,explanation:exp?exp.trim().slice(0,5000):null,marks:1,negative_marks:0});
+  }
+ }
+ return out;
+}
+async function tsUploadFiles(){
+ const files=Array.from($("tsFiles")?.files||[]),seconds=Number($("tsSeconds")?.value||54),status=$("tsUploadStatus"),button=$("tsUploadBtn");
+ if(!files.length)return alert("PDF/HTML file select karein.");
+ if(!Number.isInteger(seconds)||seconds<1||seconds>600)return alert("Seconds per MCQ 1 se 600 ke beech rakhein.");
+ if(!tsCategoryId)return alert("Course category select karein.");
+ if(files.some(f=>f.size>50*1024*1024))return alert("Har file 50 MB ya usse chhoti honi chahiye.");
+ const folderId=tsSelectedFolderId(),category=tsCategories.find(x=>x.id===tsCategoryId),course=tsCourses.find(x=>x.id===tsCourseId);
+ button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
+ let done=0,errors=[];
+ for(const file of files){
+  let uploadedPath=null,testId=null;
+  try{
+   const raw=await tsExtractFileText(file),questions=tsParseMcqs(raw);
+   if(!questions.length)throw new Error("Readable MCQ + options + answer key detect nahi hua. Scanned PDF/OCR ya different layout ho sakta hai.");
+   const durationSeconds=questions.length*seconds,durationMinutes=Math.ceil(durationSeconds/60);
+   const safeName=safeFileName(file.name),path="test-series/"+tsCourseId+"/"+tsCategoryId+"/"+(folderId||"root")+"/"+Date.now()+"-"+safeName;
+   const up=await db.storage.from("course-content").upload(path,file,{contentType:file.type|| (file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"text/html"),upsert:false});
+   if(up.error)throw new Error("Source file upload failed: "+up.error.message);
+   uploadedPath=up.data.path;
+   const test=await db.from("tests").insert({
+    course_id:tsCourseId,category_id:tsCategoryId,folder_id:folderId,
+    title:tsFileName(file.name),subject:category?.title||null,test_type:/pyq/i.test(category?.title||"")?"pyq":"practice",
+    duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:seconds,
+    total_marks:questions.length,positive_marks:1,negative_marks:0,total_questions:questions.length,
+    is_published:false,source_file_path:uploadedPath,source_file_name:file.name
+   }).select("id").maybeSingle();
+   if(test.error||!test.data)throw new Error("Test record save failed: "+(test.error?.message||"No test created."));
+   testId=test.data.id;
+   for(let i=0;i<questions.length;i+=100){
+    const batch=questions.slice(i,i+100).map((q,j)=>({...q,test_id:testId,position:i+j+1}));
+    const ins=await db.from("questions").insert(batch);
+    if(ins.error)throw new Error("Question save failed: "+ins.error.message);
+   }
+   done++;
+  }catch(e){
+   errors.push(file.name+": "+e.message);
+   if(testId)await db.from("tests").delete().eq("id",testId);
+   if(uploadedPath)await db.storage.from("course-content").remove([uploadedPath]);
+  }
+  status.innerHTML='<div class="notice">'+done+' / '+files.length+' file(s) processed.</div>';
+ }
+ button.disabled=false;
+ status.innerHTML=(done?'<div class="notice">'+done+' draft test(s) created. Each file is a separate test. Review and Publish from the list below.</div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
+ $("tsFiles").value="";await tsLoadTests();
+}
+async function tsLoadTests(){
+ const box=$("tsTestList");if(!box)return;
+ if(!tsCategoryId){box.innerHTML='<div class="empty">Select a category.</div>';return;}
+ const r=await db.from("tests").select("id,title,subject,test_type,duration_minutes,duration_seconds,seconds_per_question,total_questions,is_published,created_at,folder_id,source_file_name").eq("course_id",tsCourseId).eq("category_id",tsCategoryId).order("created_at",{ascending:false});
+ if(r.error){box.innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsTests=r.data||[];
+ if(!tsTests.length){box.innerHTML='<div class="empty"><strong>No tests in this category yet.</strong>Upload PDF/HTML above to create draft tests.</div>';return;}
+ box.innerHTML='<div class="table-wrap"><table style="min-width:700px"><thead><tr><th>TEST</th><th>FOLDER</th><th>MCQ</th><th>DURATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+tsTests.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div class="course-hint">'+esc(x.source_file_name||"")+'</div></td><td>'+esc(x.folder_id?tsPathFor(x.folder_id):"Category root")+'</td><td>'+esc(x.total_questions||0)+'</td><td>'+esc(x.duration_seconds?Math.floor(x.duration_seconds/60)+"m "+(x.duration_seconds%60)+"s":x.duration_minutes+"m")+'</td><td><span class="pill '+(x.is_published?'live':'draft')+'">'+(x.is_published?'Published':'Draft')+'</span></td><td><div class="course-row-actions"><button onclick="tsRenameTest(\''+x.id+'\')">Edit</button><button onclick="tsToggleTest(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteTest(\''+x.id+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div>';
+}
+async function tsRenameTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;const title=prompt("Test ka naam:",x.title);if(!title||!title.trim())return;
+ const r=await db.from("tests").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test rename nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
+}
+async function tsToggleTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;
+ const r=await db.from("tests").update({is_published:!x.is_published}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test status update nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
+}
+async function tsDeleteTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;
+ const attempts=await db.from("test_attempts").select("id",{count:"exact",head:true}).eq("test_id",id);
+ if(attempts.error)return alert(attempts.error.message);
+ if(attempts.count)return alert("Is test par "+attempts.count+" student attempt(s) hain. Student history safe rakhne ke liye delete block hai; pehle Unpublish karein.");
+ if(!confirm('"'+x.title+'" aur iske MCQ permanently delete karne hain?'))return;
+ const q=await db.from("questions").delete().eq("test_id",id);if(q.error)return alert("Questions delete nahi hue: "+q.error.message);
+ const r=await db.from("tests").delete().eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test delete nahi hua: "+(r.error?.message||"No row deleted."));
+ if(x.source_file_name){const meta=await db.from("tests").select("source_file_path").eq("id",id).maybeSingle();if(meta.data?.source_file_path)await db.storage.from("course-content").remove([meta.data.source_file_path]);}
+ await tsLoadTests();
+}
+
 async function loadList(view){
+ if(view==="tests"){await loadTestSeries();return;}
  if(view==="students"){await loadStudents();return;}
  if(view==="courses"){await loadCourses();return;}
  const configs={
