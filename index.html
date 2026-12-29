@@ -131,7 +131,72 @@ async function openCourseChapterTests(categoryId){
  if(!rows.length){go('notfound');return;}
  document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px">'+(i+1)+'.</b><span>'+studentEsc(t.title)+'</span></button>').join('');
 }
-async function openPublishedTest(id){const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks,positive_marks,negative_marks').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();if(r.error||!r.data){go('notfound');return;}const t=r.data;document.getElementById('testDetailTitle').textContent=t.title;document.getElementById('testDetailBody').innerHTML='<p>Type: '+t.test_type+'</p><p>Subject: '+(t.subject||'—')+'</p><p>Duration: '+t.duration_minutes+' minutes</p><p>Total Marks: '+t.total_marks+'</p><p>Marking: +'+t.positive_marks+' / -'+t.negative_marks+'</p><p class=\'notice\'>Test attempt engine is not connected yet.</p>';go('testdetail');}
+let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false;
+async function openPublishedTest(id){
+ const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();
+ if(r.error||!r.data){go('notfound');return;}
+ activeTest=r.data;activeAttempt=null;activeQuestions=[];activeAnswers={};activeQuestionIndex=0;
+ const q=await db.from('questions').select('id,question_text,options,correct_option,explanation,marks,negative_marks,position').eq('test_id',id).order('position',{ascending:true});
+ if(q.error){showAuthMessage('MCQs load nahi hue: '+q.error.message);return;}
+ if(!q.data?.length){showAuthMessage('Is test mein abhi MCQs available nahi hain.');return;}
+ activeQuestions=q.data;
+ const duration=Math.max(1,Number(activeTest.duration_seconds||Number(activeTest.duration_minutes||30)*60));
+ document.getElementById('testDetailTitle').textContent=activeTest.title;
+ document.getElementById('testDetailBody').innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0"><div class="panel"><b>'+activeQuestions.length+'</b><div class="muted">Questions</div></div><div class="panel"><b>'+Math.floor(duration/60)+' min</b><div class="muted">Time limit</div></div></div><p>Each question carries '+Number(activeTest.positive_marks||1)+' mark(s). Wrong answer: -'+Number(activeTest.negative_marks||0)+'.</p><p class="notice">Timer starts when you press Start Test. You can move between questions and change answers before submitting. Time over hone par test automatically submit ho jayega.</p><button class="buy" style="width:100%" onclick="startPublishedTest()">Start Test</button>';
+ go('testdetail');
+}
+function studentOptionText(v){if(v&&typeof v==='object')return String(v.text??v.option??v.value??'');return String(v??'');}
+async function startPublishedTest(){
+ if(!activeTest||!activeQuestions.length)return;
+ const {data:{user},error:ue}=await db.auth.getUser();
+ if(ue||!user){showAuthMessage('Test start karne ke liye login karein.');go('profile');return;}
+ const ins=await db.from('test_attempts').insert({user_id:user.id,test_id:activeTest.id,status:'in_progress'}).select('id,started_at').single();
+ if(ins.error){showAuthMessage('Test start nahi hua: '+ins.error.message);return;}
+ activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;
+ renderActiveQuestion();go('testdetail');startTestClock();
+}
+function startTestClock(){if(activeTimer)clearInterval(activeTimer);updateTestClock();activeTimer=setInterval(updateTestClock,1000);}
+function updateTestClock(){
+ if(!activeAttempt||!activeTest)return;
+ const total=Math.max(1,Number(activeTest.duration_seconds||Number(activeTest.duration_minutes||30)*60));
+ const elapsed=Math.floor((Date.now()-new Date(activeAttempt.started_at).getTime())/1000);
+ const left=Math.max(0,total-elapsed),clock=document.getElementById('testTimer');
+ if(clock)clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ if(left<=0&&!activeSubmitting){clearInterval(activeTimer);submitActiveTest(true);}
+}
+function renderActiveQuestion(){
+ const q=activeQuestions[activeQuestionIndex],host=document.getElementById('testDetailBody');if(!q||!host)return;
+ const opts=Array.isArray(q.options)?q.options:[];
+ host.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Question '+(activeQuestionIndex+1)+' / '+activeQuestions.length+'</b><b id="testTimer" style="font-size:20px;color:#b42318">--:--</b></div><div style="height:6px;background:#e7edf5;border-radius:9px;margin:12px 0 18px"><div style="height:6px;width:'+((activeQuestionIndex+1)/activeQuestions.length*100)+'%;background:#174b89;border-radius:9px"></div></div><div style="font-size:17px;font-weight:650;line-height:1.5;margin:16px 0">'+studentEsc(q.question_text)+'</div><div>'+opts.map((o,i)=>'<button type="button" class="tile" style="display:flex;align-items:flex-start;gap:10px;width:100%;margin:8px 0;text-align:left;border:1px solid '+(Number(activeAnswers[q.id])===i?'#174b89':'#dce3ec')+';background:'+(Number(activeAnswers[q.id])===i?'#edf4ff':'#fff')+'" onclick="chooseActiveAnswer(\''+q.id+'\','+i+')"><b>'+String.fromCharCode(65+i)+'.</b><span>'+studentEsc(studentOptionText(o))+'</span></button>').join('')+'</div><div style="display:flex;gap:8px;margin-top:18px"><button class="outline" '+(activeQuestionIndex===0?'disabled':'')+' onclick="moveActiveQuestion(-1)">Previous</button><button class="outline" '+(activeQuestionIndex===activeQuestions.length-1?'disabled':'')+' onclick="moveActiveQuestion(1)">Next</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:18px 0">'+activeQuestions.map((x,i)=>'<button type="button" class="outline" style="min-width:34px;padding:7px;background:'+(activeAnswers[x.id]!==undefined?'#dceafe':'#fff')+'" onclick="jumpActiveQuestion('+i+')">'+(i+1)+'</button>').join('')+'</div><button class="buy" style="width:100%;background:#147d50" onclick="confirmSubmitActiveTest()">Submit Test</button>';
+}
+async function chooseActiveAnswer(questionId,option){
+ if(!activeAttempt||activeSubmitting)return;
+ activeAnswers[questionId]=option;renderActiveQuestion();
+ const old=await db.from('attempt_answers').select('id').eq('attempt_id',activeAttempt.id).eq('question_id',questionId).maybeSingle();
+ let saved;
+ if(old.data?.id)saved=await db.from('attempt_answers').update({selected_option:option}).eq('id',old.data.id);
+ else saved=await db.from('attempt_answers').insert({attempt_id:activeAttempt.id,question_id:questionId,selected_option:option});
+ if(saved.error)showAuthMessage('Answer save nahi hua: '+saved.error.message);
+}
+function moveActiveQuestion(delta){activeQuestionIndex=Math.max(0,Math.min(activeQuestions.length-1,activeQuestionIndex+delta));renderActiveQuestion();}
+function jumpActiveQuestion(i){activeQuestionIndex=i;renderActiveQuestion();}
+function confirmSubmitActiveTest(){if(confirm('Kya aap test submit karna chahte hain?'))submitActiveTest(false);}
+async function submitActiveTest(auto){
+ if(!activeAttempt||activeSubmitting)return;activeSubmitting=true;if(activeTimer)clearInterval(activeTimer);
+ let correct=0,wrong=0,unanswered=0,score=0,total=0;const rows=[];
+ for(const q of activeQuestions){
+  const selected=activeAnswers[q.id],has=selected!==undefined&&selected!==null,ok=has&&Number(selected)===Number(q.correct_option);
+  const marks=Number(q.marks??activeTest.positive_marks??1),negative=Number(q.negative_marks??activeTest.negative_marks??0);
+  if(!has)unanswered++;else if(ok){correct++;score+=marks;}else{wrong++;score-=negative;}
+  total+=marks;if(has)rows.push({attempt_id:activeAttempt.id,question_id:q.id,selected_option:Number(selected),is_correct:!!ok,marks_awarded:ok?marks:-negative});
+ }
+ if(rows.length){const saved=await db.from('attempt_answers').upsert(rows,{onConflict:'attempt_id,question_id'});if(saved.error){activeSubmitting=false;showAuthMessage('Answers save nahi hue: '+saved.error.message);return;}}
+ const upd=await db.from('test_attempts').update({submitted_at:new Date().toISOString(),score,correct_count:correct,incorrect_count:wrong,unanswered_count:unanswered,status:'submitted'}).eq('id',activeAttempt.id);
+ if(upd.error){activeSubmitting=false;showAuthMessage('Result save nahi hua: '+upd.error.message);return;}
+ document.getElementById('testDetailTitle').textContent='Test Result';
+ document.getElementById('testDetailBody').innerHTML='<div style="text-align:center;padding:12px"><h2>Test Submitted</h2><div style="font-size:34px;font-weight:800;color:#174b89">'+score.toFixed(2)+' / '+total.toFixed(2)+'</div><p>Score</p></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="panel"><b>'+correct+'</b><div class="muted">Correct</div></div><div class="panel"><b>'+wrong+'</b><div class="muted">Incorrect</div></div><div class="panel"><b>'+unanswered+'</b><div class="muted">Unanswered</div></div><div class="panel"><b>'+activeQuestions.length+'</b><div class="muted">Total Questions</div></div></div><p class="notice">'+(auto?'Time over. Test automatically submitted.':'Your test has been submitted.')+'</p><h3>Answer Review</h3>'+activeQuestions.map((q,i)=>'<section class="panel" style="margin:10px 0"><b>Q'+(i+1)+'. '+studentEsc(q.question_text)+'</b><p class="muted">Your answer: '+(activeAnswers[q.id]===undefined?'Not answered':studentEsc(studentOptionText(q.options?.[activeAnswers[q.id]])))+'</p><p>Correct answer: '+studentEsc(studentOptionText(q.options?.[q.correct_option]))+'</p>'+(q.explanation?'<p>'+studentEsc(q.explanation)+'</p>':'')+'</section>').join('')+'<button class="outline" onclick="go(\'testcategory\')">Back to Tests</button>';
+ activeAttempt=null;activeSubmitting=false;
+}
 
 
 function payment(n){document.getElementById('payCourse').textContent=n;go('payment')}
