@@ -337,7 +337,7 @@ async function tsExtractFileText(file){
  const ext=file.name.split(".").pop().toLowerCase();
  if(ext==="html"||ext==="htm"){
   const raw=await file.text(),doc=new DOMParser().parseFromString(raw,"text/html");
-  const visible=(doc.body?.innerText||doc.body?.textContent||"").replace(/\\u00a0/g," ");
+  const visible=(doc.body?.innerText||doc.body?.textContent||"").replace(/\u00a0/g," ");
   const structured=[];
   const scripts=[...doc.querySelectorAll('script[type="application/json"],script[type="application/ld+json"],script[type="application/vnd.*+json"]')];
   const collect=(value,depth=0)=>{
@@ -374,9 +374,9 @@ async function tsExtractFileText(file){
   let pages=[];
   for(let p=1;p<=pdf.numPages;p++){
    const page=await pdf.getPage(p),data=await page.getTextContent();
-   pages.push(data.items.map(i=>i.str+(i.hasEOL?"\\n":" ")).join("").replace(/[ \\t]+\\n/g,"\\n"));
+   pages.push(data.items.map(i=>i.str+(i.hasEOL?"\n":" ")).join("").replace(/[ \t]+\n/g,"\n"));
   }
-  return {text:pages.join("\\n"),structured:[]};
+  return {text:pages.join("\n"),structured:[]};
  }
  throw new Error("Only PDF and HTML files are supported.");
 }
@@ -391,26 +391,26 @@ function tsExtractStructuredMcqs(rows){
  return out;
 }
 function tsParseMcqs(raw){
- let text=String(raw||"").replace(/\\r\\n?/g,"\\n").replace(/\\u00a0/g," ").replace(/[ \\t]+/g," ").replace(/\\n{3,}/g,"\\n").trim();
- const starts=[...text.matchAll(/(?:^|\\n)\\s*(?:(?:Q(?:uestion)?\\s*)?\\d{1,4}\\s*[.)、:-]|Q(?:uestion)?\\s*\\d{1,4}\\s*[:.)-])\\s*/gi)];
+ let text=String(raw||"").replace(/\r\n?/g,"\n").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n").trim();
+ const starts=[...text.matchAll(/(?:^|\n)\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?\s*\d{1,4}\s*[:.)-])\s*/gi)];
  if(!starts.length)return [];
- const blocks=starts.map((m,i)=>text.slice(m.index+(m[0].startsWith("\\n")?1:0),i+1<starts.length?starts[i+1].index:text.length));
+ const blocks=starts.map((m,i)=>text.slice(m.index+(m[0].startsWith("\n")?1:0),i+1<starts.length?starts[i+1].index:text.length));
  const out=[];
  for(const block of blocks){
-  const optionMatches=[...block.matchAll(/(?:^|\\n|\\s|\\()([A-F])\\s*[).:-]\\s*/gi)];
+  const optionMatches=[...block.matchAll(/(?:^|\n|\s|\()([A-F])\s*[).:-]\s*/gi)];
   if(optionMatches.length<2)continue;
-  const first=optionMatches[0],questionText=block.slice(0,first.index).replace(/^\\s*(?:(?:Q(?:uestion)?\\s*)?\\d{1,4}\\s*[.)、:-]|Q(?:uestion)?\\s*\\d{1,4}\\s*[:.)-])\\s*/i,"").trim();
-  const answerMatch=block.match(/(?:correct\\s*(?:answer|option)|answer\\s*key|ans(?:wer)?\\s*[:.)-]?)\\s*[:.)-]?\\s*(?:option\\s*)?[([]?([A-F1-6])[])]?/i);
+  const first=optionMatches[0],questionText=block.slice(0,first.index).replace(/^\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?\s*\d{1,4}\s*[:.)-])\s*/i,"").trim();
+  const answerMatch=block.match(/(?:correct\s*(?:answer|option)|answer\s*key|ans(?:wer)?\s*[:.)-]?)\s*[:.)-]?\s*(?:option\s*)?\(?([A-F1-6])\)?/i);
   if(!questionText||!answerMatch)continue;
   const labels=[],options=[];
   for(let i=0;i<optionMatches.length;i++){
    const m=optionMatches[i],start=m.index+m[0].length,end=i+1<optionMatches.length?optionMatches[i+1].index:block.length;
-   const value=block.slice(start,end).replace(/(?:correct\\s*(?:answer|option)|answer\\s*key|ans(?:wer)?\\s*[:.)-]?)\\s*[:.)-]?.*$/is,"").replace(/(?:explanation|solution)\\s*[:.)-]?.*$/is,"").trim();
+   const value=block.slice(start,end).replace(/(?:correct\s*(?:answer|option)|answer\s*key|ans(?:wer)?\s*[:.)-]?)\s*[:.)-]?.*$/is,"").replace(/(?:explanation|solution)\s*[:.)-]?.*$/is,"").trim();
    if(value){labels.push(m[1].toUpperCase());options.push(value);}
   }
   const answer=answerMatch[1].toUpperCase(),correct=/^[1-6]$/.test(answer)?Number(answer)-1:labels.indexOf(answer);
   if(options.length>=2&&options.length<=6&&correct>=0&&correct<options.length&&questionText.length>3){
-   const exp=(block.match(/(?:explanation|solution)\\s*[:.)-]\\s*([\\s\\S]*)$/i)||[])[1]||null;
+   const exp=(block.match(/(?:explanation|solution)\s*[:.)-]\s*([\s\S]*)$/i)||[])[1]||null;
    out.push({question_text:questionText,options,correct_option:correct,explanation:exp?exp.trim().slice(0,5000):null,marks:1,negative_marks:0});
   }
  }
