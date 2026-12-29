@@ -333,13 +333,54 @@ function tsSelectFolder(level,id){
  tsRenderUploadArea();
 }
 function tsSelectedFolderId(){return tsFolderPath.length?tsFolderPath[tsFolderPath.length-1]:null;}
+function tsSafeQuestionHtml(value){
+ const doc=new DOMParser().parseFromString("<body>"+String(value||"")+"</body>","text/html");
+ const allowed=new Set(["P","BR","STRONG","B","EM","I","U","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","SUP","SUB","SPAN","DIV"]);
+ [...doc.body.querySelectorAll("*")].forEach(el=>{
+  if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return;}
+  [...el.attributes].forEach(attr=>{if(attr.name!=="title")el.removeAttribute(attr.name);});
+ });
+ return doc.body.innerHTML.trim();
+}
+async function tsExtractSealedHtml(raw){
+ const outer=raw.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(\d+)\s*\)/);
+ if(!outer)return null;
+ if(typeof DecompressionStream==="undefined")throw new Error("Is protected HTML ko read karne ke liye updated Chrome browser chahiye.");
+ const chunks=[...outer[1].matchAll(/"([^"]*)"/g)].map(m=>m[1]);
+ if(!chunks.length)throw new Error("Protected HTML data format invalid hai.");
+ const bin=atob(chunks.join("")),key=Number(outer[2]),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+ const inner=await new Response(stream).text();
+ const marker=inner.match(/\brawEncoded\s*=\s*"([^"]+)"/);
+ if(!marker)throw new Error("Protected HTML ke andar question data marker nahi mila.");
+ const encoded=decodeURIComponent(marker[1]);
+ if(!encoded.startsWith("__ENCRYPTED__:"))throw new Error("Question data marker format unsupported hai.");
+ const payload=encoded.slice("__ENCRYPTED__:".length),dataText=new TextDecoder().decode(Uint8Array.from(atob(payload),ch=>ch.charCodeAt(0)));
+ const data=JSON.parse(dataText);
+ if(!Array.isArray(data.questions))throw new Error("Embedded question list nahi mili.");
+ const questions=[];
+ for(const q of data.questions){
+  const rawOptions=Array.isArray(q.options)?q.options:[];
+  const options=rawOptions.map(o=>tsSafeQuestionHtml(typeof o==="string"?o:(o?.text??o?.label??o?.option??""))).filter(Boolean);
+  const correctIndexes=rawOptions.map((o,i)=>o&&typeof o==="object"&&(o.correct===true||o.correct===1||String(o.correct).toLowerCase()==="true")?i:-1).filter(i=>i>=0);
+  const question=tsSafeQuestionHtml(q.questionText??q.question??q.title??"");
+  if(!question||options.length<2||options.length>6||correctIndexes.length!==1)continue;
+  questions.push({question_text:question,options,correct_option:correctIndexes[0],explanation:tsSafeQuestionHtml(q.Rationals??q.explanation??q.solution??"")||null,marks:Number(q.marks)||1,negative_marks:Number(q.negative_marks)||0});
+ }
+ if(!questions.length)throw new Error("Embedded data mila, lekin valid MCQs detect nahi hue.");
+ return {title:String(data.title||"").trim(),durationMinutes:Number(data.durationMinutes)||null,structured:tsExtractStructuredMcqs(questions)};
+}
 async function tsExtractFileText(file){
  const ext=file.name.split(".").pop().toLowerCase();
  if(ext==="html"||ext==="htm"){
-  const raw=await file.text(),doc=new DOMParser().parseFromString(raw,"text/html");
+  const raw=await file.text();
+  const sealed=await tsExtractSealedHtml(raw);
+  if(sealed)return {text:"",structured:sealed.structured,title:sealed.title,durationMinutes:sealed.durationMinutes};
+  const doc=new DOMParser().parseFromString(raw,"text/html");
   const visible=(doc.body?.innerText||doc.body?.textContent||"").replace(/\u00a0/g," ");
   const structured=[];
-  const scripts=[...doc.querySelectorAll('script[type="application/json"],script[type="application/ld+json"],script[type="application/vnd.*+json"]')];
+  const scripts=[...doc.querySelectorAll('script[type="application/json"],script[type="application/ld+json"],script[type^="application/vnd"][type$="+json"]')];
   const collect=(value,depth=0)=>{
    if(depth>12||value==null)return;
    if(Array.isArray(value)){value.forEach(v=>collect(v,depth+1));return;}
@@ -348,25 +389,26 @@ async function tsExtractFileText(file){
    const rawOptions=pick("options","choices","answers","optionList");
    const rawQuestion=pick("question_text","questionText","question","prompt","text");
    if(typeof rawQuestion==="string"&&Array.isArray(rawOptions)){
-    const options=rawOptions.map(o=>typeof o==="string"?o:(o?.text??o?.value??o?.label??"")).map(String).map(x=>x.trim()).filter(Boolean);
+    const correctOptions=rawOptions.map((o,i)=>o&&typeof o==="object"&&(o.correct===true||o.correct===1||String(o.correct).toLowerCase()==="true")?i:-1).filter(i=>i>=0);
+    const options=rawOptions.map(o=>tsSafeQuestionHtml(typeof o==="string"?o:(o?.text??o?.value??o?.label??""))).filter(Boolean);
     const answer=pick("correct_option","correctOption","correct_answer","correctAnswer","answer_index","answerIndex","answer","correct");
-    let correct=-1;
-    if(typeof answer==="number"&&Number.isInteger(answer))correct=pick("correct_option","correctOption","answer_index","answerIndex")!==null?answer:(answer>=1?answer-1:answer);
-    else if(typeof answer==="string"){
-     const a=answer.trim().replace(/[().]/g,"").toUpperCase();
-     if(/^[A-F]$/.test(a))correct=a.charCodeAt(0)-65;
-     else if(/^[1-6]$/.test(a))correct=Number(a)-1;
+    let correct=correctOptions.length===1?correctOptions[0]:-1;
+    if(correct<0&&typeof answer==="number"&&Number.isInteger(answer))correct=pick("correct_option","correctOption","answer_index","answerIndex")!==null?answer:(answer>=1?answer-1:answer);
+    else if(correct<0&&typeof answer==="string"){
+     const val=answer.trim().replace(/[().]/g,"").toUpperCase();
+     if(/^[A-F]$/.test(val))correct=val.charCodeAt(0)-65;
+     else if(/^[1-6]$/.test(val))correct=Number(val)-1;
      else correct=options.findIndex(o=>o.toLowerCase()===answer.trim().toLowerCase());
     }
     if(options.length>=2&&options.length<=6&&correct>=0&&correct<options.length){
-     structured.push({question_text:rawQuestion.trim(),options,correct_option:correct,explanation:String(pick("explanation","solution")||"").trim()||null,marks:Number(pick("marks","positive_marks")??1),negative_marks:Number(pick("negative_marks")??0)});
+     structured.push({question_text:tsSafeQuestionHtml(rawQuestion),options,correct_option:correct,explanation:tsSafeQuestionHtml(pick("explanation","Rationals","solution")||"")||null,marks:Number(pick("marks","positive_marks")??1),negative_marks:Number(pick("negative_marks")??0)});
     }
    }
    Object.values(value).forEach(v=>collect(v,depth+1));
   };
   for(const script of scripts){try{collect(JSON.parse(script.textContent||""));}catch(e){}}
   doc.querySelectorAll("script,style,noscript,iframe,object,embed,svg").forEach(n=>n.remove());
-  return {text:visible,structured};
+  return {text:visible,structured:tsExtractStructuredMcqs(structured)};
  }
  if(ext==="pdf"){
   if(!window.pdfjsLib)throw new Error("PDF reader load nahi hua. Page refresh karke try karein.");
@@ -433,7 +475,7 @@ async function tsUploadFiles(){
    let questions=tsParseMcqs(extracted.text);
    if(!questions.length&&extracted.structured?.length)questions=tsExtractStructuredMcqs(extracted.structured);
    if(!questions.length)throw new Error("MCQ pattern detect nahi hua. File ka text layout ya embedded data format supported nahi hai.");
-   tsPendingUploads.push({file,questions,title:tsFileName(file.name),seconds,courseId:tsCourseId,categoryId:tsCategoryId,folderId});
+   tsPendingUploads.push({file,questions,title:extracted.title||tsFileName(file.name),seconds,courseId:tsCourseId,categoryId:tsCategoryId,folderId});
   }catch(e){errors.push(file.name+": "+e.message);}
  }
  button.disabled=false;
