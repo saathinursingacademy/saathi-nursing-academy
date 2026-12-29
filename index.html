@@ -120,59 +120,16 @@ async function loadCourseContent(courseId,targetId){
 async function openCourseChapterTests(categoryId){
  if(!db||!currentCourseId)return;
  const ch=await db.from('course_chapters').select('title').eq('id',categoryId).eq('course_id',currentCourseId).maybeSingle();
- if(ch.error||!ch.data){showAuthMessage('Folder could not be opened.');return;}
- document.getElementById('testCategoryTitle').textContent=currentCourseName+' · '+ch.data.title;
- document.getElementById('testCategoryItems').innerHTML='<p class="muted">Loading tests…</p>';go('testcategory');
+ if(ch.error||!ch.data){go('notfound');return;}
+ document.getElementById('testCategoryTitle').textContent=ch.data.title;
+ document.getElementById('testCategoryItems').innerHTML='<p class="muted">Loading…</p>';go('testcategory');
  const session=await db.auth.getSession();
  if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
- const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true});
- if(r.error){document.getElementById('testCategoryItems').textContent='Unable to load tests.';return;}
- const rows=r.data||[];
- document.getElementById('testCategoryItems').innerHTML=rows.length?rows.map((t,i)=>'<button class="tile" style="width:100%;margin:6px 0;text-align:left" onclick="openPublishedTest(\''+t.id+'\')">'+(i+1)+'. '+studentEsc(t.title)+' ›</button>').join(''):'<p class="muted">No published tests in this folder yet.</p>';
-}
-function studentDescriptionMarkup(raw){
- const lines=String(raw||'Course details will be updated soon.').split(/\r?\n/);let html='',listOpen=false;
- const closeList=()=>{if(listOpen){html+='</ul>';listOpen=false;}};
- for(const line of lines){const value=line.trim();if(!value){closeList();continue;}
-  if(value.startsWith('• ')){if(!listOpen){html+='<ul class="list">';listOpen=true;}html+='<li>'+studentEsc(value.slice(2))+'</li>';continue;}
-  closeList();
-  if(/^(Course Description|Duration & Validity|Course Plan|Course Pricing|Key Features|Suitable For):$/.test(value)){html+='<h3>'+studentEsc(value.slice(0,-1))+'</h3>';continue;}
-  html+='<p>'+studentEsc(value)+'</p>';
- }
- closeList();return html;
-}
-async function openCourse(courseRef){let course=studentCourseCache.find(c=>c.id===courseRef||c.title===courseRef||c.slug===courseRef);if(!course&&db){let r=await db.from('courses').select('id,slug,title,description,category,price_inr,original_price_inr,discount_percent,banner_url,is_published').eq('id',courseRef).maybeSingle();if(!r.error)course=r.data;}if(!course&&db){let r=await db.from('courses').select('id,slug,title,description,category,price_inr,original_price_inr,discount_percent,banner_url,is_published').eq('title',courseRef).maybeSingle();if(!r.error)course=r.data;}if(!course||!course.is_published){alert('This course is not currently published.');return;}currentCourseId=course.id;currentCourseName=course.title;const title=document.getElementById('courseTitle');if(title)title.textContent=course.title;const banner=document.getElementById('courseDetailBanner');if(banner){banner.className='course-detail-banner';banner.style.backgroundImage=course.banner_url?'url("'+course.banner_url.replace(/"/g,'%22')+'")':'linear-gradient(120deg,#102b59,#245bb0)';banner.style.backgroundSize='cover';banner.style.backgroundPosition='center';}const price=document.getElementById('courseDetailPrice');if(price)price.innerHTML='<div class="nor-price-panel">'+studentPriceMarkup(course)+'</div>';const desc=document.getElementById('description');if(desc)desc.innerHTML=studentDescriptionMarkup(course.description)+'<p><b>Category:</b> '+studentEsc(course.category||'Nursing Course')+'</p>';await loadCourseContent(course.id,'content');tab('description');go('course');}
-function setupStudentCourseRealtime(){if(studentCourseRealtime||!db)return;studentCourseRealtime=db.channel('student-course-catalog-sync').on('postgres_changes',{event:'*',schema:'public',table:'home_boxes'},()=>{if(!document.getElementById('tests').classList.contains('hidden'))loadStudentCourses();if(!document.getElementById('home').classList.contains('hidden'))loadStudentHomeBoxes();}).on('postgres_changes',{event:'*',schema:'public',table:'home_box_courses'},()=>{if(!document.getElementById('tests').classList.contains('hidden'))loadStudentCourses();if(!document.getElementById('home').classList.contains('hidden'))loadStudentHomeBoxes();}).on('postgres_changes',{event:'*',schema:'public',table:'courses'},()=>{if(!document.getElementById('tests').classList.contains('hidden'))loadStudentCourses();if(!document.getElementById('home').classList.contains('hidden')){loadStudentHomeBoxes();updateStudentHomePrices();}if(currentCourseId&&!document.getElementById('course').classList.contains('hidden'))openCourse(currentCourseId);}).on('postgres_changes',{event:'*',schema:'public',table:'course_chapters'},()=>{if(currentCourseId&&document.getElementById('course')&&!document.getElementById('course').classList.contains('hidden'))loadCourseContent(currentCourseId,'content');if(currentCourseId&&document.getElementById('purchasedTestContent')&&!document.getElementById('purchasedTestContent').classList.contains('hidden'))loadCourseContent(currentCourseId,'purchasedTestCategories');}).on('postgres_changes',{event:'*',schema:'public',table:'course_contents'},()=>{if(currentCourseId&&document.getElementById('course')&&!document.getElementById('course').classList.contains('hidden'))loadCourseContent(currentCourseId,'content');if(currentCourseId&&document.getElementById('purchasedTestContent')&&!document.getElementById('purchasedTestContent').classList.contains('hidden'))loadCourseContent(currentCourseId,'purchasedTestCategories');}).subscribe();}
-
-const heroSlides=[
-{tag:'NORCET 12',title:'AIIMS Nursing Officer Preparation',text:'',button:'Explore NORCET',image:'file_00000000830c921199abbcc1ca959bab.png',action:'norcet'},
-{tag:'RAJASTHAN CHO',title:'Rajasthan CHO Test Series',text:'',button:'Explore Course',image:'file_00000000900492119b9298c9e73d5c46.png',course:'Rajasthan CHO'},
-{tag:'BIHAR CHO',title:'Bihar CHO Test Series',text:'',button:'Explore Course',image:'file_0000000003289211b1ce2d78bb33e766.png',course:'Bihar CHO'},
-{tag:'RRB NURSING',title:'Railway Nursing Test Series',text:'',button:'Explore Course',image:'file_0000000033289211afd5fb31bc18980f.png',course:'RRB Nursing'},
-{tag:'LAST MINUTE REVISION',title:'Revise Smart. Score Better.',text:'Quick revision and focused practice for nursing competitive examinations.',button:'Explore LMR',course:'Last Minute Revision'},
-{tag:'SAATHI NURSING ACADEMY',title:'Learn • Practise • Improve • Succeed',text:'Your Nursing Success Partner',button:'Explore Test Series',course:null}];
-let heroIndex=0,heroTimer;
-function showHero(i){heroIndex=(i+heroSlides.length)%heroSlides.length;const s=heroSlides[heroIndex],el=document.getElementById('homeHero');el.style.backgroundImage=s.image?'linear-gradient(90deg,rgba(10,29,57,.18),rgba(10,29,57,.05)),url("'+s.image+'")':'';el.style.backgroundSize=s.image?'cover':'';el.style.backgroundPosition=s.image?'center':'';el.classList.toggle('image-slide',!!s.image);document.getElementById('heroTag').textContent=s.tag;document.getElementById('heroTitle').textContent=s.title;document.getElementById('heroText').textContent=s.text;const b=document.getElementById('heroAction');b.textContent=s.button;b.onclick=()=>s.action==='norcet'?openNorcetLanding():s.course?openCourse(s.course):go('tests');document.querySelectorAll('#heroDots i').forEach((d,j)=>{d.style.width=j===heroIndex?'21px':'6px';d.style.background=j===heroIndex?'#c69a3c':'#bdc8d8'});}
-function startHero(){clearInterval(heroTimer);heroTimer=setInterval(()=>showHero(heroIndex+1),3800);}
-const heroEl=document.getElementById('homeHero');let touchStart=0;
-heroEl.addEventListener('touchstart',e=>touchStart=e.changedTouches[0].clientX,{passive:true});
-heroEl.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchStart;if(Math.abs(dx)>45){showHero(heroIndex+(dx<0?1:-1));startHero();}},{passive:true});
-document.getElementById('heroDots').addEventListener('click',e=>{const i=[...e.currentTarget.children].indexOf(e.target);if(i>=0){showHero(i);startHero();}});
-showHero(0);startHero();
-
-function backFromCourse(){if(currentCourseName==='NORCET')go('norcet');else go('tests')}
-function tab(n){document.getElementById('description').classList.toggle('hidden',n!=='description');document.getElementById('content').classList.toggle('hidden',n!=='content');document.getElementById('descTab').classList.toggle('active',n==='description');document.getElementById('contentTab').classList.toggle('active',n==='content')}
-async function openTestCategory(id){
- const cat=(courseCats[currentCourseName]||[]).find(x=>x[0]===id);if(!cat||!currentCourseId){showAuthMessage('Please open a course first.');return;}
- document.getElementById('testCategoryTitle').textContent=currentCourseName+' · '+cat[2];go('testcategory');
- if(!db?.auth){document.getElementById('testCategoryItems').innerHTML='<p>Login service is temporarily unavailable. Please refresh and try again.</p>';return;}
- const session=await db.auth.getSession();
- if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests for '+currentCourseName+'.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
- const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks').eq('course_id',currentCourseId).eq('is_published',true).eq('test_type',cat[3]);
- if(r.error){document.getElementById('testCategoryItems').textContent='Unable to load tests.';return;}
+ const r=await db.from('tests').select('id,title,created_at').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true});
+ if(r.error){document.getElementById('testCategoryItems').innerHTML='<p class="muted">Tests could not be loaded. Please refresh and try again.</p>';return;}
  const rows=r.data||[];
  if(!rows.length){go('notfound');return;}
- document.getElementById('testCategoryItems').innerHTML='<p class="muted">'+currentCourseName+' · '+cat[2]+'</p>'+rows.map((t,i)=>'<button class="tile" style="width:100%;margin:6px 0" onclick="openPublishedTest(\''+t.id+'\')">'+(i+1)+'. '+t.title+' ›</button>').join('');
+ document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px">'+(i+1)+'.</b><span>'+studentEsc(t.title)+'</span></button>').join('');
 }
 async function openPublishedTest(id){const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,total_marks,positive_marks,negative_marks').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();if(r.error||!r.data){go('notfound');return;}const t=r.data;document.getElementById('testDetailTitle').textContent=t.title;document.getElementById('testDetailBody').innerHTML='<p>Type: '+t.test_type+'</p><p>Subject: '+(t.subject||'—')+'</p><p>Duration: '+t.duration_minutes+' minutes</p><p>Total Marks: '+t.total_marks+'</p><p>Marking: +'+t.positive_marks+' / -'+t.negative_marks+'</p><p class=\'notice\'>Test attempt engine is not connected yet.</p>';go('testdetail');}
 
