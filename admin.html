@@ -432,7 +432,7 @@ async function tsLoadTests(){
  if(r.error){box.innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  tsTests=r.data||[];
  if(!tsTests.length){box.innerHTML='<div class="empty"><strong>No tests in this category yet.</strong>Upload PDF/HTML above to create draft tests.</div>';return;}
- box.innerHTML='<div class="table-wrap"><table style="min-width:700px"><thead><tr><th>TEST</th><th>FOLDER</th><th>MCQ</th><th>DURATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+tsTests.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div class="course-hint">'+esc(x.source_file_name||"")+'</div></td><td>'+esc(x.folder_id?tsPathFor(x.folder_id):"Category root")+'</td><td>'+esc(x.total_questions||0)+'</td><td>'+esc(x.duration_seconds?Math.floor(x.duration_seconds/60)+"m "+(x.duration_seconds%60)+"s":x.duration_minutes+"m")+'</td><td><span class="pill '+(x.is_published?'live':'draft')+'">'+(x.is_published?'Published':'Draft')+'</span></td><td><div class="course-row-actions"><button onclick="tsRenameTest(\''+x.id+'\')">Edit</button><button data-id="'+x.id+'" onclick="tsMoveTest(this.dataset.id)">Move</button><button onclick="tsToggleTest(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteTest(\''+x.id+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div>';
+ box.innerHTML='<div class="table-wrap"><table style="min-width:700px"><thead><tr><th>TEST</th><th>FOLDER</th><th>MCQ</th><th>DURATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+tsTests.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div class="course-hint">'+esc(x.source_file_name||"")+'</div></td><td>'+esc(x.folder_id?tsPathFor(x.folder_id):"Category root")+'</td><td>'+esc(x.total_questions||0)+'</td><td>'+esc(x.duration_seconds?Math.floor(x.duration_seconds/60)+"m "+(x.duration_seconds%60)+"s":x.duration_minutes+"m")+'</td><td><span class="pill '+(x.is_published?'live':'draft')+'">'+(x.is_published?'Published':'Draft')+'</span></td><td><div class="course-row-actions"><button onclick="tsRenameTest(\''+x.id+'\')">Edit</button><button data-id="'+x.id+'" onclick="tsManageQuestions(this.dataset.id)">MCQs</button><button data-id="'+x.id+'" onclick="tsMoveTest(this.dataset.id)">Move</button><button onclick="tsToggleTest(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteTest(\''+x.id+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div>';
 }
 async function tsRenameTest(id){
  const x=tsTests.find(z=>z.id===id);if(!x)return;const title=prompt("Test ka naam:",x.title);if(!title||!title.trim())return;
@@ -457,6 +457,46 @@ async function tsMoveTest(id){
  }
  const r=await db.from("tests").update({category_id:target.id,subject:target.title,folder_id:folderId}).eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Test move nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
+}
+
+async function tsManageQuestions(testId){
+ const test=tsTests.find(z=>z.id===testId);if(!test)return;
+ const r=await db.from("questions").select("id,question_text,options,correct_option,explanation,marks,negative_marks,position").eq("test_id",testId).order("position");
+ if(r.error)return alert("MCQs load nahi hue: "+r.error.message);
+ const rows=r.data||[],old=document.getElementById("tsQuestionPanel");if(old)old.remove();
+ const html='<section class="panel" id="tsQuestionPanel"><div class="panel-head"><div><h2>MCQ Editor · '+esc(test.title)+'</h2><p class="panel-sub">'+rows.length+' question(s). Add, edit or remove individual MCQs.</p></div><button class="btn" onclick="$(\\'tsQuestionPanel\\').remove()">Close</button></div><button class="btn primary" onclick="tsQuestionForm(\\''+testId+'\\')">+ Add MCQ</button><div id="tsQuestionForm"></div><div id="tsQuestionRows">'+(rows.length?rows.map(q=>'<div class="content-item"><div style="min-width:0"><b>'+esc(q.position)+'. '+esc(q.question_text)+'</b><small>'+((q.options||[]).map((o,i)=>(String.fromCharCode(65+i)+'. '+esc(o)+(i===q.correct_option?' ✓':''))).join(' · '))+'</small></div><div class="course-row-actions"><button onclick="tsQuestionForm(\\''+testId+'\\',\\''+q.id+'\\')">Edit</button><button class="danger" onclick="tsDeleteQuestion(\\''+testId+'\\',\\''+q.id+'\\')">Delete</button></div></div>').join(""):'<div class="empty">No MCQs yet.</div>')+'</div></section>';
+ $("tsTestList").insertAdjacentHTML("afterend",html);
+}
+async function tsQuestionForm(testId,questionId){
+ let q={question_text:"",options:["","","",""],correct_option:0,explanation:"",marks:1,negative_marks:0};
+ if(questionId){const r=await db.from("questions").select("*").eq("id",questionId).maybeSingle();if(r.error||!r.data)return alert(r.error?.message||"Question not found.");q=r.data;}
+ $("tsQuestionForm").innerHTML='<div class="content-form" style="margin:12px 0"><textarea id="tsQText" class="wide" rows="3" placeholder="Question text">'+esc(q.question_text)+'</textarea>'+[0,1,2,3].map(i=>'<input id="tsQOpt'+i+'" class="wide" value="'+esc(q.options?.[i]||"")+'" placeholder="Option '+String.fromCharCode(65+i)+'">').join("")+'<select id="tsQCorrect"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select><textarea id="tsQExplanation" class="wide" rows="2" placeholder="Explanation (optional)">'+esc(q.explanation||"")+'</textarea><div><label>Marks</label><input id="tsQMarks" type="number" min="0" step="0.25" value="'+esc(q.marks??1)+'"></div><div><label>Negative marks</label><input id="tsQNegative" type="number" min="0" step="0.25" value="'+esc(q.negative_marks??0)+'"></div><div class="wide" style="display:flex;gap:8px"><button class="btn primary" onclick="tsSaveQuestion(\\''+testId+'\\',\\''+(questionId||"")+'\\')">Save MCQ</button><button class="btn" onclick="$(\\'tsQuestionForm\\').innerHTML=\\'\\'">Cancel</button></div></div>';
+ $("tsQCorrect").value=String(q.correct_option??0);
+}
+async function tsSaveQuestion(testId,questionId){
+ const question_text=$("tsQText").value.trim(),options=[0,1,2,3].map(i=>$("tsQOpt"+i).value.trim()),correct_option=Number($("tsQCorrect").value),marks=Number($("tsQMarks").value),negative_marks=Number($("tsQNegative").value),explanation=$("tsQExplanation").value.trim()||null;
+ if(!question_text||options.some(x=>!x))return alert("Question aur chaaron options bharna zaroori hai.");
+ if(!Number.isFinite(marks)||marks<0||!Number.isFinite(negative_marks)||negative_marks<0)return alert("Marks valid enter karein.");
+ let result;
+ if(questionId)result=await db.from("questions").update({question_text,options,correct_option,explanation,marks,negative_marks}).eq("id",questionId).select("id").maybeSingle();
+ else{
+  const count=await db.from("questions").select("id",{count:"exact",head:true}).eq("test_id",testId);if(count.error)return alert(count.error.message);
+  result=await db.from("questions").insert({test_id:testId,question_text,options,correct_option,explanation,marks,negative_marks,position:(count.count||0)+1}).select("id").maybeSingle();
+ }
+ if(result.error||!result.data)return alert("MCQ save nahi hua: "+(result.error?.message||"No row saved."));
+ await tsRecountQuestions(testId);await tsManageQuestions(testId);
+}
+async function tsDeleteQuestion(testId,questionId){
+ if(!confirm("Ye MCQ delete karna hai?"))return;
+ const r=await db.from("questions").delete().eq("id",questionId);if(r.error)return alert(r.error.message);
+ await tsRecountQuestions(testId);await tsManageQuestions(testId);
+}
+async function tsRecountQuestions(testId){
+ const r=await db.from("questions").select("id,marks").eq("test_id",testId);if(r.error)return alert(r.error.message);
+ const test=tsTests.find(z=>z.id===testId),count=(r.data||[]).length,seconds=(test?.seconds_per_question||54),duration=count*seconds;
+ const upd=await db.from("tests").update({total_questions:count,total_marks:(r.data||[]).reduce((n,x)=>n+Number(x.marks||0),0),duration_seconds:duration,duration_minutes:Math.ceil(duration/60)}).eq("id",testId);
+ if(upd.error)alert("MCQ count save nahi hua: "+upd.error.message);
+ await tsLoadTests();
 }
 async function tsToggleTest(id){
  const x=tsTests.find(z=>z.id===id);if(!x)return;
