@@ -113,6 +113,14 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 /* Inner detail pages use the full viewport without the main bottom tab bar */
 body.sna-inner-page .wrap{padding-bottom:24px}
 body:not(.sna-inner-page) .wrap{padding-bottom:96px}
+
+/* Clean UI: remove decorative golden separator lines */
+.norcet-premium-card{border-color:#e2e8f0!important;box-shadow:0 12px 30px #102b5918!important}
+.norcet-premium-card:before,.premium-course-card:before{display:none!important;content:none!important}
+.premium-course-card{border-color:#e2e8f0!important}
+.norcet-premium-card .norcet-actions .outline,.premium-course-actions .outline{border-color:#d7e0ec!important}
+.premium-course-price{border-color:#e5ebf4!important}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style id="mobile-mock-test-layout">
