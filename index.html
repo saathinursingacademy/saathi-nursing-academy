@@ -184,6 +184,33 @@ async function startPublishedTest(){
  activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;
  renderActiveQuestion();go('testdetail');startTestClock();
 }
+async function resumeLatestSubmittedTestResult(){
+ try{
+  const {data:{user}}=await db.auth.getUser();if(!user)return false;
+  const r=await db.from('test_attempts').select('id,test_id,started_at,submitted_at,score,correct_count,incorrect_count,unanswered_count,status').eq('user_id',user.id).eq('status','submitted').order('submitted_at',{ascending:false}).limit(1).maybeSingle();
+  if(r.error||!r.data)return false;
+  const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
+  if(t.error||!t.data)return false;
+  const q=await db.from('questions').select('id,question_text,options,correct_option,explanation,marks,negative_marks,position').eq('test_id',r.data.test_id).order('position',{ascending:true});
+  if(q.error||!q.data?.length)return false;
+  const ans=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',r.data.id);
+  if(ans.error)return false;
+  activeTest=t.data;activeAttempt=null;activeQuestions=q.data;activeAnswers={};
+  (ans.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
+  const correct=Number(r.data.correct_count||0),wrong=Number(r.data.incorrect_count||0),unanswered=Number(r.data.unanswered_count||0);
+  let positiveEarned=0,negativeDeducted=0,attempted=0,total=0;
+  for(const question of activeQuestions){
+   const selected=activeAnswers[question.id],has=selected!==undefined&&selected!==null,ok=has&&Number(selected)===Number(question.correct_option);
+   const marks=Number(question.marks??activeTest.positive_marks??1),negative=Number(question.negative_marks||0)||Number(activeTest.negative_marks||0)||1/3;
+   total+=marks;if(has){attempted++;if(ok)positiveEarned+=marks;else negativeDeducted+=negative;}
+  }
+  document.getElementById('testDetailTitle').textContent='Test Result';
+  renderTestResultSummary({correct,wrong,unanswered,score:Number(r.data.score||0),total,positiveEarned,negativeDeducted,attempted,auto:false});
+  let view='summary';try{view=localStorage.getItem('sna-test-result-view')||'summary';}catch(e){}
+  if(view==='analysis')renderDetailedAnalysis(analysisQuestionIndex||0);
+  return true;
+ }catch(e){console.error('Restore submitted result failed',e);return false;}
+}
 async function resumeStudentTestAttempt(){
  try{
   const {data:{user}}=await db.auth.getUser();if(!user)return false;
@@ -240,17 +267,20 @@ async function submitActiveTest(auto){
  const upd=await db.from('test_attempts').update({submitted_at:new Date().toISOString(),score,correct_count:correct,incorrect_count:wrong,unanswered_count:unanswered,status:'submitted'}).eq('id',activeAttempt.id);
  if(upd.error){activeSubmitting=false;showAuthMessage('Result save nahi hua: '+upd.error.message);return;}
  document.getElementById('testDetailTitle').textContent='Test Result';
+ try{localStorage.setItem('sna-test-result-view','summary');}catch(e){}
  renderTestResultSummary({correct,wrong,unanswered,score,total,positiveEarned,negativeDeducted,attempted,auto});
  activeAttempt=null;activeSubmitting=false;
 }
 
 
 function renderTestResultSummary(r){
+ try{localStorage.setItem('sna-test-result-view','summary');}catch(e){}
  const host=document.getElementById('testDetailBody');if(!host)return;
  const pct=r.total>0?(r.score/r.total)*100:0;
  host.innerHTML='<div style="text-align:center;padding:8px 0 16px"><div style="font-size:13px;font-weight:800;letter-spacing:1.5px;color:#147d50">TEST SUBMITTED</div><h2 style="margin:8px 0">Your Result</h2><div style="font-size:38px;font-weight:850;color:#123b70">'+Number(r.score).toFixed(2)+' <span style="font-size:18px;color:#68778a">/ '+Number(r.total).toFixed(2)+'</span></div><div style="color:#536273;font-weight:600">Total Score · '+pct.toFixed(1)+'%</div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px"><div class="panel" style="text-align:center;border:1px solid #b8e3cb"><b style="font-size:26px;color:#087443">'+r.correct+'</b><div class="muted">Correct</div></div><div class="panel" style="text-align:center;border:1px solid #f0c2c2"><b style="font-size:26px;color:#c62828">'+r.wrong+'</b><div class="muted">Wrong</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+r.unanswered+'</b><div class="muted">Unanswered</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+activeQuestions.length+'</b><div class="muted">Total Questions</div></div></div><div class="notice" style="padding:12px;margin-bottom:14px">'+(r.auto?'Time ended. Your test was submitted automatically.':'Your test has been submitted successfully.')+'</div><button class="buy" style="width:100%" onclick="renderDetailedAnalysis(0)">View Answers &amp; Rationales →</button>';
 }
 function renderDetailedAnalysis(index){
+ try{localStorage.setItem('sna-test-result-view','analysis');}catch(e){}
  const host=document.getElementById('testDetailBody');if(!host||!activeQuestions.length)return;
  analysisQuestionIndex=Math.max(0,Math.min(activeQuestions.length-1,index));
  const q=activeQuestions[analysisQuestionIndex],selected=activeAnswers[q.id],correct=Number(q.correct_option),opts=Array.isArray(q.options)?q.options:[];
@@ -356,8 +386,9 @@ async function initializeAppAccess(){
   if(!document.getElementById(saved))saved='home';
   // An in-progress attempt is authoritative; resume it even if the browser lost the saved page key.
   const resumed=await resumeStudentTestAttempt();
+  let restoredResult=false;
   if(resumed)saved='testdetail';
-  else if(saved==='testdetail')saved='tests';
+  else if(saved==='testdetail'){restoredResult=await resumeLatestSubmittedTestResult();if(!restoredResult)saved='tests';}
   pageHistory=[saved];await renderPage(saved);
   if(saved==='testdetail'&&activeAttempt)startTestClock();
  }else{
