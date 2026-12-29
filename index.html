@@ -203,6 +203,8 @@ async function hasActiveCourseAccess(courseId){
  const c=await db.from('courses').select('title,price_inr').eq('id',courseId).maybeSingle();
  if(c.error||!c.data)return false;
  currentCourseName=c.data.title||currentCourseName;currentCoursePrice=Number(c.data.price_inr||0);
+ const sessionResult=await db.auth.getSession();
+ if(sessionResult.data?.session?.user?.app_metadata?.role==='admin')return true;
  if(currentCoursePrice<=0)return true;
  const r=await getMyEnrollments();if(r.error)return false;
  return (r.data||[]).some(e=>e.course_id===courseId&&e.status==='active'&&(new Date(e.enrolled_at).getTime()+Number(e.validity_days||0)*86400000)>Date.now());
