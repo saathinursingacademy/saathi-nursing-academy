@@ -194,10 +194,14 @@ async function loadCourseContent(courseId,targetId){
  if(cr.error){box.innerHTML='<p class="muted">Content could not be loaded.</p>';return;}
  const chapters=cr.data||[];if(!chapters.length){box.innerHTML='';return;}
  const ids=chapters.map(x=>x.id);
- const tr=await db.from('tests').select('id,category_id').eq('course_id',courseId).eq('is_published',true).in('category_id',ids);
- if(tr.error){box.innerHTML='<p class="muted">Tests could not be loaded.</p>';return;}
- const counts={};for(const test of (tr.data||[])){counts[test.category_id]=(counts[test.category_id]||0)+1;}
- box.innerHTML=chapters.map(ch=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\''+ch.id+'\')"><span>'+studentEsc(ch.title)+'</span><b style="min-width:30px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+(counts[ch.id]||0)+'</b></button>').join('');
+ const [fr,tr]=await Promise.all([
+  db.from('test_series_folders').select('id,category_id,parent_id,title,sort_order').in('category_id',ids).eq('is_published',true).order('sort_order',{ascending:true}),
+  db.from('tests').select('id,category_id,folder_id').eq('course_id',courseId).eq('is_published',true).in('category_id',ids)
+ ]);
+ if(fr.error||tr.error){box.innerHTML='<p class="muted">Test series content could not be loaded.</p>';return;}
+ const counts={},folderCounts={};for(const t of tr.data||[])counts[t.category_id]=(counts[t.category_id]||0)+1;
+ for(const f of fr.data||[])folderCounts[f.category_id]=(folderCounts[f.category_id]||0)+1;
+ box.innerHTML=chapters.map(ch=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\\''+ch.id+'\\')"><span>'+studentEsc(ch.title)+'</span><b style="min-width:30px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+(folderCounts[ch.id]||0)+' folders · '+(counts[ch.id]||0)+' tests</b></button>').join('');
 }
 async function hasActiveCourseAccess(courseId){
  const c=await db.from('courses').select('title,price_inr').eq('id',courseId).maybeSingle();
@@ -209,21 +213,39 @@ async function hasActiveCourseAccess(courseId){
  const r=await getMyEnrollments();if(r.error)return false;
  return (r.data||[]).some(e=>e.course_id===courseId&&e.status==='active'&&(new Date(e.enrolled_at).getTime()+Number(e.validity_days||0)*86400000)>Date.now());
 }
-async function openCourseChapterTests(categoryId){
- if(!db||!currentCourseId)return;try{sessionStorage.setItem('sna-last-course-id',currentCourseId);localStorage.setItem('sna-last-course-id',currentCourseId);sessionStorage.setItem('sna-last-category-id',categoryId);}catch(e){}
+let currentTestFolderId=null;
+async function openStudentTestFolder(folderId){
+ const categoryId=sessionStorage.getItem('sna-last-category-id')||localStorage.getItem('sna-last-category-id')||'';
+ await openCourseChapterTests(categoryId,folderId||null);
+}
+async function openCourseChapterTests(categoryId,folderId=null){
+ if(!db||!currentCourseId||!categoryId)return;
+ currentTestFolderId=folderId||null;
+ try{sessionStorage.setItem('sna-last-course-id',currentCourseId);localStorage.setItem('sna-last-course-id',currentCourseId);sessionStorage.setItem('sna-last-category-id',categoryId);localStorage.setItem('sna-last-category-id',categoryId);sessionStorage.setItem('sna-last-folder-id',currentTestFolderId||'');localStorage.setItem('sna-last-folder-id',currentTestFolderId||'');}catch(e){}
  const ch=await db.from('course_chapters').select('title').eq('id',categoryId).eq('course_id',currentCourseId).maybeSingle();
  if(ch.error||!ch.data){go('notfound');return;}
- const categoryHeading=document.getElementById('testCategoryTitle');categoryHeading.textContent=ch.data.title;categoryHeading.classList.toggle('hidden',String(ch.data.title||'').trim().toLowerCase()==='full-length mock tests');
  document.getElementById('testCategoryItems').innerHTML='<p class="muted">Loading…</p>';go('testcategory');
  const session=await db.auth.getSession();
- if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
- const r=await db.from('tests').select('id,title,created_at').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true});
- if(r.error){document.getElementById('testCategoryItems').innerHTML='<p class="muted">Tests could not be loaded. Please refresh and try again.</p>';return;}
- const rows=r.data||[];
- if(!rows.length){go('notfound');return;}
- const hasAccess=await hasActiveCourseAccess(currentCourseId);
- const lockLabel=hasAccess?'':'<b style="margin-left:auto;white-space:nowrap;color:#9a6a12;font-size:12px">🔒 Locked</b>';
- document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span>'+(hasAccess?'<b style="margin-left:auto;color:#168447;font-size:12px">Start Test ›</b>':lockLabel)+'</button>').join('');
+ if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\\'profile\\');authMode(\\'login\\')">Login</button>';return;}
+ const [fr,tr,sf]=await Promise.all([
+  db.from('test_series_folders').select('id,title,parent_id,sort_order').eq('category_id',categoryId).eq('is_published',true).order('sort_order',{ascending:true}),
+  db.from('tests').select('id,title,created_at,folder_id').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true}),
+  currentTestFolderId?db.from('test_series_folders').select('id,title,parent_id').eq('id',currentTestFolderId).eq('category_id',categoryId).maybeSingle():Promise.resolve({data:null,error:null})
+ ]);
+ const box=document.getElementById('testCategoryItems');
+ if(fr.error||tr.error){box.innerHTML='<p class="muted">Folders or tests could not be loaded. Please refresh and try again.</p>';return;}
+ const folders=fr.data||[],tests=tr.data||[];
+ if(currentTestFolderId&&(!sf.data||sf.error)){return openCourseChapterTests(categoryId,null);}
+ const parent=currentTestFolderId,children=folders.filter(x=>(x.parent_id||null)===parent),visibleTests=tests.filter(x=>(x.folder_id||null)===parent);
+ const title=parent?sf.data.title:ch.data.title,heading=document.getElementById('testCategoryTitle');
+ heading.textContent=title;heading.classList.toggle('hidden',!parent&&String(ch.data.title||'').trim().toLowerCase()==='full-length mock tests');
+ const hasAccess=await hasActiveCourseAccess(currentCourseId),lockLabel=hasAccess?'':'<b style="margin-left:auto;white-space:nowrap;color:#9a6a12;font-size:12px">🔒 Locked</b>';
+ let html='';
+ if(parent)html+='<button type="button" class="outline" style="width:100%;margin-bottom:12px" onclick="openCourseChapterTests(\\''+categoryId+'\\',\\''+(sf.data.parent_id||'')+'\\')">← Back to parent folder</button>';
+ if(children.length)html+='<div style="font-weight:800;color:#102b59;margin:4px 0 10px">Folders & Subfolders</div>'+children.map(x=>'<button type="button" class="tile" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;text-align:left" onclick="openStudentTestFolder(\\''+x.id+'\\')"><span>📁 '+studentEsc(x.title)+'</span><b style="color:#245bb0">Open ›</b></button>').join('');
+ if(visibleTests.length)html+='<div style="font-weight:800;color:#102b59;margin:14px 0 10px">Tests</div>'+visibleTests.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\\''+t.id+'\\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span>'+(hasAccess?'<b style="margin-left:auto;color:#168447;font-size:12px">Start Test ›</b>':lockLabel)+'</button>').join('');
+ if(!html)html='<p class="muted">No folders or tests are available here yet.</p>';
+ box.innerHTML=html;
 }
 let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false,activeStartPending=false,activeAnswerSaveQueue=Promise.resolve();
 async function openPublishedTest(id){
@@ -552,7 +574,7 @@ async function initializeAppAccess(){
   }
   if(startupNavigationVersion!==snaNavigationVersion)return;
   if(saved==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){await openCourse(cid);let ct='description';try{ct=sessionStorage.getItem('sna-course-tab')||'description';}catch(e){}if(ct==='content')tab('content');return;}saved='tests';}
-  if(saved==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;await openCourseChapterTests(cat);return;}saved='tests';}
+  if(saved==='testcategory'){let cid='',cat='',folder='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||localStorage.getItem('sna-last-category-id')||'';folder=sessionStorage.getItem('sna-last-folder-id')||localStorage.getItem('sna-last-folder-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;await openCourseChapterTests(cat,folder||null);return;}saved='tests';}
   if(startupNavigationVersion!==snaNavigationVersion)return;
   if(saved==='tests'&&['testdetail','testcategory','course'].includes(pageHistory[pageHistory.length-1]))pageHistory.pop();const savedIndex=pageHistory.lastIndexOf(saved);if(savedIndex>=0)pageHistory=pageHistory.slice(0,savedIndex+1);else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();await renderPage(saved);
   if(saved==='testdetail'&&activeAttempt)startTestClock();
