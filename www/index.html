@@ -104,6 +104,9 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
  .norcet-premium-info .nor-final-price{font-size:17px!important}
  .norcet-premium-card .norcet-actions button{min-height:35px!important;font-size:11px!important}
 }
+
+/* Premium secure course payment screen */
+.payment-shell{max-width:620px;margin:0 auto 22px;background:#fff;border:1px solid #e1e7f0;border-radius:20px;overflow:hidden;box-shadow:0 12px 34px #102b5915}.payment-banner{height:clamp(145px,34vw,225px);position:relative;overflow:hidden;background:linear-gradient(115deg,#071b3b,#24518b)}.payment-banner img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 42%}.payment-banner-shade{position:absolute;inset:auto 0 0;padding:34px 17px 13px;background:linear-gradient(transparent,#071b3bd9);color:#fff;display:flex;flex-direction:column;gap:4px}.payment-banner-shade span{font-size:9px;letter-spacing:1.6px;color:#f4d477;font-weight:900}.payment-banner-shade b{font-size:12px;letter-spacing:.6px}.payment-heading{padding:19px 18px 10px}.payment-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#a47b25}.payment-heading h1{font-size:22px;margin:6px 0;color:#102b59}.payment-heading p{font-size:12px;color:#687891;margin:0}.payment-course-row{margin:7px 16px 0;padding:13px;background:#f5f8fd;border:1px solid #e5ebf4;border-radius:13px;display:flex;align-items:center;gap:11px}.payment-course-icon{width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;background:#102b59;color:#f4d477;border-radius:11px;font-size:21px}.payment-course-copy{min-width:0;flex:1}.payment-course-copy b{display:block;color:#102b59;font-size:14px;overflow-wrap:anywhere}.payment-course-copy span{display:block;color:#687891;font-size:11px;margin-top:4px}.payment-lock{font-size:10px;font-weight:800;color:#147444;white-space:nowrap}.payment-total{margin:12px 16px 0;padding:14px 2px;border-bottom:1px dashed #d9e1ec;display:flex;align-items:center;justify-content:space-between}.payment-total div span,.payment-total div small{display:block}.payment-total div span{font-size:13px;font-weight:800;color:#243b5c}.payment-total div small{font-size:10px;color:#7b899d;margin-top:3px}.payment-total strong{font-size:27px;color:#147444}.payment-status{margin:13px 16px 0;padding:11px 12px;border-radius:11px;display:flex;align-items:flex-start;gap:9px;font-size:11px;line-height:1.5}.payment-status-icon{width:20px;height:20px;flex:0 0 20px;border-radius:50%;display:grid;place-items:center;font-weight:900}.payment-status.info{background:#edf4ff;color:#244d83}.payment-status.info .payment-status-icon{background:#d7e7ff;color:#245bb0}.payment-status.success{background:#eaf8f0;color:#12633b}.payment-status.success .payment-status-icon{background:#c9efd9;color:#12633b}.payment-status.error{background:#fff0ef;color:#a12a24}.payment-status.error .payment-status-icon{background:#ffd9d6;color:#a12a24}.payment-pay-button{margin:15px 16px 0;width:calc(100% - 32px);min-height:52px;border:0;border-radius:12px;background:linear-gradient(105deg,#102b59,#245bb0);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 17px;font-size:15px;font-weight:900;box-shadow:0 7px 16px #102b5928}.payment-pay-button:disabled{opacity:.65;cursor:wait}.payment-methods{margin:13px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:7px}.payment-methods b{width:100%;font-size:9px;letter-spacing:1px;color:#7b899d}.payment-methods span{padding:6px 9px;border:1px solid #e1e7f0;border-radius:7px;background:#fff;color:#4b5e79;font-size:10px;font-weight:750}.payment-trust{display:flex;gap:10px;margin:15px 16px 0;padding:12px;background:#fbfcfe;border:1px solid #e8edf4;border-radius:11px;color:#147444}.payment-trust>span{font-size:20px}.payment-trust b,.payment-trust small{display:block}.payment-trust b{font-size:11px;color:#243b5c}.payment-trust small{font-size:10px;color:#718097;line-height:1.5;margin-top:3px}.payment-footnote{padding:0 17px 17px;margin:11px 0 0;color:#8994a5;font-size:9px;line-height:1.5;text-align:center}@media(max-width:520px){.payment-shell{border-radius:16px}.payment-heading{padding:16px 15px 9px}.payment-heading h1{font-size:20px}.payment-banner{height:160px}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style id="mobile-mock-test-layout">
@@ -174,7 +177,19 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <section id="purchasedTests" class="page hidden"><h1>Test Series</h1><div id="purchasedTestList"></div></section><section id="purchasedTestContent" class="page hidden"><h1 id="purchasedTestTitle">Course Content</h1><div id="purchasedTestCategories" class="panel"></div></section>
 <section id="testcategory" class="page hidden"><h1 id="testCategoryTitle">Test Category</h1><div id="testCategoryItems" class="panel"></div></section><section id="testdetail" class="page hidden"><h1 id="testDetailTitle">Test Details</h1><div id="testDetailBody" class="panel"></div></section><section id="notfound" class="page hidden"><div class="panel" style="text-align:center"><h1>Not Found</h1><p class="muted">No Tests Available in this category yet.</p></div></section><section id="norcet" class="page hidden"><article class="norcet-premium-card"><div class="norcet-banner"><img src="file_00000000830c921199abbcc1ca959bab.png" alt="NORCET 12 Test Series Success Banner" class="norcet-banner-image"></div><div class="norcet-premium-body"><div class="nor-course-name">NORCET 12</div><div class="norcet-premium-info"><div class="norcet-validity-box"><span>VALIDITY</span><b>120 Days</b></div><div class="nor-price-panel"><div class="nor-price-line"><span class="nor-old-price">₹999</span><span class="nor-discount">30% OFF</span><span class="nor-final-price">₹699</span></div></div></div><div class="norcet-actions"><button class="outline" onclick="openCourse('NORCET')">Explore</button><button class="buy" onclick="payment('NORCET')">Buy Now</button></div></div></article></section>
 <section id="course" class="page hidden"><div id="courseDetailBanner" class="course-detail-banner" aria-label="Course banner"></div><div id="courseDetailPrice"></div><div class="panel"><div class="eyebrow">SAATHI NURSING ACADEMY • OUR COURSES</div><h1 id="courseTitle">Course</h1><div class="tabs"><button id="descTab" class="active" onclick="tab('description')">Description</button><button id="contentTab" onclick="tab('content')">Content</button></div><div id="description"></div><div id="content" class="hidden"></div></div></section>
-<section id="payment" class="page hidden"><div class="panel"><h1>Secure Course Payment</h1><p id="payCourse" class="muted"></p><h2 id="payCoursePrice" style="color:#102b59"></h2><p id="payCourseNotice" class="notice">Confirm course details before payment.</p><button id="payNowButton" class="buy" type="button" onclick="startCoursePayment()" style="width:100%">Pay Securely with Razorpay</button><p class="muted" style="font-size:12px;margin-top:12px">UPI, cards and net banking options are shown securely by Razorpay. Course access starts only after payment verification.</p></div></section>
+<section id="payment" class="page hidden">
+ <div class="payment-shell">
+  <div class="payment-banner"><img id="payCourseBannerImage" src="./file_00000000830c921199abbcc1ca959bab.png" alt="Saathi Nursing Academy course banner" onerror="this.style.display='none'"><div class="payment-banner-shade"><span>SAATHI NURSING ACADEMY</span><b>YOUR NURSING SUCCESS PARTNER</b></div></div>
+  <div class="payment-heading"><span class="payment-kicker">SECURE CHECKOUT</span><h1>Complete Your Enrolment</h1><p>One step closer to your nursing exam success.</p></div>
+  <div class="payment-course-row"><div class="payment-course-icon">✚</div><div class="payment-course-copy"><b id="payCourse">NORCET</b><span id="payCourseValidity">Course access · 120 days</span></div><span class="payment-lock">🔒 Secure</span></div>
+  <div class="payment-total"><div><span>Course fee</span><small>One-time payment</small></div><strong id="payCoursePrice">₹699</strong></div>
+  <div id="payCourseNotice" class="payment-status info" role="status" aria-live="polite"><span class="payment-status-icon">✓</span><span>Your course access will be activated after Razorpay confirms the payment.</span></div>
+  <button id="payNowButton" class="payment-pay-button" type="button" onclick="startCoursePayment()"><span>Pay ₹699 Securely</span><span>→</span></button>
+  <div class="payment-methods"><b>PAYMENT OPTIONS</b><span>UPI</span><span>Cards</span><span>Net Banking</span><span>Wallets</span></div>
+  <div class="payment-trust"><span>🔐</span><div><b>Payments protected by Razorpay</b><small>Your payment details are processed securely by Razorpay. Saathi Nursing Academy does not store your card or UPI credentials.</small></div></div>
+  <p class="payment-footnote">Course access starts only after payment is verified. If money is deducted but access is not activated, contact academy support with your payment ID.</p>
+ </div>
+</section>
 <section id="quickNotFound" class="page hidden"><div style="padding:18px 4px;font-size:20px;font-weight:800;color:#102b59">Not Found</div></section>
 <section id="dashboard" class="page hidden"><div class="eyebrow">STUDENT SPACE</div><h1>My Dashboard</h1><div class="panel"><h2>Hello, <span id="studentWelcome">Student</span>!</h2><p class="muted">Ready to continue your preparation?</p><div class="stats"><div class="stat"><b>—</b><small>Tests Attempted</small></div><div class="stat"><b>—</b><small>Average Accuracy</small></div><div class="stat"><b>—</b><small>Best Score</small></div></div><div class="stat" style="margin-top:10px"><b>—</b><small>My Courses</small></div></div><div class="panel"><b>Continue Preparation</b><p class="muted">Your purchased courses and test progress will appear here when course enrolment and test publishing are connected.</p><button class="buy" onclick="go(&quot;mytests&quot;)">Open My Tests</button></div><div class="panel" style="background:#102b59;color:white"><h3>Practice Makes Progress</h3><p>Learn. Practise. Improve. Succeed.</p></div></section><section id="mytests" class="page hidden"><div class="eyebrow">STUDENT SPACE</div><h1>My Tests</h1><p class="muted">Your available and completed tests will appear here.</p><div class="tabs"><button class="active">All</button><button>Available</button><button>Completed</button></div><div class="panel"><h3>No tests available yet</h3><p class="muted">Tests will appear here after they are published and assigned to your account. No sample or unpublished tests are shown.</p><button class="outline" onclick="go(&quot;tests&quot;)">Explore Test Series</button></div></section>
 <section id="study" class="page hidden"><div class="eyebrow">LEARNING RESOURCES</div><h1>Study Material</h1><div class="panel"><h3>Study Material Library</h3><p class="muted">Notes, revision resources and learning material will be added here.</p></div><div class="panel"><h3>Last Minute Revision</h3><p>Quick Revision Notes • Important Questions • Exam Tips & Tricks • High Score Strategy</p><button class="outline" onclick="openCourse('Last Minute Revision')">Explore LMR</button></div></section><section id="mycourse" class="page hidden"><div class="mycourse-tabs"><button class="active" id="paidCourseTab" onclick="showMyCourseType('paid')">Paid Course</button><button id="freeCourseTab" onclick="showMyCourseType('free')">Free Course</button></div><div id="paidCourseList"></div><div id="freeCourseList" class="hidden"></div></section><section id="downloads" class="page hidden"><div class="mycourse-tabs"><button class="active" id="downloadVideoTab" onclick="showDownloadType('video')">Video</button><button id="downloadPdfTab" onclick="showDownloadType('pdf')">PDF</button></div><div id="downloadVideoList"></div><div id="downloadPdfList" class="hidden"></div></section><section id="contact" class="page hidden"><div style="background:#102b59;border-radius:18px;padding:22px 18px;margin-bottom:18px;color:#fff"><div style="font-size:11px;letter-spacing:1.5px;color:#f4cc69;font-weight:800;margin-bottom:8px">SAATHI SUPPORT</div><h2 style="margin:0 0 7px;color:#fff;font-size:24px">Contact Us</h2><p style="margin:0;color:#e3eaf5;font-size:13px">Connect with Saathi Nursing Academy</p></div><div style="display:grid;gap:12px"><a href="https://wa.me/919694061544" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#173b70;text-decoration:none;font-weight:800"><span style="font-size:25px;color:#168447">◉</span><span>WhatsApp</span><span style="margin-left:auto;font-size:22px">›</span></a><a href="mailto:saathinursingacademy@gmail.com" style="display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#173b70;text-decoration:none;font-weight:800"><span style="font-size:25px;color:#245bb0">✉</span><span>Gmail</span><span style="margin-left:auto;font-size:22px">›</span></a><a href="https://t.me/SAHU_512" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#173b70;text-decoration:none;font-weight:800"><span style="font-size:25px;color:#168bcb">➤</span><span>Telegram</span><span style="margin-left:auto;font-size:22px">›</span></a></div></section>
@@ -583,37 +598,66 @@ function renderDetailedAnalysis(index){
 }
 
 
-let snaPaymentCourseId="";
+let snaPaymentCourseId="",snaPaymentAmount=0;
+function setPaymentStatus(message,type="info"){
+ const el=document.getElementById("payCourseNotice");if(!el)return;
+ el.className="payment-status "+type;el.innerHTML='<span class="payment-status-icon">'+(type==="success"?"✓":type==="error"?"!":"i")+'</span><span></span>';
+ el.lastElementChild.textContent=message;
+}
 async function payment(idOrName){
- try{if(!db?.auth){alert("Please login to continue.");return;}
+ try{
+  if(!db?.auth){alert("Please login to continue.");return;}
   const value=String(idOrName||"");let q=db.from("courses").select("id,title,price_inr,validity_days,is_published").eq("is_published",true);
   q=value.length===36&&value.includes("-")?q.eq("id",value):q.ilike("title",value);
-  const {data:course,error}=await q.maybeSingle();if(error||!course){alert("Course details could not be loaded. Please refresh and try again.");return;}
-  const {data:{session}}=await db.auth.getSession();if(!session?.user){alert("Please login first to purchase this course.");go("profile");return;}
-  snaPaymentCourseId=course.id;currentCourseId=course.id;currentCourseName=course.title;currentCoursePrice=Number(course.price_inr||0);
+  const {data:course,error}=await q.maybeSingle();
+  if(error||!course){alert("Course details could not be loaded. Please refresh and try again.");return;}
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.user){alert("Please login first to purchase this course.");go("profile");return;}
+  snaPaymentCourseId=course.id;currentCourseId=course.id;currentCourseName=course.title;currentCoursePrice=Number(course.price_inr||0);snaPaymentAmount=currentCoursePrice;
   try{sessionStorage.setItem("sna-payment-course",course.id);localStorage.setItem("sna-payment-course",course.id);}catch(e){}
-  document.getElementById("payCourse").textContent=course.title+" · Validity "+course.validity_days+" days";
-  const price=document.getElementById("payCoursePrice");if(price)price.textContent=currentCoursePrice>0?"Course Fee: ₹"+currentCoursePrice.toLocaleString("en-IN"):"Free Course";
-  const note=document.getElementById("payCourseNotice"),button=document.getElementById("payNowButton");
-  if(currentCoursePrice>0){note.textContent="Your course access will be activated after Razorpay confirms the payment.";button.disabled=false;button.textContent="Pay ₹"+currentCoursePrice.toLocaleString("en-IN")+" Securely";}
-  else{note.textContent="This course is free. Free enrolment will be enabled separately; no payment is required.";button.disabled=true;button.textContent="Free Enrolment Coming Soon";}go("payment");
- }catch(e){console.error(e);alert("Could not open payment. Please try again.");}}
+  const title=String(course.title||"Course"),low=title.toLowerCase();
+  const banner=low.includes("norcet")?"./file_00000000830c921199abbcc1ca959bab.png":low.includes("rajasthan")?"./file_00000000900492119b9298c9e73d5c46.png":low.includes("bihar")?"./file_0000000003289211b1ce2d78bb33e766.png":low.includes("rrb")?"./file_0000000033289211afd5fb31bc18980f.png":"./file_00000000c87492a7ad0db3c17a690383.png";
+  const bannerEl=document.getElementById("payCourseBannerImage");if(bannerEl){bannerEl.src=banner;bannerEl.alt=title+" course banner";bannerEl.style.display="block";}
+  document.getElementById("payCourse").textContent=title;
+  const validity=document.getElementById("payCourseValidity");if(validity)validity.textContent="Course access · "+Number(course.validity_days||0)+" days";
+  const price=document.getElementById("payCoursePrice"),button=document.getElementById("payNowButton");
+  if(price)price.textContent=currentCoursePrice>0?"₹"+currentCoursePrice.toLocaleString("en-IN"):"Free";
+  if(currentCoursePrice>0){setPaymentStatus("Your course access will be activated after Razorpay confirms the payment.","info");button.disabled=false;button.innerHTML='<span>Pay ₹'+currentCoursePrice.toLocaleString("en-IN")+' Securely</span><span>→</span>';}
+  else{setPaymentStatus("This course is free. Free enrolment is not enabled yet.","info");button.disabled=true;button.innerHTML="<span>Free Enrolment Coming Soon</span>";}
+  go("payment");
+ }catch(e){console.error(e);alert("Could not open payment. Please try again.");}
+}
 async function startCoursePayment(){
- const button=document.getElementById("payNowButton"),note=document.getElementById("payCourseNotice");
- if(!db?.auth||!snaPaymentCourseId)return alert("Please select a course and login again.");
- if(!window.Razorpay)return alert("Secure payment window could not load. Check internet and refresh.");
- const {data:{session}}=await db.auth.getSession();if(!session?.access_token)return alert("Session expired. Please login again.");
- button.disabled=true;button.textContent="Preparing secure payment…";note.textContent="Connecting to payment gateway…";
- try{const {data:order,error}=await db.functions.invoke("create-course-order",{body:{course_id:snaPaymentCourseId}});
+ const button=document.getElementById("payNowButton");
+ if(!db?.auth||!snaPaymentCourseId){setPaymentStatus("Please select a course and login again.","error");return;}
+ if(!window.Razorpay){setPaymentStatus("Razorpay could not load. Check your internet connection and refresh the page.","error");return;}
+ button.disabled=true;button.innerHTML="<span>Preparing secure payment…</span>";
+ setPaymentStatus("Connecting securely to Razorpay. Please wait…","info");
+ try{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token)throw new Error("Session expired. Please login again.");
+  const {data:order,error}=await db.functions.invoke("create-course-order",{body:{course_id:snaPaymentCourseId}});
   if(error||!order?.order_id||!order?.key_id)throw new Error(order?.error||error?.message||"Could not create payment order.");
-  const options={key:order.key_id,amount:order.amount,currency:order.currency,name:"Saathi Nursing Academy",description:order.course_title,order_id:order.order_id,prefill:{name:session.user.user_metadata?.full_name||"",email:session.user.email||""},theme:{color:"#102b59"},
-   handler:async function(response){note.textContent="Verifying payment securely…";
-    const {data:verified,error:verifyError}=await db.functions.invoke("verify-course-payment",{body:{razorpay_payment_id:response.razorpay_payment_id,razorpay_order_id:response.razorpay_order_id,razorpay_signature:response.razorpay_signature}});
-    if(verifyError||!verified?.success){note.textContent=verified?.error||verifyError?.message||"Payment verification is pending. Contact support if money was deducted.";alert(note.textContent);button.disabled=false;button.textContent="Retry Payment";return;}
-    note.textContent="Payment successful! Your course access is active.";alert("Payment successful! Course access has been activated.");go("mycourse");},
-   modal:{ondismiss:function(){note.textContent="Payment window closed. You can try again.";button.disabled=false;button.textContent="Pay Securely with Razorpay";}}};
-  const checkout=new Razorpay(options);checkout.on("payment.failed",function(resp){note.textContent=resp.error?.description||"Payment failed. Please try again.";button.disabled=false;button.textContent="Retry Payment";});checkout.open();
- }catch(e){console.error("Razorpay checkout",e);note.textContent=e.message||"Payment could not be started.";alert(note.textContent);button.disabled=false;button.textContent="Retry Payment";}}
+  const options={
+   key:order.key_id,amount:order.amount,currency:order.currency,name:"Saathi Nursing Academy",description:order.course_title,order_id:order.order_id,
+   prefill:{name:session.user.user_metadata?.full_name||"",email:session.user.email||""},theme:{color:"#102b59"},
+   handler:async function(response){
+    setPaymentStatus("Payment received. Verifying securely and activating your course…","info");
+    button.disabled=true;button.innerHTML="<span>Verifying payment…</span>";
+    try{
+     const {data:verified,error:verifyError}=await db.functions.invoke("verify-course-payment",{body:{razorpay_payment_id:response.razorpay_payment_id,razorpay_order_id:response.razorpay_order_id,razorpay_signature:response.razorpay_signature}});
+     if(verifyError||!verified?.success)throw new Error(verified?.error||verifyError?.message||"Payment verification is pending. Contact support if money was deducted.");
+     setPaymentStatus("Payment successful! Your course access is now active.","success");
+     button.innerHTML="<span>Payment Successful ✓</span>";alert("Payment successful! Course access has been activated.");go("mycourse");
+    }catch(e){console.error("Payment verification",e);setPaymentStatus(e.message||"Payment verification is pending. Contact support if money was deducted.","error");button.disabled=false;button.innerHTML="<span>Retry Payment</span><span>↻</span>";}
+   },
+   modal:{ondismiss:function(){setPaymentStatus("Payment window closed. No course access was activated. You can try again.","info");button.disabled=false;button.innerHTML='<span>Pay ₹'+snaPaymentAmount.toLocaleString("en-IN")+' Securely</span><span>→</span>';}}
+  };
+  const checkout=new Razorpay(options);
+  checkout.on("payment.failed",function(resp){setPaymentStatus(resp.error?.description||"Payment failed. Please try again.","error");button.disabled=false;button.innerHTML="<span>Retry Payment</span><span>↻</span>";});
+  checkout.open();
+ }catch(e){console.error("Razorpay checkout",e);setPaymentStatus(e.message||"Payment could not be started. Please try again.","error");button.disabled=false;button.innerHTML='<span>Pay ₹'+snaPaymentAmount.toLocaleString("en-IN")+' Securely</span><span>→</span>';}
+}
 function authMode(n){['login','register','admin'].forEach(x=>{const panel=document.getElementById('auth'+x[0].toUpperCase()+x.slice(1));if(panel)panel.classList.toggle('auth-hidden',x!==n);});if(n==='register')backToRegistration();}
 function toggleAuthPassword(id,on){document.getElementById(id).type=on?'text':'password'}
 function authNotice(msg){alert(msg)}
