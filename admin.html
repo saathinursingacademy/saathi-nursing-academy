@@ -200,17 +200,29 @@ async function boot(){
   $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
-  await loadOverview();
+  const allowedViews=new Set(["overview","students","courses","boxes","tests","questions","results","enrollments"]);
+  const requestedView=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
+  const initialView=allowedViews.has(requestedView)?requestedView:"overview";
+  showView(initialView,{replaceHistory:true});
  }catch(e){showAdminAccessError(e.message||"Could not verify your admin session.");}
 }
 function toggleSidebar(){$("sidebar").classList.toggle("open")}
-function showView(view){
- currentView=view;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+function showView(view,options={}){
+ const allowedViews=new Set(["overview","students","courses","boxes","tests","questions","results","enrollments"]);
+ if(!allowedViews.has(view))view="overview";
+ currentView=view;
+ if(options.replaceHistory)window.history.replaceState({adminView:view},"","#"+view);
+ else if(!options.fromHistory)window.history.pushState({adminView:view},"","#"+view);
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("sidebar").classList.remove("open");
  const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
- $("pageTitle").textContent=titles[view]||"Admin Panel";
+ $("pageTitle").textContent=titles[view];
  if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
 }
+window.addEventListener("popstate",()=>{
+ const view=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
+ showView(view,{fromHistory:true});
+});
 
 let boxRows=[],boxEditId=null,boxImageFile=null;
 async function loadBoxes(){
