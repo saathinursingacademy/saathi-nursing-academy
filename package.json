@@ -1,0 +1,37 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "Official App and Website of Saathi Nursing Academy Public ki",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saathinursingacademy/saathi-nursing-academy.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/saathinursingacademy/saathi-nursing-academy/issues"
+  },
+  "homepage": "https://github.com/saathinursingacademy/saathi-nursing-academy#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/push-notifications": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "esbuild": "^0.28.2",
+    "esbuild-wasm": "^0.28.2",
+    "rollup": "^5.2.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

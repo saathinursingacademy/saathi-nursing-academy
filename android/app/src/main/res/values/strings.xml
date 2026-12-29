@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Saathi Nursing Academy</string>
+    <string name="title_activity_main">Saathi Nursing Academy</string>
+    <string name="package_name">com.saathinursingacademy.app</string>
+    <string name="custom_url_scheme">com.saathinursingacademy.app</string>
+</resources>

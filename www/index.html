@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b59"><title>Saathi Nursing Academy</title>
+<style>
+:root{--navy:#102b59;--blue:#245bb0;--gold:#e6bd59;--ink:#172b4d;--muted:#687891;--bg:#f4f7fc;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button{font:inherit;cursor:pointer}.top{background:linear-gradient(110deg,#0b2148,#17417f);color:#fff;padding:15px max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 5px 20px #102b5925}.brand{display:flex;align-items:center;gap:11px}.seal{height:43px;width:43px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:13px;box-shadow:inset 0 0 0 3px #ffffff20}.brand strong{font-size:16px;letter-spacing:.2px}.brand small{display:block;color:#f2d88d;font-size:10px;margin-top:3px}.top button,.nav button{border:0;background:transparent;color:inherit}.backbar{display:none;position:relative;width:100%;height:46px;padding:6px 13px;align-items:center;background:linear-gradient(100deg,#102b59,#245bb0);border-bottom:2px solid #e6bd59;box-shadow:0 3px 12px #102b5928;z-index:4}.backbar button{display:flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 12px;border:1px solid #e6bd59;border-radius:18px;background:#fff;color:#102b59;font-size:14px;font-weight:800;line-height:1;box-shadow:0 2px 7px #071b3b30}.backbar button::first-letter{font-size:21px}.wrap{max-width:1080px;margin:auto;padding:23px 18px 96px}.hello{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.eyebrow{color:#b28a2f;font-size:11px;font-weight:800;letter-spacing:1.5px}.hello h1{font-size:25px;margin:6px 0}.muted{color:var(--muted)}.hero{border-radius:22px;padding:27px;background:linear-gradient(115deg,#102b59,#2863b5);color:white;position:relative;overflow:hidden;min-height:190px;display:flex;align-items:center}.hero:after{content:"";position:absolute;width:250px;height:250px;border:35px solid #ffffff16;border-radius:50%;right:-40px;top:-55px}.hero>div{position:relative;z-index:1;max-width:570px}.hero h2{font-size:26px;margin:9px 0}.hero p{color:#e2eafa;line-height:1.55;margin:0 0 16px}.pill{display:inline-block;background:#ffffff1a;color:#ffdf83;border:1px solid #ffffff35;border-radius:30px;padding:6px 11px;font-size:10px;font-weight:800;letter-spacing:1px}.gold{background:var(--gold);border:0;color:#172b4d;border-radius:10px;padding:11px 17px;font-weight:800}.dots{display:flex;justify-content:center;gap:7px;margin:12px}.dots i{height:6px;width:6px;background:#bdc8d8;border-radius:20px}.dots i:first-child{width:21px;background:#c69a3c}.section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px}.section-head h2{font-size:18px;margin:0}.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.tile{border:1px solid #e1e7f0;background:#fff;border-radius:16px;padding:19px;text-align:left;min-height:93px;box-shadow:0 7px 20px #142b5009;color:var(--ink);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:space-between}.course{background:#fff;border:1px solid #e1e7f0;border-radius:18px;overflow:hidden;margin:14px 0;box-shadow:0 8px 24px #142b500b}.course-banner{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:#071b3b}.course-detail-banner{min-height:170px;border-radius:17px;overflow:hidden;margin:0 0 12px;background:linear-gradient(115deg,#102b59,#2867b6);background-position:center;background-size:cover;display:flex;align-items:end;padding:20px;color:#fff;box-shadow:0 9px 24px #102b5925;position:relative}.course-detail-banner.rajasthan{background-image:url("file_00000000900492119b9298c9e73d5c46.png")}.course-detail-banner.bihar{background-image:url("file_0000000003289211b1ce2d78bb33e766.png")}.course-detail-banner.norcet{background-image:url("file_00000000830c921199abbcc1ca959bab.png")}.course-detail-banner.rrb{background-image:url("file_0000000033289211afd5fb31bc18980f.png")}.course-detail-banner.lmr{background:linear-gradient(115deg,#102b59,#a36c27)}.course-detail-banner.free{background:linear-gradient(115deg,#124b49,#287e73)}.course-art{min-height:145px;padding:22px;color:#fff;display:flex;align-items:end;position:relative;overflow:hidden;background:linear-gradient(115deg,#0e2c5c,#2867b6)}.course-art:after{content:"";position:absolute;width:190px;height:190px;border:22px solid #ffffff18;border-radius:50%;right:-22px;top:-35px}.course-art.rajasthan{background:linear-gradient(115deg,#123a68,#bd793d)}.course-art.bihar{background:linear-gradient(115deg,#123c61,#278c9c)}.course-art.rrb{background:linear-gradient(115deg,#102b59,#a53c36)}.course-art h3{position:relative;z-index:1;font-size:26px;margin:0}.course-body{padding:13px 15px;display:flex;gap:10px}.outline{background:#fff;border:1px solid #c9d4e3;color:#234b83;border-radius:9px;padding:10px 15px;font-weight:800;flex:1}.buy{background:#102b59;color:white;border:0;border-radius:9px;padding:10px 15px;font-weight:800;flex:1}.panel{background:#fff;border:1px solid #e2e8f0;border-radius:17px;padding:18px;margin:13px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f5f8fd;border-radius:13px;padding:14px}.stat b{display:block;font-size:22px;color:#163d77}.stat small{color:var(--muted)}.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{border:1px solid #d6dfeb;background:#fff;padding:10px 16px;border-radius:9px;color:#31527e;font-weight:700}.tabs button.active{background:#102b59;color:#fff;border-color:#102b59}.list{padding-left:20px;line-height:1.9}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e4e9f1;display:flex;justify-content:center;z-index:6;box-shadow:0 -5px 20px #102b590c}.nav button{color:#63738b;padding:10px 10px 9px;font-size:11px;font-weight:700;min-width:0;flex:1;max-width:150px;position:relative;transition:transform .2s ease,background .2s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap}.nav button.active{color:#fff;background:linear-gradient(145deg,#102b59,#245bb0);border-radius:13px 13px 10px 10px;transform:translateY(-6px);box-shadow:0 7px 16px #102b5940;min-width:0;padding-top:11px;padding-bottom:10px}.nav b{display:block;font-size:18px;margin-bottom:1px}.nav button.active b{font-size:20px}.hidden{display:none!important}.field{width:100%;padding:12px;border:1px solid #d6dfeb;border-radius:10px;margin:7px 0 13px}.notice{font-size:12px;color:#8a6520;background:#fff8e8;padding:12px;border-radius:10px;line-height:1.5}.auth-page{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:26px 14px;background:linear-gradient(145deg,#eaf0fa,#f8faff)}.auth-card{width:min(100%,460px);background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:26px;box-shadow:0 18px 55px #102b5918}.auth-brand{text-align:center;margin-bottom:23px}.auth-seal{width:66px;height:66px;border:3px solid #d6b35d;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:#102b59;color:#f2d88d;font-weight:900;font-size:21px;box-shadow:inset 0 0 0 4px #ffffff20}.auth-brand h2{font-size:17px;letter-spacing:.4px;margin:0;color:#102b59}.auth-brand p{margin:5px 0 0;color:#a17a2c;font-size:12px}.auth-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f0f4fa;padding:5px;border-radius:12px;margin-bottom:22px}.auth-switch button{border:0;border-radius:9px;background:transparent;padding:10px 4px;color:#536783;font-size:12px;font-weight:800}.auth-switch button.active{background:#102b59;color:white;box-shadow:0 3px 9px #102b5925}.auth-card h1{font-size:24px;margin:0 0 5px;color:#102b59}.auth-sub{font-size:13px;color:#718097;margin:0 0 20px}.auth-label{font-size:12px;font-weight:800;color:#344b6c}.auth-input{width:100%;height:46px;border:1px solid #d9e1ed;border-radius:10px;padding:0 13px;margin:7px 0 15px;font:inherit;color:#172b4d;background:#fff}.auth-input:focus{outline:2px solid #b9ccef;border-color:#245bb0}.auth-primary{width:100%;height:48px;border:0;border-radius:11px;background:linear-gradient(100deg,#102b59,#245bb0);color:#fff;font-weight:800;margin-top:7px;box-shadow:0 7px 16px #102b5925}.auth-link{border:0;background:none;color:#245bb0;font-weight:700;font-size:12px;padding:0}.auth-bottom{text-align:center;margin-top:17px;font-size:12px;color:#718097}.auth-row{display:flex;align-items:center;justify-content:space-between;margin:-3px 0 14px;font-size:12px;color:#536783}.auth-check{display:flex;align-items:center;gap:7px}.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.auth-grid .full{grid-column:1/-1}.auth-hidden{display:none!important}#authResetPassword.recovery-visible{display:block!important}.password-recovery #authResetPassword{display:block!important}@media(max-width:520px){.auth-page{min-height:calc(100vh - 65px);padding:14px 10px}.auth-card{padding:21px 18px;border-radius:20px}.auth-grid{grid-template-columns:1fr}.auth-grid .full{grid-column:auto}}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}.course-grid{display:block}.course{margin:0 0 16px}.hero{min-height:210px}.stats{max-width:600px}}@media(max-width:420px){.nav button{padding:10px 3px;min-width:0;flex:1;font-size:10px}.brand strong{font-size:14px}.hello h1{font-size:22px}.hero h2{font-size:23px}}
+
+/* Compact layout refinement */
+.wrap{padding-top:16px;padding-bottom:88px}.hello{margin-bottom:12px}.hero{min-height:155px;padding:21px}.hero h2{font-size:23px;margin:7px 0}.hero p{margin-bottom:11px}.section-head{margin:18px 0 10px}.tiles{gap:9px}.tile{min-height:72px;padding:14px;border-radius:13px}.course{margin:10px 0;border-radius:15px}.course-banner{max-height:420px}.course-art{min-height:112px;padding:17px}.course-art h3{font-size:22px}.course-body{padding:10px 12px;gap:8px}.panel{padding:15px;margin:10px 0}.tabs{margin:12px 0}.list{line-height:1.65}.content-list{list-style:none;padding:0;margin:10px 0}.content-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;margin:7px 0;background:#f5f8fd;border:1px solid #e8edf5;border-radius:10px;font-size:13px}.content-list b{white-space:nowrap;color:#173f7b;background:#e5eefb;border-radius:20px;padding:5px 9px;font-size:12px}.content-total{display:flex;align-items:center;justify-content:space-between;padding:12px 13px;margin-top:10px;background:#102b59;color:#fff;border-radius:11px;font-weight:800}.course-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.course-meta span{background:#f3f6fb;border-radius:8px;padding:7px 9px;font-size:11px;color:#536783}@media(max-width:520px){.wrap{padding:14px 13px 88px}.hero{min-height:145px;padding:18px;border-radius:17px}.hero h2{font-size:21px}.tile{min-height:66px;padding:12px;font-size:14px}.course-banner{max-height:360px}.course-art{min-height:100px}.course-body button{padding:10px 9px;font-size:13px}.content-list li{padding:10px;font-size:12px}}
+.norcet-banner{min-height:260px;border-radius:18px;overflow:hidden;background:linear-gradient(115deg,#061b40 0%,#123b78 62%,#071a39 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:28px 24px;position:relative;box-shadow:0 12px 28px #102b5925}.norcet-banner:before{content:"✚";position:absolute;right:26%;top:8px;color:#ffffff18;font-size:140px;font-weight:900}.norcet-banner-copy{position:relative;z-index:1}.norcet-banner-copy>span{color:#f6d34f;font-weight:800;letter-spacing:1.5px;font-size:12px}.norcet-banner-copy h1{font-size:clamp(42px,9vw,76px);line-height:1;margin:12px 0 5px;font-weight:950;letter-spacing:-2px}.norcet-banner-copy h1 b{color:#ffd329}.norcet-banner-copy h2{display:inline-block;background:#e21c2a;color:white;padding:7px 18px;border-radius:8px;font-size:clamp(20px,4vw,30px);margin:4px 0 8px}.norcet-banner-copy p{font-size:16px;font-weight:700;margin:5px 0 0;color:#fff}.norcet-banner-side{position:relative;z-index:1;border:2px solid #e6bd59;border-radius:14px;padding:16px 12px;text-align:center;color:#f7d66e;font-weight:900;line-height:1.45;letter-spacing:1px;background:#ffffff10}.norcet-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.norcet-actions button{width:100%;min-height:54px;font-size:18px;font-weight:800}.norcet-actions .outline{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px}.norcet-actions .buy{background:#ffd21f;color:#101e39;border:0;border-radius:12px}@media(max-width:520px){.norcet-banner{min-height:210px;padding:20px 16px}.norcet-banner-side{font-size:11px;padding:10px 8px}.norcet-banner-copy p{font-size:13px}.norcet-actions{gap:8px}.norcet-actions button{font-size:16px}} .norcet-banner{padding:0!important;min-height:0!important;background:#071b3b!important}.norcet-banner:before{display:none}.norcet-banner-image{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:18px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;color:#102b50;border-bottom:1px solid #e9edf3}.top .brand{flex:1;min-width:0}.top .brand strong{display:block;font-size:13px;line-height:1.25;letter-spacing:.15px;white-space:nowrap}.top .brand small{display:block;margin-top:3px;color:#a47b25;font-size:10px}.top-action{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-size:21px;line-height:1;border:1px solid #c9a64b;background:#fff;color:#102b50;padding:0}.menu-action{background:#102b50;color:#f4d477;border-color:#102b50}.profile-action{background:#102b50;color:#fff;border-color:#102b50}.notification-action span{font-size:22px}
+
+.hello{margin:10px 0 12px;padding:0}.hello h2{margin:0;font-size:18px;color:#102b50}
+#homeHero{touch-action:pan-y;min-height:190px;margin-bottom:8px}
+#home .tiles{margin-top:14px}
+
+#homeHero.image-slide{padding:14px;min-height:190px;background-color:#102b59}#homeHero.image-slide>div{display:none}#homeHero.image-slide:after{display:none}#homeHero.image-slide #heroAction{display:none}
+
+/* Compact NORCET popular test series card */
+.popular-wrap{margin:17px 0 4px}.popular-heading{font-size:17px;margin:0 0 9px;color:#102b59}.popular-card{position:relative;background:linear-gradient(120deg,#102b59,#24518b);color:#fff;border-radius:14px;padding:13px 13px 11px;box-shadow:0 7px 18px #102b591c;overflow:hidden}.popular-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.popular-title{font-size:21px;font-weight:900;margin:7px 0 2px}.popular-sub{font-size:13px;font-weight:750;margin:0 0 4px}.popular-desc{font-size:11px;line-height:1.4;color:#e0e9f7;margin:0 0 10px}.popular-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.popular-stat{background:#ffffff12;border-radius:8px;padding:7px 5px;text-align:center}.popular-stat b{display:block;font-size:13px;color:#fff}.popular-stat small{font-size:10px;color:#dce6f5}.popular-price-row{display:flex;align-items:center;gap:8px;margin:8px 0 10px}.popular-price{font-size:21px;font-weight:900}.popular-old{font-size:12px;color:#d8e1ef;text-decoration:line-through}.popular-discount{margin-left:auto;background:#ffd54a;color:#172b4d;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:900}.popular-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.popular-actions button{border:0;border-radius:8px;padding:9px 8px;font-size:13px;font-weight:850}.popular-explore{background:#fff;color:#102b59}.popular-buy{background:#ffd54a;color:#172b4d}.live-pill{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#d7192d;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:900;letter-spacing:.5px}.live-dot{width:7px;height:7px;border-radius:50%;background:#e11d32;animation:liveBlink .9s infinite}@keyframes liveBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 #e11d3266}50%{opacity:.25;box-shadow:0 0 0 5px #e11d3200}}\n/* NORCET 12 image banner */\n.popular-image-card{position:relative;border-radius:13px;overflow:hidden;box-shadow:0 6px 18px #102b5920;background:#102b59}.popular-banner-img{display:block;width:100%;height:auto;object-fit:contain}.popular-live-overlay{position:absolute;top:9px;right:9px;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:20px;background:#fff;color:#d7192d;font-size:10px;font-weight:900;letter-spacing:.4px}.image-banner-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.image-banner-actions button{border:0;border-radius:8px;padding:10px 8px;font-size:13px;font-weight:850}.image-banner-actions .popular-explore{background:#102b59;color:#fff}.image-banner-actions .popular-buy{background:#ffd54a;color:#172b4d}\n\n/* Compact NORCET 12 details below banner */\n.nor-price-panel{margin-top:8px;padding:10px 12px;background:#f3f6fb;border:1px solid #e1e8f2;border-radius:10px;color:#102b59}.nor-course-name{font-size:14px;font-weight:850;margin-bottom:5px}.nor-validity{font-size:11px;color:#52627a;margin-bottom:7px}.nor-price-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.nor-old-price{font-size:12px;color:#718096;text-decoration:line-through}.nor-discount{font-size:10px;font-weight:900;color:#b42332;background:#ffe8eb;border-radius:5px;padding:4px 6px}.nor-final-price{margin-left:auto;font-size:20px;font-weight:950;color:#147444}\n
+/* Visibility hardening: keep the student drawer opaque and above the page */
+#home-menu{position:fixed!important;inset:0!important;z-index:99999!important;isolation:isolate!important;display:block!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#home-menu .menu-backdrop{position:absolute!important;inset:0!important;background:rgba(7,21,44,.72)!important;opacity:1!important;z-index:0!important}
+#home-menu .menu-sheet{position:absolute!important;top:0!important;bottom:0!important;left:0!important;width:min(88vw,360px)!important;min-height:100vh;background-color:#fff!important;color:#172b4d!important;opacity:1!important;visibility:visible!important;z-index:1!important;box-shadow:12px 0 40px rgba(0,0,0,.28)!important}
+#home-menu .menu-profile,#home-menu .menu-links,#home-menu .menu-bottom{background-color:#fff!important}
+#home-menu .menu-links button,#home-menu .menu-settings,#home-menu .menu-dark-row{color:#172b4d!important}
+body.dark-mode #home-menu .menu-sheet,body.dark-mode #home-menu .menu-profile,body.dark-mode #home-menu .menu-links,body.dark-mode #home-menu .menu-bottom{background-color:#182437!important;color:#e8eef8!important}
+/* Full-height student navigation drawer */
+#home-menu{position:fixed;inset:0;z-index:1000}.menu-backdrop{position:absolute;inset:0;background:#07152bcc}.menu-sheet{position:absolute;top:0;bottom:0;left:0;width:min(88vw,360px);background:#fff;color:#172b4d;box-shadow:12px 0 40px #0003;display:flex;flex-direction:column;padding:20px 16px max(18px,env(safe-area-inset-bottom));overflow-y:auto;animation:menuIn .2s ease-out}.menu-profile{display:flex;align-items:center;gap:12px;padding:12px 4px 20px;border-bottom:1px solid #e6ebf2}.menu-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#102b59;color:#f5d477;font-size:25px;border:2px solid #e6bd59}.menu-user{min-width:0;flex:1}.menu-user b{display:block;font-size:15px;color:#102b59;overflow-wrap:anywhere}.menu-user small{display:block;font-size:11px;color:#687891;margin:4px 0}.menu-user button{border:0;background:none;padding:0;color:#245bb0;font-size:12px;font-weight:700}.menu-close{border:0;background:#f0f3f8;color:#102b59;border-radius:50%;width:32px;height:32px;font-size:22px}.menu-links{padding:14px 0;flex:1}.menu-links button,.menu-settings,.menu-logout{width:100%;display:flex;align-items:center;gap:13px;padding:14px 10px;border:0;background:transparent;color:#172b4d;text-align:left;font-weight:650;border-radius:9px}.menu-links button span,.menu-settings span,.menu-logout span{width:23px;color:#b28a2f;font-size:19px;text-align:center}.menu-links button i,.menu-settings i{margin-left:auto;font-style:normal;color:#9aa7b8}.menu-links button:active,.menu-settings:active{background:#f0f4fa}.menu-bottom{border-top:1px solid #e6ebf2;padding-top:12px}.menu-dark-row{display:flex;align-items:center;justify-content:space-between;padding:12px 10px;font-weight:650}.theme-switch{width:43px;height:24px;border:0;border-radius:20px;background:#aab4c2;padding:3px;transition:.2s}.theme-switch i{display:block;width:18px;height:18px;border-radius:50%;background:white;transition:.2s}.theme-switch.on{background:#245bb0}.theme-switch.on i{transform:translateX(19px)}.menu-logout{color:#b42332}.menu-logout span{color:#b42332}@keyframes menuIn{from{transform:translateX(-18px);opacity:.7}to{transform:translateX(0);opacity:1}}
+body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:var(--ink)}body.dark-mode .page,body.dark-mode .panel,body.dark-mode .course,body.dark-mode .auth-card{color:var(--ink)}body.dark-mode .menu-sheet{background:#182437;color:#e8eef8}body.dark-mode .menu-user b,body.dark-mode .menu-links button,body.dark-mode .menu-settings,body.dark-mode .menu-dark-row{color:#e8eef8}body.dark-mode .menu-profile,body.dark-mode .menu-bottom{border-color:#34435a}body.dark-mode .menu-links button:active{background:#26364d}
+
+/* Welcome quick links */
+.quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.quick-link{min-width:0;min-height:58px;padding:9px 5px;border:1.5px solid #d6b45c;border-radius:11px;background:#102b59;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:800;line-height:1.15;box-shadow:0 3px 9px #102b5918}
+.quick-link span{font-size:17px;color:#f4d477;line-height:1}
+.quick-link:active{transform:scale(.98)}
+.not-found-page{text-align:center;max-width:480px;margin:12vh auto;padding:28px 20px;background:#fff;border:1px solid #e3e9f2;border-radius:18px;box-shadow:0 10px 28px #102b5910}
+.not-found-code{font-size:42px;font-weight:950;color:#102b59;margin:0 0 7px}.not-found-page h2{font-size:20px;margin:0 0 8px;color:#102b59}.not-found-page p{font-size:13px;color:#687891;margin:0 0 18px}.not-found-page button{border:0;border-radius:9px;background:#102b59;color:#fff;padding:10px 20px;font-weight:800}
+/* Signed-in student profile — premium layout */
+#studentProfileView{display:none}.student-profile-card{margin:8px 0 20px;color:#172b4d}.student-profile-hero{position:relative;display:flex;align-items:center;gap:14px;padding:23px 18px 25px;border-radius:19px;background:linear-gradient(135deg,#0b2148,#17447b);color:#fff;box-shadow:0 9px 22px #102b5928;overflow:hidden}.student-profile-hero:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff20;border-radius:50%;right:-48px;top:-65px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06}.student-profile-avatar{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#102b59;border:3px solid #e5c66e;font-size:21px;font-weight:900;box-shadow:0 4px 12px #0003;z-index:1}.student-profile-identity{min-width:0;z-index:1}.student-profile-identity h1{font-size:18px;line-height:1.25;color:#fff;margin:0 0 5px;overflow-wrap:anywhere}.student-profile-identity p{font-size:12px;color:#d7e2f2;margin:0}.student-profile-status{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 9px;border-radius:20px;background:#ffffff18;color:#d9fbe6;font-size:10px;font-weight:850;letter-spacing:.35px}.student-profile-status i{width:7px;height:7px;border-radius:50%;background:#49d18b;box-shadow:0 0 0 3px #49d18b25}.student-profile-info,.student-profile-settings{background:#fff;border:1px solid #e5eaf2;border-radius:16px;padding:15px;margin-top:13px;box-shadow:0 5px 17px #102b590b}.student-profile-info h2,.student-profile-settings h2{font-size:14px;font-weight:900;color:#102b59;margin:0 0 8px}.student-profile-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #edf0f5}.student-profile-row:last-child{border-bottom:0;padding-bottom:2px}.student-profile-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#eef3fb;color:#173b70;font-size:16px}.student-profile-value{min-width:0;flex:1}.student-profile-value small{display:block;color:#77849a;font-size:10px;font-weight:650;margin-bottom:3px}.student-profile-value b{display:block;color:#172b4d;font-size:13px;font-weight:800;overflow-wrap:anywhere}.student-profile-action{width:100%;display:flex;align-items:center;gap:11px;padding:11px;border-radius:12px;border:1px solid #e2e8f1;background:#f9fbfe;color:#173b70;text-align:left;margin-top:8px}.student-profile-action .setting-symbol{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#eaf0fa;display:grid;place-items:center;font-size:18px;font-weight:800}.student-profile-action span:nth-child(2){flex:1;font-size:13px;font-weight:850}.student-profile-action small{display:block;margin-top:3px;color:#78869a;font-size:10px;font-weight:500}.student-profile-action>i{font-size:22px;font-style:normal;color:#7a879a}.student-profile-logout{background:#fff8f7;border-color:#f4dfdc;color:#b42332}.student-profile-logout .setting-symbol{background:#ffebe8;color:#b42332}
+.mycourse-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}.mycourse-tabs button{border:1px solid #d8e0ec;background:#edf2fa;color:#173b70;border-radius:9px;padding:9px 10px;font-size:12px;font-weight:800}.mycourse-tabs button.active{background:#102b59;border-color:#102b59;color:#fff;box-shadow:0 3px 9px #102b5925}
+.managed-student-box{margin:18px 0 22px;padding:13px;background:#fff;border:1px solid #e1e7f0;border-radius:16px}.managed-student-box>.section-head{margin:4px 0 10px}.managed-student-box>.section-head h2{font-size:17px;color:#102b59}.managed-student-box>.course{margin:10px 0}.managed-student-box>p{font-size:13px;line-height:1.5}
+\n/* Premium Test Series course card */\n.norcet-premium-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px #102b5918;margin:4px 0 18px}.norcet-premium-card .norcet-banner{border-radius:0;box-shadow:none}.norcet-premium-card .norcet-banner-image{border-radius:0;max-height:420px}.norcet-premium-body{padding:15px}.norcet-premium-body .nor-course-name{font-size:19px;font-weight:900;color:#102b59;margin:0 0 12px}.norcet-premium-info{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(0,1.2fr);gap:10px;align-items:stretch}.norcet-validity-box{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:11px 12px;background:#f4f7fc;border:1px solid #e5ebf4;border-radius:11px}.norcet-validity-box span{font-size:9px;letter-spacing:1px;font-weight:900;color:#73829a}.norcet-validity-box b{font-size:14px;color:#102b59}.norcet-premium-info .nor-price-panel{margin:0;padding:9px 10px;display:flex;align-items:center;background:#fffaf0;border-color:#f0dfb4}.norcet-premium-info .nor-price-line{width:100%;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px}.norcet-premium-info .nor-old-price{font-size:11px}.norcet-premium-info .nor-discount{order:0;margin:0;font-size:9px}.norcet-premium-info .nor-final-price{order:1;margin:0;font-size:23px;color:#147444}.norcet-premium-info .nor-old-price{order:2}.norcet-premium-card .norcet-actions{margin-top:12px;gap:10px}.norcet-premium-card .norcet-actions button{min-height:47px;font-size:14px;border-radius:11px}.norcet-premium-card .norcet-actions .buy{background:linear-gradient(110deg,#f5cf56,#e7b93c);color:#172b4d;box-shadow:0 5px 12px #b28a2f25}@media(max-width:360px){.norcet-premium-body{padding:11px}.norcet-premium-info{grid-template-columns:.9fr 1.1fr;gap:7px}.norcet-validity-box{padding:9px}.norcet-premium-info .nor-final-price{font-size:20px}}\n
+/* Premium visual polish: subtle academy-gold accents */
+.norcet-premium-card{border:1px solid #d8bd78;box-shadow:0 14px 32px #102b5920,0 0 0 3px #d8bd7818}.norcet-premium-card:before{content:"";display:block;height:4px;background:linear-gradient(90deg,#102b59 0%,#d8b653 48%,#f3df9d 100%)}.norcet-premium-card .norcet-banner-image{width:100%;object-fit:cover}.norcet-premium-body{background:linear-gradient(180deg,#fff 0%,#fcfcfe 100%)}.norcet-premium-body .nor-course-name{display:flex;align-items:center;gap:8px;letter-spacing:.1px}.norcet-premium-body .nor-course-name:after{content:"POPULAR TEST SERIES";font-size:8px;letter-spacing:.7px;color:#8b6a20;background:#fff5d8;border:1px solid #f0dfb4;border-radius:20px;padding:4px 7px}.norcet-validity-box{background:linear-gradient(145deg,#f8faff,#eef3fb);border-color:#dce5f2}.norcet-premium-info .nor-price-panel{background:linear-gradient(145deg,#fffdf7,#fff6df);border-color:#e8d49e}.norcet-premium-info .nor-final-price{font-size:25px;text-shadow:0 1px 0 #fff}.norcet-premium-card .norcet-actions .outline{border:1px solid #c7a34d;background:#fff;color:#102b59}.norcet-premium-card .norcet-actions .buy{background:linear-gradient(110deg,#f7dc83,#e5b83f);border:1px solid #d3a632;color:#172b4d;box-shadow:0 5px 13px #b28a2f30}
+
+/* Corrected shared course cards: real course data only, clear price and button spacing */
+.premium-course-card{margin:14px 0 18px!important;padding:0!important;overflow:hidden;border:1px solid #d8bd78!important;border-radius:17px!important;background:#fff;box-shadow:0 10px 24px #102b5918!important}
+.premium-course-card:before{content:"";display:block;height:4px;background:linear-gradient(90deg,#102b59,#d8b653 52%,#f3df9d)}
+.premium-course-card>.course-banner{display:block;width:100%;height:auto;max-height:230px;min-height:110px;object-fit:cover;border-radius:0!important;margin:0!important}
+.premium-course-placeholder{display:grid;place-items:center;background:linear-gradient(120deg,#102b59,#245bb0);color:#fff;font-size:20px;font-weight:900;padding:25px;text-align:center}
+.premium-course-body{padding:15px!important}
+.premium-course-body h3{margin:0 0 4px;color:#102b59;font-size:19px;font-weight:900}
+.premium-course-body>p{margin:0 0 12px;font-size:12px}
+.premium-course-price{margin:0 0 13px!important;padding:10px 12px!important;border:1px solid #ead9aa!important;border-radius:11px!important;background:#fffaf0!important}
+.premium-course-price .nor-price-line{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap;gap:9px!important;width:100%}
+.premium-course-price .nor-old-price{order:0;font-size:12px;margin:0!important}
+.premium-course-price .nor-discount{order:1;font-size:10px;margin:0!important}
+.premium-course-price .nor-final-price{order:2;font-size:23px;font-weight:900;color:#147444;margin:0!important}
+.premium-course-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;width:100%;margin:0!important}
+.premium-course-actions button{display:block!important;box-sizing:border-box;width:100%!important;min-width:0;min-height:48px!important;margin:0!important;padding:10px 8px!important;border-radius:11px!important;font-size:14px!important;font-weight:850!important;white-space:nowrap}
+.premium-course-actions .outline{border:1px solid #c7a34d!important;background:#fff!important;color:#102b59!important}
+.premium-course-actions .buy{border:1px solid #d3a632!important;background:linear-gradient(110deg,#f7dc83,#e5b83f)!important;color:#172b4d!important;box-shadow:0 4px 10px #b28a2f20}
+@media(max-width:360px){.premium-course-body{padding:11px!important}.premium-course-price{padding:9px!important}.premium-course-price .nor-price-line{gap:6px!important}.premium-course-price .nor-final-price{font-size:20px!important}.premium-course-actions{gap:8px!important}.premium-course-actions button{font-size:12px!important}}
+/* Final shared compact course card layout with validity row */
+.premium-course-card{margin:10px 0 13px!important;border-radius:14px!important}
+.premium-course-card>.course-banner{max-height:190px;min-height:95px;object-fit:cover}
+.premium-course-body{padding:9px 11px!important;display:block!important}
+.premium-course-body h3{font-size:16px!important;line-height:1.2;margin:0 0 2px!important}
+.premium-course-body>p{font-size:10px!important;margin:0 0 5px!important}
+.premium-course-validity{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;margin:0 0 6px;background:#f2f6fc;border:1px solid #e3eaf4;border-radius:7px;color:#536783;font-size:9px;line-height:1.2}
+.premium-course-validity span{font-weight:850;letter-spacing:.45px}
+.premium-course-validity b{color:#102b59;font-size:10px}
+.premium-course-price{padding:5px 8px!important;margin:0 0 7px!important;border-radius:8px!important}
+.premium-course-price .nor-price-line{justify-content:flex-start!important;gap:7px!important}
+.premium-course-price .nor-final-price{font-size:19px!important;margin-left:auto!important}
+.premium-course-price .nor-old-price{font-size:10px!important}
+.premium-course-price .nor-discount{font-size:9px!important;padding:3px 5px!important}
+.premium-course-actions{gap:8px!important}
+.premium-course-actions button{min-height:36px!important;padding:6px 8px!important;border-radius:8px!important;font-size:12px!important}
+@media(max-width:520px){.premium-course-card>.course-banner{max-height:150px;min-height:80px}.premium-course-body{padding:8px 9px!important}.premium-course-body h3{font-size:15px!important}.premium-course-validity{padding:4px 7px;margin-bottom:5px}.premium-course-price{padding:5px 7px!important;margin-bottom:6px!important}.premium-course-price .nor-final-price{font-size:18px!important}.premium-course-actions button{min-height:35px!important;font-size:11px!important}}
+
+/* NORCET landing page: match the compact premium course-card layout */
+.norcet-premium-card{margin:10px 0 13px!important;border-radius:14px!important}
+.norcet-premium-card .norcet-banner-image{display:block;width:100%;max-height:190px!important;min-height:95px;object-fit:cover!important}
+.norcet-premium-body{padding:9px 11px!important}
+.norcet-premium-body .nor-course-name{font-size:16px!important;line-height:1.2!important;margin:0 0 6px!important}
+.norcet-premium-info{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;gap:7px!important}
+.norcet-validity-box{padding:7px 8px!important;gap:4px!important;border-radius:8px!important}
+.norcet-validity-box span{font-size:9px!important}
+.norcet-validity-box b{font-size:12px!important}
+.norcet-premium-info .nor-price-panel{padding:5px 7px!important;border-radius:8px!important}
+.norcet-premium-info .nor-price-line{width:100%!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:5px!important}
+.norcet-premium-info .nor-old-price{order:0!important;font-size:10px!important;white-space:nowrap}
+.norcet-premium-info .nor-discount{order:1!important;margin:0!important;padding:3px 5px!important;font-size:9px!important;white-space:nowrap}
+.norcet-premium-info .nor-final-price{order:2!important;margin-left:auto!important;font-size:18px!important;white-space:nowrap}
+.norcet-premium-card .norcet-actions{margin-top:7px!important;gap:8px!important}
+.norcet-premium-card .norcet-actions button{min-height:36px!important;padding:6px 8px!important;font-size:12px!important;border-radius:8px!important}
+@media(max-width:520px){
+ .norcet-premium-card .norcet-banner-image{max-height:150px!important;min-height:80px}
+ .norcet-premium-body{padding:8px 9px!important}
+ .norcet-premium-info{gap:6px!important}
+ .norcet-validity-box{padding:6px 7px!important}
+ .norcet-premium-info .nor-price-panel{padding:5px 6px!important}
+ .norcet-premium-info .nor-final-price{font-size:17px!important}
+ .norcet-premium-card .norcet-actions button{min-height:35px!important;font-size:11px!important}
+}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style id="mobile-mock-test-layout">
+#testdetail{padding-bottom:0}
+#testdetail>h1{font-size:18px;margin:8px 0 10px}
+#testdetail #testDetailBody{padding:10px 11px;margin:0 0 10px;border-radius:13px}
+#testDetailBody .test-scroll-content{max-height:calc(100dvh - 255px);overflow-y:auto;overscroll-behavior:contain;padding:1px 1px 14px;-webkit-overflow-scrolling:touch}
+#testDetailBody .test-question-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:0 0 8px}
+#testDetailBody .test-clock{font-size:17px;color:#b42318}
+#testDetailBody .test-question-grid{display:flex;gap:5px;overflow-x:auto;padding:3px 0 8px;white-space:nowrap}
+#testDetailBody .test-question-grid button{flex:0 0 31px;height:31px;border:1px solid #d5dde8;border-radius:7px;background:#fff;color:#26384b;font-size:12px;font-weight:750;padding:0}
+#testDetailBody .test-question-grid button.current{background:#174b89;color:#fff;border-color:#174b89}
+#testDetailBody .test-question-grid button.answered{box-shadow:inset 0 0 0 2px #168653}
+#testDetailBody .test-progress{height:4px;background:#e7edf5;border-radius:9px;margin:2px 0 10px;overflow:hidden}
+#testDetailBody .test-progress span{display:block;height:100%;background:#174b89;border-radius:9px}
+#testDetailBody .test-question-image{display:block;width:100%;max-width:680px;max-height:420px;object-fit:contain;margin:10px auto 14px;border:1px solid #dce5ef;border-radius:12px;background:#fff;padding:5px}.test-question-text{font-size:14px;font-weight:650;line-height:1.38;margin:8px 0 10px;overflow-wrap:anywhere}
+#testDetailBody .test-options{display:grid;gap:6px}
+#testDetailBody .test-option{width:100%;min-height:0;margin:0;padding:8px 9px;display:flex;align-items:flex-start;justify-content:flex-start;gap:8px;text-align:left;border:1px solid #dce3ec;border-radius:9px;background:#fff;color:#26384b;font-size:12.5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+#testDetailBody .test-option>span{flex:1;min-width:0}
+#testDetailBody .test-option.selected{border:1.5px solid #174b89;background:#edf4ff}
+#testDetailBody .review-option{cursor:default}
+#testDetailBody .review-option.correct{border-color:#168653;background:#e8f7ef;color:#087443}
+#testDetailBody .review-option.wrong{border-color:#d32f2f;background:#fff0f0;color:#b42318}
+#testDetailBody .review-option strong{font-size:10px;white-space:nowrap}
+#testDetailBody .test-answer-summary{font-size:12px;line-height:1.4;margin:9px 0}
+#testDetailBody .test-answer-summary p{margin:4px 0}
+#testDetailBody .test-rationale{padding:11px;border:1px solid #d7e2ea;border-radius:10px;background:#f3f8fb;font-size:12px;line-height:1.45;margin:8px 0}
+#testDetailBody .test-rationale>div{margin-top:6px;overflow-wrap:anywhere}
+#testDetailBody .test-fixed-actions{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:1fr 1fr auto;gap:7px;padding:8px 10px;background:#fff;border-top:1px solid #dfe6ef;box-shadow:0 -4px 14px #102b5914}
+#testDetailBody .test-fixed-actions button{min-height:39px;padding:8px 9px;border-radius:8px;font-size:12px;font-weight:800}
+#testDetailBody .test-fixed-actions button:disabled{opacity:.4}
+#testDetailBody .test-fixed-actions .test-submit{border:0;background:#147d50;color:#fff}
+#testDetailBody .test-fixed-actions .test-submit{grid-column:1 / -1;justify-self:center;width:min(160px,50%)}
+#testDetailBody .test-fixed-actions .buy{background:#174b89;color:#fff}
+#testDetailBody .test-fixed-actions .test-result-back{grid-column:1 / -1;justify-self:center;width:min(160px,50%)}
+@media(max-width:520px){
+ #testdetail>h1{font-size:16px;margin:5px 0 8px}
+ #testdetail #testDetailBody{padding:8px;margin-bottom:8px}
+ #testDetailBody .test-scroll-content{max-height:calc(100dvh - 235px)}
+ #testDetailBody .test-question-text{font-size:13px;line-height:1.32;margin:6px 0 8px}
+ #testDetailBody .test-option{font-size:12px;padding:7px 8px;gap:7px;line-height:1.3}
+ #testDetailBody .test-question-grid button{flex-basis:29px;height:29px}
+ #testDetailBody .test-fixed-actions{bottom:calc(58px + env(safe-area-inset-bottom));padding:7px 8px;gap:6px}
+ #testDetailBody .test-fixed-actions button{min-height:37px;font-size:11px;padding:7px 6px}
+}
+@media(max-height:650px){#testDetailBody .test-scroll-content{max-height:calc(100dvh - 205px)}}
+</style>
+<style id="test-instructions-mobile">
+.test-instructions-card{background:#fff;border:1px solid #dce5f1;border-radius:18px;padding:17px;box-shadow:0 8px 24px #102b5910;color:#172b4d}
+.test-instructions-heading{margin-bottom:15px}.test-kicker{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#b28a2f}.test-instructions-heading h2{font-size:21px;line-height:1.2;margin:5px 0;color:#102b59}.test-instructions-heading p{font-size:12px;line-height:1.45;color:#687891;margin:0}
+.test-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.test-stat{min-width:0;background:#f3f7fd;border:1px solid #e4ebf5;border-radius:12px;padding:11px;display:grid;grid-template-columns:25px 1fr;align-items:center;column-gap:6px}.test-stat>span{grid-row:span 2;font-size:19px}.test-stat b{font-size:18px;line-height:1.2;color:#102b59;overflow-wrap:anywhere}.test-stat small{font-size:10px;color:#687891;margin-top:3px}
+.test-rules-title{font-size:14px;font-weight:850;color:#102b59;margin:17px 0 9px}.test-rules-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.test-rules-list li{display:flex;gap:10px;align-items:flex-start;background:#f8faff;border:1px solid #e9eef6;border-radius:11px;padding:10px}.test-rules-list li>span{flex:0 0 27px;height:27px;border-radius:8px;background:#e7eef9;color:#245bb0;display:grid;place-items:center;font-size:10px;font-weight:900}.test-rules-list b{display:block;font-size:12px;color:#243c60}.test-rules-list small{display:block;font-size:11px;line-height:1.4;color:#687891;margin-top:3px}
+.test-help-details{margin-top:10px;border:1px solid #dfe7f2;border-radius:11px;padding:11px;background:#fbfcff}.test-help-details summary{font-size:12px;font-weight:800;color:#24518b;cursor:pointer}.test-help-details>div{font-size:11px;line-height:1.7;color:#536783;padding:9px 2px 0}
+.test-warning{margin-top:11px;padding:12px;border-radius:11px;background:#fff8e8;border:1px solid #f1dfb7;color:#805d1b}.test-warning b{font-size:12px}.test-warning p{font-size:11px;line-height:1.5;margin:5px 0 0}
+.test-agree-row{display:flex;gap:10px;align-items:flex-start;margin-top:13px;padding:11px;border:1px solid #cbd9ed;border-radius:11px;background:#f2f6fc;font-size:11px;line-height:1.45;font-weight:750;color:#233e67}.test-agree-row input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#174b91}
+.test-start-btn,.test-back-btn{width:100%;min-height:47px;border-radius:11px;font-weight:850;margin-top:10px}.test-start-btn{border:0;background:linear-gradient(100deg,#102b59,#245bb0);color:#fff;box-shadow:0 6px 16px #102b5925}.test-start-btn:disabled{background:#aab6c8;box-shadow:none;cursor:not-allowed;opacity:.8}.test-back-btn{border:1px solid #cbd6e5;background:#fff;color:#234b83}
+@media(max-width:520px){#testDetailBody{padding-bottom:16px}.test-instructions-card{padding:13px;border-radius:15px}.test-instructions-heading h2{font-size:19px}.test-stat{padding:9px}.test-stat b{font-size:16px}.test-rules-list{gap:6px}.test-rules-list li{padding:8px}.test-warning{padding:10px}.test-start-btn,.test-back-btn{min-height:46px;margin-top:8px}}
+@media(min-width:700px){.test-instructions-card{max-width:720px;margin:0 auto}.test-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.test-start-btn,.test-back-btn{max-width:720px;display:block;margin-left:auto;margin-right:auto}}
+</style>
+</head><body>
+<header class="top"><button class="top-action menu-action" onclick="toggleMenu()" aria-label="Open menu"><span class="menu-lines">☰</span></button><div class="brand"><div><strong>SAATHI NURSING ACADEMY</strong><small>Your Nursing Success Partner</small></div></div><button class="top-action notification-action" onclick="showNotifications()" aria-label="Notifications"><span>🔔</span></button><button class="top-action profile-action" onclick="go('profile')" aria-label="Profile"><span>♙</span></button></header>
+<div class="backbar" id="backbar"><button onclick="backPage()" aria-label="Back">←</button></div><main class="wrap">
+<section id="home" class="page"><div class="hello"><div><h2 id="homeWelcome">Welcome 👋</h2></div></div><div class="quick-links" aria-label="Student quick links"><button class="quick-link" onclick="openQuickNotFound('My Course')"><span>▣</span>My Course</button><button class="quick-link" onclick="openQuickNotFound('Live Classes')"><span>▶</span>Live Classes</button><button class="quick-link" onclick="openQuickNotFound('Live Test')"><span>✎</span>Live Test</button></div>
+<div class="hero hero-swipe" id="homeHero"><div><span class="pill" id="heroTag">SAATHI NURSING ACADEMY</span><h2 id="heroTitle">Your Nursing Success Partner</h2><p id="heroText">Learn • Practise • Improve • Succeed</p><button class="gold" id="heroAction" onclick="go('tests')">Explore Test Series</button></div></div><div class="dots" id="heroDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="tiles"><button class="tile" onclick="openNorcetLanding()">NORCET</button><button class="tile" onclick="go('tests')">Test Series</button><button class="tile" onclick="openCourse('Last Minute Revision')">Last Minute Revision</button><button class="tile" onclick="go('study')">Study Material</button><button class="tile" onclick="openQuickNotFound('E-Book')">E-Book</button></div><div id="homeManagedBoxes"></div><section class="popular-wrap" aria-label="Popular Test Series"><h2 class="popular-heading">Popular Test Series</h2><div class="popular-image-card"><img class="popular-banner-img" src="file_00000000c87492a7ad0db3c17a690383.png" alt="NORCET 12 AIIMS Nursing Officer Popular Test Series banner"><span class="popular-live-overlay"><i class="live-dot"></i> LIVE</span></div><div class="nor-price-panel"><div class="nor-course-name">NORCET 12 Test Series</div><div class="nor-validity">Validity: <b>120 Days</b></div><div class="nor-price-line"><span class="nor-old-price">₹999</span><span class="nor-discount">30% OFF</span><span class="nor-final-price">₹699</span></div></div><div class="popular-actions image-banner-actions"><button class="popular-explore" onclick="openCourse('NORCET')">Explore</button><button class="popular-buy" onclick="payment('NORCET 12')">Buy Now</button></div></section></section>
+<section id="tests" class="page hidden"><div id="testSeriesManagedBoxes"></div><div id="studentCourseCatalog" class="course-grid"><p class="muted">Loading published courses…</p></div></section>
+<section id="liveTest" class="page hidden"><div id="dailyLiveTestList"></div></section>
+<section id="purchasedTests" class="page hidden"><h1>Test Series</h1><div id="purchasedTestList"></div></section><section id="purchasedTestContent" class="page hidden"><h1 id="purchasedTestTitle">Course Content</h1><div id="purchasedTestCategories" class="panel"></div></section>
+<section id="testcategory" class="page hidden"><h1 id="testCategoryTitle">Test Category</h1><div id="testCategoryItems" class="panel"></div></section><section id="testdetail" class="page hidden"><h1 id="testDetailTitle">Test Details</h1><div id="testDetailBody" class="panel"></div></section><section id="notfound" class="page hidden"><div class="panel" style="text-align:center"><h1>Not Found</h1><p class="muted">No Tests Available in this category yet.</p></div></section><section id="norcet" class="page hidden"><article class="norcet-premium-card"><div class="norcet-banner"><img src="file_00000000830c921199abbcc1ca959bab.png" alt="NORCET 12 Test Series Success Banner" class="norcet-banner-image"></div><div class="norcet-premium-body"><div class="nor-course-name">NORCET 12</div><div class="norcet-premium-info"><div class="norcet-validity-box"><span>VALIDITY</span><b>120 Days</b></div><div class="nor-price-panel"><div class="nor-price-line"><span class="nor-old-price">₹999</span><span class="nor-discount">30% OFF</span><span class="nor-final-price">₹699</span></div></div></div><div class="norcet-actions"><button class="outline" onclick="openCourse('NORCET')">Explore</button><button class="buy" onclick="payment('NORCET 12')">Buy Now</button></div></div></article></section>
+<section id="course" class="page hidden"><div id="courseDetailBanner" class="course-detail-banner" aria-label="Course banner"></div><div id="courseDetailPrice"></div><div class="panel"><div class="eyebrow">SAATHI NURSING ACADEMY • OUR COURSES</div><h1 id="courseTitle">Course</h1><div class="tabs"><button id="descTab" class="active" onclick="tab('description')">Description</button><button id="contentTab" onclick="tab('content')">Content</button></div><div id="description"></div><div id="content" class="hidden"></div></div></section>
+<section id="payment" class="page hidden"><div class="panel"><h1>Payment Options</h1><p id="payCourse" class="muted"></p><h2 id="payCoursePrice" style="color:#102b59"></h2><p id="payCourseNotice" class="notice">Select a payment method to continue.</p><label><input type="radio" name="pay" checked> UPI</label><br><br><label><input type="radio" name="pay"> Debit / Credit Card</label><br><br><label><input type="radio" name="pay"> Net Banking</label><p class="notice">Payment gateway is not connected yet. No payment will be collected from this preview.</p><button class="buy" disabled style="width:100%;opacity:.55">Proceed to Payment (Unavailable)</button></div></section>
+<section id="quickNotFound" class="page hidden"><div style="padding:18px 4px;font-size:20px;font-weight:800;color:#102b59">Not Found</div></section>
+<section id="dashboard" class="page hidden"><div class="eyebrow">STUDENT SPACE</div><h1>My Dashboard</h1><div class="panel"><h2>Hello, <span id="studentWelcome">Student</span>!</h2><p class="muted">Ready to continue your preparation?</p><div class="stats"><div class="stat"><b>—</b><small>Tests Attempted</small></div><div class="stat"><b>—</b><small>Average Accuracy</small></div><div class="stat"><b>—</b><small>Best Score</small></div></div><div class="stat" style="margin-top:10px"><b>—</b><small>My Courses</small></div></div><div class="panel"><b>Continue Preparation</b><p class="muted">Your purchased courses and test progress will appear here when course enrolment and test publishing are connected.</p><button class="buy" onclick="go(&quot;mytests&quot;)">Open My Tests</button></div><div class="panel" style="background:#102b59;color:white"><h3>Practice Makes Progress</h3><p>Learn. Practise. Improve. Succeed.</p></div></section><section id="mytests" class="page hidden"><div class="eyebrow">STUDENT SPACE</div><h1>My Tests</h1><p class="muted">Your available and completed tests will appear here.</p><div class="tabs"><button class="active">All</button><button>Available</button><button>Completed</button></div><div class="panel"><h3>No tests available yet</h3><p class="muted">Tests will appear here after they are published and assigned to your account. No sample or unpublished tests are shown.</p><button class="outline" onclick="go(&quot;tests&quot;)">Explore Test Series</button></div></section>
+<section id="study" class="page hidden"><div class="eyebrow">LEARNING RESOURCES</div><h1>Study Material</h1><div class="panel"><h3>Study Material Library</h3><p class="muted">Notes, revision resources and learning material will be added here.</p></div><div class="panel"><h3>Last Minute Revision</h3><p>Quick Revision Notes • Important Questions • Exam Tips & Tricks • High Score Strategy</p><button class="outline" onclick="openCourse('Last Minute Revision')">Explore LMR</button></div></section><section id="mycourse" class="page hidden"><div class="mycourse-tabs"><button class="active" id="paidCourseTab" onclick="showMyCourseType('paid')">Paid Course</button><button id="freeCourseTab" onclick="showMyCourseType('free')">Free Course</button></div><div id="paidCourseList"></div><div id="freeCourseList" class="hidden"></div></section><section id="downloads" class="page hidden"><div class="mycourse-tabs"><button class="active" id="downloadVideoTab" onclick="showDownloadType('video')">Video</button><button id="downloadPdfTab" onclick="showDownloadType('pdf')">PDF</button></div><div id="downloadVideoList"></div><div id="downloadPdfList" class="hidden"></div></section><section id="contact" class="page hidden"><div style="background:#102b59;border-radius:18px;padding:22px 18px;margin-bottom:18px;color:#fff"><div style="font-size:11px;letter-spacing:1.5px;color:#f4cc69;font-weight:800;margin-bottom:8px">SAATHI SUPPORT</div><h2 style="margin:0 0 7px;color:#fff;font-size:24px">Contact Us</h2><p style="margin:0;color:#e3eaf5;font-size:13px">Connect with Saathi Nursing Academy</p></div><div style="display:grid;gap:12px"><a href="https://wa.me/919694061544" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#173b70;text-decoration:none;font-weight:800"><span style="font-size:25px;color:#168447">◉</span><span>WhatsApp</span><span style="margin-left:auto;font-size:22px">›</span></a><a href="mailto:saathinursingacademy@gmail.com" style="display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#173b70;text-decoration:none;font-weight:800"><span style="font-size:25px;color:#245bb0">✉</span><span>Gmail</span><span style="margin-left:auto;font-size:22px">›</span></a><a href="https://t.me/SAHU_512" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#173b70;text-decoration:none;font-weight:800"><span style="font-size:25px;color:#168bcb">➤</span><span>Telegram</span><span style="margin-left:auto;font-size:22px">›</span></a></div></section>
+<section id="profile" class="page hidden"><div id="studentProfileView"></div><div id="studentAuthView"><div class="auth-page"><div class="auth-card"><div class="auth-brand"><div class="auth-seal">SNA</div><h2>SAATHI NURSING ACADEMY</h2><p>Your Nursing Success Partner</p></div><div id="authLogin"><h1>Welcome Back</h1><p class="auth-sub">Student Login</p><label class="auth-label">Email Address</label><input id="loginEmail" class="auth-input" type="email" placeholder="Enter your email"><label class="auth-label">Password</label><input id="loginPassword" class="auth-input" type="password" placeholder="Enter your password"><div class="auth-row"><label class="auth-check"><input type="checkbox" onchange="toggleAuthPassword('loginPassword',this.checked)"> Show Password</label><button class="auth-link" onclick="resetStudentPassword()">Forgot Password?</button></div><button class="auth-primary" onclick="studentLogin()">LOGIN</button><div class="auth-bottom">New to Saathi? <button class="auth-link" onclick="authMode('register')">Create Account</button></div></div><div id="authRegister" class="auth-hidden"><div id="registerDetails"><h1>Create Account</h1><p class="auth-sub">Student Registration</p><div class="auth-grid"><div class="full"><label class="auth-label">Student Name</label><input id="regName" class="auth-input" placeholder="Enter full name" autocomplete="name"></div><div><label class="auth-label">Date of Birth</label><input id="regDob" class="auth-input" type="date"></div><div><label class="auth-label">State</label><select id="regState" class="auth-input"><option value="">Select state</option><option>Rajasthan</option><option>Bihar</option><option>Uttar Pradesh</option><option>Madhya Pradesh</option><option>Other</option></select></div><div class="full"><label class="auth-label">WhatsApp Number</label><input id="regWhatsapp" class="auth-input" type="tel" placeholder="10-digit mobile number"></div><div class="full"><label class="auth-label">Nursing Qualification</label><select id="regQualification" class="auth-input"><option value="">Select qualification</option><option>B.Sc Nursing</option><option>GNM</option><option>Post Basic B.Sc Nursing</option><option>M.Sc Nursing</option><option>ANM</option><option>UG</option><option>Other</option></select></div><div class="full"><label class="auth-label">Email Address</label><input id="regEmail" class="auth-input" type="email" placeholder="Enter email address"></div><div><label class="auth-label">Password</label><input id="regPassword" class="auth-input" type="password" placeholder="Create password"></div><div><label class="auth-label">Confirm Password</label><input id="regConfirmPassword" class="auth-input" type="password" placeholder="Confirm password"></div></div><button class="auth-primary" onclick="sendSignupOtp()">CREATE ACCOUNT</button><div class="auth-bottom">Already registered? <button class="auth-link" onclick="authMode('login')">Login</button></div></div><div id="registerOtpStep" class="auth-hidden"><h1>Verify Email</h1><p class="auth-sub">A 6-digit OTP has been sent to your email. Enter it below to activate your account.</p><label class="auth-label">6-Digit Email OTP</label><input id="regOtp" class="auth-input" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP"><button class="auth-primary" onclick="completeRegistration()">VERIFY OTP & CONTINUE</button><div class="auth-bottom"><button class="auth-link" onclick="resendSignupOtp()">Resend OTP</button> · <button class="auth-link" onclick="backToRegistration()">←</button></div></div><div id="authResetPassword" class="auth-hidden"><h1>Set New Password</h1><p class="auth-sub">Create a new password for your Saathi Nursing Academy account.</p><label class="auth-label">New Password</label><input id="resetNewPassword" class="auth-input" type="password" placeholder="Enter new password"><label class="auth-label">Confirm New Password</label><input id="resetConfirmPassword" class="auth-input" type="password" placeholder="Re-enter new password"><button class="auth-primary" onclick="saveNewStudentPassword()">UPDATE PASSWORD</button></div></div></div></div></section>
+</main><nav class="nav" aria-label="Main navigation"><button class="active" data-page="home" onclick="go('home')"><b>⌂</b>Home</button><button data-page="mycourse" onclick="go('mycourse')"><b>▣</b>My Course</button><button data-page="purchasedTests" onclick="go('purchasedTests')"><b>▤</b>Test</button><button data-page="downloads" onclick="go('downloads')"><b>⇩</b>Download</button><button data-page="contact" onclick="go('contact')"><b>✉</b>Contact Us</button></nav>
+<script src="./push.js"></script>
+<script>
+const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
+let db=null;try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}});}}catch(e){console.error("Supabase initialization failed:",e);}
+let pageHistory=['home'];
+async function updateHomeWelcome(){const el=document.getElementById('homeWelcome');if(!el)return;try{const {data:{session}}=await db.auth.getSession();if(!session?.user){el.textContent='Welcome 👋';return;}let name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||'';const {data:profile}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(profile?.full_name)name=profile.full_name;el.textContent='Welcome'+(name?', '+name:'')+' 👋';}catch(e){el.textContent='Welcome 👋';}}
+let snaNavigationVersion=0;
+let snaEnrollmentRealtimeChannel=null;
+async function syncEnrollmentRealtime(userId){
+ if(!db||!userId)return;
+ if(snaEnrollmentRealtimeChannel){try{await db.removeChannel(snaEnrollmentRealtimeChannel);}catch(e){}snaEnrollmentRealtimeChannel=null;}
+ snaEnrollmentRealtimeChannel=db.channel('sna-enrollments-'+userId)
+  .on('postgres_changes',{event:'*',schema:'public',table:'enrollments',filter:'user_id=eq.'+userId},()=>{
+   const page=document.querySelector('.page:not(.hidden)')?.id;
+   if(page==='mycourse')loadMyCourseEnrollments();
+   if(page==='purchasedTests')loadPurchasedTestCourses();
+  }).subscribe();
+}
+async function renderPage(id){const renderVersion=++snaNavigationVersion;if(!db?.auth){id='profile';}else{const {data:{session}}=await db.auth.getSession();if(renderVersion!==snaNavigationVersion)return;if(!session?.user && id!=='profile'){id='profile';}}if(renderVersion!==snaNavigationVersion)return;if(id!=='profile'){try{localStorage.setItem('sna-last-page',id);sessionStorage.setItem('sna-last-page',id);}catch(e){}}document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));const activePage=document.getElementById(id);if(!activePage)return;activePage.classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));const signedIn=!!(await db?.auth?.getSession())?.data?.session?.user;document.querySelector('.top').classList.toggle('hidden',!signedIn||id!=='home');document.querySelector('.nav').classList.toggle('hidden',!signedIn);document.getElementById('backbar').style.display=(signedIn&&id!=='home')?'block':'none';if(id==='profile')loadStudentProfile();if(id==='dashboard')loadStudentProfileName();if(id==='mycourse')loadMyCourseEnrollments();if(id==='purchasedTests')loadPurchasedTestCourses();if(id==='tests')loadStudentCourses();if(id==='liveTest')loadDailyLiveTests();if(id==='home'){loadStudentHomeBoxes();updateStudentHomePrices();}if(id==='norcet')updateStudentHomePrices();window.scrollTo(0,0)}
+async function loadStudentProfile(){const av=document.getElementById('studentAuthView'),pv=document.getElementById('studentProfileView');if(!av||!pv)return;if(!db?.auth){pv.style.display='none';av.style.display='block';return;}try{const {data:{session}}=await db.auth.getSession();if(!session?.user){pv.style.display='none';av.style.display='block';return;}av.style.display='none';pv.style.display='block';const u=session.user,m=u.user_metadata||{};let p={full_name:m.full_name||m.name||'Student',date_of_birth:m.date_of_birth||'',state:m.state||'',whatsapp_number:m.whatsapp_number||'',nursing_qualification:m.nursing_qualification||''};try{const {data,error}=await db.from('profiles').select('full_name,date_of_birth,state,whatsapp_number,nursing_qualification').eq('id',u.id).maybeSingle();if(!error&&data)p={...p,...data};}catch(e){}const name=p.full_name||'Student',initials=name.trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'S';const rows=[['♙','Student Name',name],['✉','Email Address',u.email||'—'],['▦','Date of Birth',p.date_of_birth||'—'],['⌖','State',p.state||'—'],['☎','WhatsApp Number',p.whatsapp_number||'—'],['♧','Nursing Qualification',p.nursing_qualification||'—']];pv.innerHTML='<div class="student-profile-card"><div class="student-profile-hero"><div class="student-profile-avatar">'+escapeProfileText(initials)+'</div><div class="student-profile-identity"><h1>Hello, '+escapeProfileText(name)+'! 👋</h1><p>Welcome to your profile</p><span class="student-profile-status"><i></i> LOGGED IN</span></div></div><section class="student-profile-info"><h2>Personal Information</h2>'+rows.map(x=>'<div class="student-profile-row"><div class="student-profile-icon">'+x[0]+'</div><div class="student-profile-value"><small>'+x[1]+'</small><b>'+escapeProfileText(x[2])+'</b></div></div>').join('')+'</section><section class="student-profile-settings"><h2>Account Settings</h2><button class="student-profile-action" onclick="showProfilePasswordForm()"><span class="setting-symbol">⌑</span><span>Change Password<small>Update your account password</small></span><i>›</i></button><button class="student-profile-action student-profile-logout" onclick="signOutStudent()"><span class="setting-symbol">⇥</span><span>Logout<small>Sign out from this device</small></span><i>›</i></button><div id="profilePasswordForm" class="hidden" style="margin-top:12px"><label class="auth-label">New Password</label><input id="profileNewPassword" class="auth-input" type="password" placeholder="At least 8 characters"><label class="auth-label">Confirm New Password</label><input id="profileConfirmPassword" class="auth-input" type="password" placeholder="Re-enter password"><button class="auth-primary" onclick="updateProfilePassword()">UPDATE PASSWORD</button><p id="profilePasswordMessage" class="auth-sub"></p></div></section></div>';}catch(e){pv.style.display='none';av.style.display='block';}}
+function escapeProfileText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showProfilePasswordForm(){document.getElementById('profilePasswordForm')?.classList.toggle('hidden');}
+async function updateProfilePassword(){const a=document.getElementById('profileNewPassword').value,b=document.getElementById('profileConfirmPassword').value,msg=document.getElementById('profilePasswordMessage');if(a.length<8){msg.textContent='Password must be at least 8 characters.';return;}if(a!==b){msg.textContent='Passwords do not match.';return;}const {error}=await db.auth.updateUser({password:a});msg.textContent=error?error.message:'Password updated successfully.';if(!error){document.getElementById('profileNewPassword').value='';document.getElementById('profileConfirmPassword').value='';}}
+function openQuickNotFound(label){const routes={'My Course':'mycourse','Live Classes':'study','Live Test':'liveTest','E-Book':'study'};go(routes[label]||'study')}
+function showDownloadType(type){const video=type==='video';document.getElementById('downloadVideoTab')?.classList.toggle('active',video);document.getElementById('downloadPdfTab')?.classList.toggle('active',!video);document.getElementById('downloadVideoList')?.classList.toggle('hidden',!video);document.getElementById('downloadPdfList')?.classList.toggle('hidden',video)}
+function showMyCourseType(type){const paid=type==='paid';document.getElementById('paidCourseTab')?.classList.toggle('active',paid);document.getElementById('freeCourseTab')?.classList.toggle('active',!paid);document.getElementById('paidCourseList')?.classList.toggle('hidden',!paid);document.getElementById('freeCourseList')?.classList.toggle('hidden',paid);loadMyCourseEnrollments()}
+function enrollmentState(r){const start=new Date(r.enrolled_at),expiry=new Date(start.getTime()+Number(r.validity_days)*86400000),left=Math.max(0,Math.ceil((expiry-Date.now())/86400000));return {left,expiry,live:r.status==='active'&&left>0}}
+function escCourse(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function enrollmentCard(r,open){
+ const c=Array.isArray(r.courses)?r.courses[0]:r.courses||{},n=c.title||'Course',st=enrollmentState(r),live=st.live;
+ const safeName=escCourse(n),expiry=st.expiry.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+ return '<div class="panel" style="margin:10px 0;padding:12px 13px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.04)">'+
+ '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'+
+ '<div style="font-size:15px;line-height:1.3;font-weight:700;color:#1e293b">'+safeName+'</div>'+
+ '<span style="white-space:nowrap;font-size:10px;font-weight:700;color:'+(live?'#15803d':'#dc2626')+';background:'+(live?'#f0fdf4':'#fef2f2')+';padding:4px 7px;border-radius:20px">'+(live?'● Active':'● Expired')+'</span></div>'+
+ '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:11px;color:#64748b"><span>'+(r.access_type==='paid'?'Paid':'Free')+' · '+(live?st.left:0)+' Days Left</span><span>Expires: '+expiry+'</span></div>'+
+ (open&&live?'<button type="button" style="display:block;width:100%;margin-top:10px;padding:9px 12px;border:0;border-radius:7px;background:#2563eb;color:#fff;font-size:12px;font-weight:700;cursor:pointer" onclick="openEnrolledCourse(\''+r.course_id+'\',\''+safeName+'\')">Continue Learning ›</button>':(!live?'<div style="margin-top:9px;font-size:11px;color:#dc2626">Course access expired or inactive.</div>':''))+
+ '</div>';
+}
+async function getMyEnrollments(){const {data:{session}}=await db.auth.getSession();if(!session?.user)return {data:[],error:null};return await db.from('enrollments').select('id,course_id,enrolled_at,validity_days,access_type,status,courses(id,title)').eq('user_id',session.user.id).order('enrolled_at',{ascending:false})}
+async function loadMyCourseEnrollments(){if(!db?.auth)return;const p=document.getElementById('paidCourseList'),q=document.getElementById('freeCourseList');if(!p||!q)return;const r=await getMyEnrollments();if(r.error){p.innerHTML=q.innerHTML='<p>Unable to load courses.</p>';return;}const rows=r.data||[],paid=rows.filter(x=>x.access_type==='paid'),free=rows.filter(x=>x.access_type==='free');p.innerHTML=paid.length?paid.map(x=>enrollmentCard(x,true)).join(''):'<p class="muted">No paid courses yet.</p>';q.innerHTML=free.length?free.map(x=>enrollmentCard(x,true)).join(''):'<p class="muted">No free courses yet.</p>'}
+async function loadPurchasedTestCourses(){
+ const box=document.getElementById('purchasedTestList');if(!box||!db?.auth)return;
+ const r=await getMyEnrollments();if(r.error){box.innerHTML='<p>Unable to load test series.</p>';return;}
+ const rows=(r.data||[]).filter(x=>enrollmentState(x).live);
+ if(!rows.length){box.innerHTML='<p class="muted">No active test series access found. Enrol in a course to unlock its published test series.</p>';return;}
+ box.innerHTML='<p class="muted">Loading your available test content…</p>';
+ const groups=await Promise.all(rows.map(async enrollment=>{
+  const course=Array.isArray(enrollment.courses)?enrollment.courses[0]:enrollment.courses||{};
+  const courseId=enrollment.course_id,courseName=course.title||'Course';
+  const chapters=await db.from('course_chapters').select('id,title,sort_order').eq('course_id',courseId).eq('is_published',true).order('sort_order',{ascending:true});
+  if(chapters.error)return '<div class="panel"><b>'+studentEsc(courseName)+'</b><p class="muted">Content could not be loaded.</p></div>';
+  const list=chapters.data||[];
+  if(!list.length)return '<div class="panel"><b>'+studentEsc(courseName)+'</b><p class="muted">No published test content available yet.</p></div>';
+  const tests=await db.from('tests').select('id,category_id').eq('course_id',courseId).eq('is_published',true).in('category_id',list.map(ch=>ch.id));
+  const counts={};(tests.data||[]).forEach(t=>counts[t.category_id]=(counts[t.category_id]||0)+1);
+  return '<div class="panel" style="margin:10px 0;padding:14px"><h3 style="margin:0 0 10px">'+studentEsc(courseName)+'</h3>'+list.map((ch,i)=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openPurchasedTestChapter(\''+courseId+'\',\''+studentEsc(courseName)+'\',\''+ch.id+'\')"><b style="min-width:28px;color:#245bb0">'+(i+1)+'.</b><span style="flex:1;min-width:0">'+studentEsc(ch.title)+'</span>'+(counts[ch.id]?'<b style="min-width:28px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+counts[ch.id]+'</b>':'')+'</button>').join('')+'</div>';
+ }));
+ box.innerHTML=groups.join('');
+}
+async function openPurchasedTestChapter(courseId,courseName,categoryId){currentCourseId=courseId;currentCourseName=courseName;await openCourseChapterTests(categoryId)}
+async function openEnrolledCourse(id,name){currentCourseId=id;currentCourseName=name;try{sessionStorage.setItem('sna-purchased-course-id',id);localStorage.setItem('sna-purchased-course-id',id);sessionStorage.setItem('sna-purchased-course-name',name||'');localStorage.setItem('sna-purchased-course-name',name||'');}catch(e){}document.getElementById('purchasedTestTitle').textContent=name+' · Content';await loadCourseContent(id,'purchasedTestCategories');go('purchasedTestContent')}
+function saveStudentPageHistory(){try{sessionStorage.setItem('sna-page-history',JSON.stringify(pageHistory));}catch(e){}}
+function go(id){if(!document.getElementById(id))return;if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);try{sessionStorage.setItem('sna-last-page',id);localStorage.setItem('sna-last-page',id);}catch(e){}saveStudentPageHistory();renderPage(id);if(id==='tests'){} }
+function closeMenu(){const m=document.getElementById('home-menu');if(m)m.remove();}
+async function openAdminPanel(){try{const {data:{session}}=await db.auth.getSession();if(session?.user?.app_metadata?.role!=='admin'){closeMenu();alert('Admin access is not available for this account.');return;}window.location.href='admin.html';}catch(e){closeMenu();alert('Please login again to continue.');}}
+async function toggleMenu(){
+let m=document.getElementById('home-menu');if(m){m.remove();return;}
+m=document.createElement('div');m.id='home-menu';m.innerHTML='<div class="menu-backdrop" onclick="closeMenu()"></div><aside class="menu-sheet"><div class="menu-profile"><div class="menu-avatar">♙</div><div class="menu-user"><b id="menuStudentName">Student</b><small id="menuStudentId">Student ID: —</small><button onclick="closeMenu();go(\'profile\')">View Profile ›</button></div><button class="menu-close" onclick="closeMenu()" aria-label="Close menu">×</button></div><div class="menu-links"><button onclick="menuGo(\'home\')"><span>⌂</span>Home <i>›</i></button><button onclick="menuGo(\'tests\')"><span>▤</span>Test Series <i>›</i></button><button onclick="menuGo(\'study\')"><span>▣</span>Study Material <i>›</i></button><button onclick="menuGo(\'profile\')"><span>♙</span>My Profile <i>›</i></button></div><div class="menu-bottom"><div class="menu-dark-row"><span>☾ &nbsp; Dark Mode</span><button id="darkModeToggle" class="theme-switch" onclick="toggleDarkMode()" aria-label="Toggle dark mode"><i></i></button></div><button class="menu-settings" onclick="menuSettings()"><span>⚙</span> Settings <i>›</i></button><button class="menu-logout" onclick="closeMenu();signOutStudent()"><span>⇥</span> Logout</button></div></aside>';
+document.body.appendChild(m);
+try{const {data:{session}}=await db.auth.getSession();if(session?.user){let name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||'Student';try{const {data:p}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(p?.full_name)name=p.full_name;}catch(e){}document.getElementById('menuStudentName').textContent=name;document.getElementById('menuStudentId').textContent='Student ID: '+session.user.id.slice(0,8).toUpperCase();}else{document.getElementById('menuStudentName').textContent='Guest Student';document.getElementById('menuStudentId').textContent='Please login to view your ID';}if(session?.user?.app_metadata?.role==='admin'){const links=document.querySelector('#home-menu .menu-links');if(links){const adminItem=document.createElement('button');adminItem.type='button';adminItem.innerHTML='<span>▣</span>Admin Panel <i>›</i>';adminItem.addEventListener('click',openAdminPanel);links.appendChild(adminItem);}}}catch(e){}
+const sw=document.getElementById('darkModeToggle');if(sw)sw.classList.toggle('on',document.body.classList.contains('dark-mode'));
+}
+function menuGo(id){closeMenu();go(id);}
+function toggleDarkMode(){document.body.classList.toggle('dark-mode');const on=document.body.classList.contains('dark-mode');try{localStorage.setItem('sna-dark-mode',on?'1':'0')}catch(e){}const sw=document.getElementById('darkModeToggle');if(sw)sw.classList.toggle('on',on);}
+function menuSettings(){closeMenu();alert('Settings: Dark Mode can be changed from the menu. Profile and account details are available under My Profile.');}
+async function signOutStudent(){if(!db?.auth)return;const {data:{session}}=await db.auth.getSession();if(session?.user&&window.SNA_PUSH_STOP)await window.SNA_PUSH_STOP(db,session.user.id);await db.auth.signOut();location.reload();}
+function showNotifications(){alert("You are all caught up! No new notifications.");}
+function backPage(){if(pageHistory.length>1)pageHistory.pop();const target=pageHistory[pageHistory.length-1]||'home';try{sessionStorage.setItem('sna-last-page',target);localStorage.setItem('sna-last-page',target);}catch(e){}saveStudentPageHistory();if(target==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){openCourse(cid);return;}}if(target==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;openCourseChapterTests(cat);return;}}renderPage(target)}
+
+const courseCats={
+'Rajasthan CHO':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'Bihar CHO':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'NORCET':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['clinical','🧑‍⚕️','Clinical Scenario-Based Tests','clinical_scenario'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'RRB Nursing':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['clinical','🧑‍⚕️','Clinical Scenario-Based Tests','clinical_scenario'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
+'Last Minute Revision':[['quick','⚡','Quick Revision Tests','quick_revision'],['mixed','📝','Mixed MCQ Tests','mixed_mcq'],['grand','🏆','Grand Mock Tests','grand_mock']],
+'Free Nursing Test Series':[['practice','🩺','Nursing Practice Tests','nursing_practice'],['mixed','📝','Mixed Subject Tests','mixed_subject'],['mini','⚡','Mini Mock Tests','mini_mock']]
+};
+let currentCourseId=null,currentCourseName='',currentCoursePrice=0;
+function tab(which){
+ const desc=which==='description';try{sessionStorage.setItem('sna-course-tab',desc?'description':'content');}catch(e){}
+ document.getElementById('description')?.classList.toggle('hidden',!desc);
+ document.getElementById('content')?.classList.toggle('hidden',desc);
+ document.getElementById('descTab')?.classList.toggle('active',desc);
+ document.getElementById('contentTab')?.classList.toggle('active',!desc);
+ if(!desc&&currentCourseId)loadCourseContent(currentCourseId,'content');
+}
+async function openCourse(idOrName){
+ if(!db)return;
+ let query=db.from('courses').select('id,slug,title,description,category,price_inr,original_price_inr,discount_percent,banner_url,is_published').eq('is_published',true);
+ const value=String(idOrName||'');
+ query=value.includes('-')&&value.length>24?query.eq('id',value):query.ilike('title',value);
+ const {data,error}=await query.maybeSingle();
+ if(error||!data){go('notfound');return;}
+ currentCourseId=data.id;currentCourseName=data.title;currentCoursePrice=Number(data.price_inr||0);try{sessionStorage.setItem('sna-last-course-id',data.id);localStorage.setItem('sna-last-course-id',data.id);sessionStorage.setItem('sna-course-tab','description');}catch(e){}
+ const title=document.getElementById('courseTitle');if(title)title.textContent=data.title;
+ const banner=document.getElementById('courseDetailBanner');
+ if(banner)banner.innerHTML=data.banner_url?'<img src="'+studentEsc(data.banner_url)+'" alt="'+studentEsc(data.title)+' banner" style="width:100%;height:auto;display:block;border-radius:14px">':'<div style="padding:30px 16px;text-align:center;border-radius:14px;background:linear-gradient(120deg,#102b59,#245bb0);color:#fff;font-size:24px;font-weight:800">'+studentEsc(data.title)+'</div>';
+ const price=document.getElementById('courseDetailPrice');if(price)price.innerHTML='<div class="nor-price-panel">'+studentPriceMarkup(data)+'</div>';
+ const description=document.getElementById('description');if(description)description.innerHTML='<p>'+studentEsc(data.description||'Course details will be updated soon.').replace(/\n/g,'<br>')+'</p>';
+ const content=document.getElementById('content');if(content)content.innerHTML='<p class="muted">Loading folders…</p>';
+ tab('description');await loadCourseContent(data.id,'content');go('course');
+}
+function openNorcetLanding(){go('norcet')}
+function courseBannerPrice(n){const d=courseInfo[n],p=coursePricing[n]||coursePricing['NORCET'];if(!d)return '';return '<div class="nor-price-panel"><div class="nor-validity">Validity: <b>'+d.validity+' Days</b></div><div class="nor-price-line">'+(p.free?'<span class="nor-final-price">FREE</span>':'<span class="nor-old-price">₹'+p.original.toLocaleString('en-IN')+'</span><span class="nor-discount">'+p.discount+'% OFF</span><span class="nor-final-price">₹'+p.final+'</span>')+'</div></div>'}
+let studentCourseCache=[];
+let studentCourseRealtime=null;
+function studentEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function studentPriceMarkup(c){const price=Number(c.price_inr||0),original=c.original_price_inr==null?null:Number(c.original_price_inr);return '<div class="nor-price-line">'+(original&&original>price?'<span class="nor-old-price">₹'+original.toLocaleString('en-IN')+'</span>':'')+(Number(c.discount_percent)>0?'<span class="nor-discount">'+Number(c.discount_percent)+'% OFF</span>':'')+'<span class="nor-final-price">'+(price===0?'FREE':'₹'+price.toLocaleString('en-IN'))+'</span></div>';}
+function studentCourseValidity(c){const days=Number(c.validity_days||c.validity||0);if(days>0)return days+' Days';if(/norcet/i.test(c.title||''))return '120 Days';return 'Not specified';}
+function studentCourseCard(c){return '<article class="course premium-course-card">'+(c.banner_url?'<img class="course-banner" src="'+studentEsc(c.banner_url)+'" alt="'+studentEsc(c.title)+' banner">':'<div class="course-banner premium-course-placeholder">'+studentEsc(c.title)+'</div>')+'<div class="course-body premium-course-body"><h3>'+studentEsc(c.title)+'</h3><p class="muted">'+studentEsc(c.category||'Nursing Course')+'</p><div class="premium-course-validity"><span>VALIDITY</span><b>'+studentEsc(studentCourseValidity(c))+'</b></div><div class="nor-price-panel premium-course-price">'+studentPriceMarkup(c)+'</div><div class="premium-course-actions"><button type="button" class="outline" onclick="openCourse(&quot;'+c.id+'&quot;)">Explore</button><button type="button" class="buy" onclick="payment(&quot;'+studentEsc(c.title)+'&quot;)">Buy Now</button></div></div></article>';}
+async function loadStudentHomeBoxes(){const host=document.getElementById('homeManagedBoxes');if(!host||!db)return;const [br,lr,cr]=await Promise.all([db.from('home_boxes').select('id,title,description,image_url,sort_order').eq('is_published',true).eq('show_on_home',true).order('sort_order'),db.from('home_box_courses').select('box_id,course_id,sort_order'),db.from('courses').select('id,title,description,category,price_inr,original_price_inr,discount_percent,banner_url,is_published').eq('is_published',true)]);if(br.error||lr.error||cr.error){host.innerHTML='';return;}const courses=cr.data||[],links=lr.data||[];host.innerHTML=(br.data||[]).map(b=>{const ids=links.filter(x=>x.box_id===b.id).sort((a,z)=>a.sort_order-z.sort_order).map(x=>x.course_id),items=ids.map(id=>courses.find(c=>c.id===id)).filter(Boolean);return '<section class="managed-student-box"><div class="section-head"><h2>'+studentEsc(b.title)+'</h2></div>'+(b.image_url?'<img class="course-banner" style="border-radius:13px;margin-bottom:10px" src="'+studentEsc(b.image_url)+'" alt="'+studentEsc(b.title)+'">':'')+(b.description?'<p class="muted">'+studentEsc(b.description)+'</p>':'')+(items.length?items.map(studentCourseCard).join(''):'<p class="muted">New courses will be added here soon.</p>')+'</section>';}).join('');}
+async function loadStudentCourses(){const box=document.getElementById('studentCourseCatalog'),groups=document.getElementById('testSeriesManagedBoxes');if(!box||!db)return;box.innerHTML='<p class="muted">Loading published courses…</p>';const [r,br,lr]=await Promise.all([db.from('courses').select('id,slug,title,description,category,price_inr,original_price_inr,discount_percent,banner_url,is_published').eq('is_published',true).order('created_at',{ascending:true}),db.from('home_boxes').select('id,title,description,image_url,sort_order').eq('is_published',true).eq('show_on_test_series',true).order('sort_order'),db.from('home_box_courses').select('box_id,course_id,sort_order')]);if(r.error){box.innerHTML='<p class="muted">Courses could not be loaded. Please refresh and try again.</p>';return;}studentCourseCache=r.data||[];const boxes=br.error?[]:(br.data||[]),links=lr.error?[]:(lr.data||[]),assigned=new Set();if(groups){groups.innerHTML=boxes.map(b=>{const ids=links.filter(x=>x.box_id===b.id).sort((a,z)=>a.sort_order-z.sort_order).map(x=>x.course_id),items=ids.map(id=>studentCourseCache.find(c=>c.id===id)).filter(Boolean);items.forEach(c=>assigned.add(c.id));return '<section class="managed-student-box"><div class="section-head"><h2>'+studentEsc(b.title)+'</h2></div>'+(b.image_url?'<img class="course-banner" style="border-radius:13px;margin-bottom:10px" src="'+studentEsc(b.image_url)+'" alt="'+studentEsc(b.title)+'">':'')+(b.description?'<p class="muted">'+studentEsc(b.description)+'</p>':'')+(items.length?items.map(studentCourseCard).join(''):'<p class="muted">Courses will be added here soon.</p>')+'</section>';}).join('');}const unassigned=studentCourseCache.filter(c=>!assigned.has(c.id));box.innerHTML=unassigned.length?'<div class="section-head"><h2>All Courses</h2></div>'+unassigned.map(studentCourseCard).join(''):(boxes.length?'':'<p class="muted">No published courses are available right now.</p>');}
+async function updateStudentHomePrices(){if(!db)return;const r=await db.from('courses').select('id,title,price_inr,original_price_inr,discount_percent,is_published').eq('is_published',true);if(r.error)return;const norcet=(r.data||[]).find(c=>c.title.toLowerCase().includes('norcet'));if(!norcet)return;const popular=document.querySelector('.popular-wrap .nor-price-panel');if(popular){const name=popular.querySelector('.nor-course-name');if(name)name.textContent=norcet.title;const line=popular.querySelector('.nor-price-line');if(line)line.outerHTML=studentPriceMarkup(norcet);}const landing=document.querySelector('#norcet .nor-price-panel');if(landing){const line=landing.querySelector('.nor-price-line');if(line)line.outerHTML=studentPriceMarkup(norcet);}const explore=document.querySelector('#norcet .norcet-actions .outline');if(explore)explore.onclick=()=>openCourse(norcet.id);const buy=document.querySelector('#norcet .norcet-actions .buy');if(buy)buy.onclick=()=>payment(norcet.title);}
+async function loadCourseContent(courseId,targetId){
+ const box=document.getElementById(targetId);if(!box||!db)return;
+ box.innerHTML='<p class="muted">Loading…</p>';
+ const cr=await db.from('course_chapters').select('id,title,sort_order').eq('course_id',courseId).eq('is_published',true).order('sort_order',{ascending:true});
+ if(cr.error){box.innerHTML='<p class="muted">Content could not be loaded.</p>';return;}
+ const chapters=cr.data||[];if(!chapters.length){box.innerHTML='';return;}
+ const ids=chapters.map(x=>x.id);
+ const [fr,tr]=await Promise.all([
+  db.from('test_series_folders').select('id,category_id,parent_id,title,sort_order').in('category_id',ids).eq('is_published',true).order('sort_order',{ascending:true}),
+  db.from('tests').select('id,category_id,folder_id').eq('course_id',courseId).eq('is_published',true).in('category_id',ids)
+ ]);
+ if(fr.error||tr.error){box.innerHTML='<p class="muted">Test series content could not be loaded.</p>';return;}
+ const counts={},hasFolders={};for(const t of tr.data||[])counts[t.category_id]=(counts[t.category_id]||0)+1;
+ for(const folder of fr.data||[])hasFolders[folder.category_id]=true;
+ const visible=chapters;
+ if(!visible.length){box.innerHTML='<p class="muted">No published test series content available yet.</p>';return;}
+ box.innerHTML=visible.map((ch,i)=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openCourseChapterTests(\''+ch.id+'\')"><b style="min-width:28px;color:#245bb0">'+(i+1)+'.</b><span style="flex:1;min-width:0">'+studentEsc(ch.title)+'</span>'+(counts[ch.id]>0?'<b style="min-width:28px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+counts[ch.id]+'</b>':'')+'</button>').join('');
+}
+async function hasActiveCourseAccess(courseId){
+ const c=await db.from('courses').select('title,price_inr').eq('id',courseId).maybeSingle();
+ if(c.error||!c.data)return false;
+ currentCourseName=c.data.title||currentCourseName;currentCoursePrice=Number(c.data.price_inr||0);
+ const sessionResult=await db.auth.getSession();
+ if(sessionResult.data?.session?.user?.app_metadata?.role==='admin')return true;
+ if(currentCoursePrice<=0)return true;
+ const r=await getMyEnrollments();if(r.error)return false;
+ return (r.data||[]).some(e=>e.course_id===courseId&&e.status==='active'&&(new Date(e.enrolled_at).getTime()+Number(e.validity_days||0)*86400000)>Date.now());
+}
+let currentTestFolderId=null;
+async function openStudentTestFolder(folderId){
+ const categoryId=sessionStorage.getItem('sna-last-category-id')||localStorage.getItem('sna-last-category-id')||'';
+ await openCourseChapterTests(categoryId,folderId||null);
+}
+async function openCourseChapterTests(categoryId,folderId=null){
+ if(!db||!currentCourseId||!categoryId)return;
+ currentTestFolderId=folderId||null;
+ try{sessionStorage.setItem('sna-last-course-id',currentCourseId);localStorage.setItem('sna-last-course-id',currentCourseId);sessionStorage.setItem('sna-last-category-id',categoryId);localStorage.setItem('sna-last-category-id',categoryId);sessionStorage.setItem('sna-last-folder-id',currentTestFolderId||'');localStorage.setItem('sna-last-folder-id',currentTestFolderId||'');}catch(e){}
+ const ch=await db.from('course_chapters').select('title').eq('id',categoryId).eq('course_id',currentCourseId).maybeSingle();
+ if(ch.error||!ch.data){go('notfound');return;}
+ document.getElementById('testCategoryItems').innerHTML='<p class="muted">Loading…</p>';go('testcategory');
+ const session=await db.auth.getSession();
+ if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
+ const [fr,tr,sf]=await Promise.all([
+  db.from('test_series_folders').select('id,title,parent_id,sort_order').eq('category_id',categoryId).eq('is_published',true).order('sort_order',{ascending:true}),
+  db.from('tests').select('id,title,created_at,folder_id').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true}),
+  currentTestFolderId?db.from('test_series_folders').select('id,title,parent_id').eq('id',currentTestFolderId).eq('category_id',categoryId).maybeSingle():Promise.resolve({data:null,error:null})
+ ]);
+ const box=document.getElementById('testCategoryItems');
+ if(fr.error||tr.error){box.innerHTML='<p class="muted">Folders or tests could not be loaded. Please refresh and try again.</p>';return;}
+ const folders=fr.data||[],tests=tr.data||[];
+ if(currentTestFolderId&&(!sf.data||sf.error)){return openCourseChapterTests(categoryId,null);}
+ const parent=currentTestFolderId,children=folders.filter(x=>(x.parent_id||null)===parent),visibleTests=tests.filter(x=>(x.folder_id||null)===parent);
+ const title=parent?sf.data.title:ch.data.title,heading=document.getElementById('testCategoryTitle');
+ heading.textContent=title;heading.classList.toggle('hidden',!parent&&String(ch.data.title||'').trim().toLowerCase()==='full-length mock tests');
+ const hasAccess=await hasActiveCourseAccess(currentCourseId),lockLabel=hasAccess?'':'<b style="margin-left:auto;white-space:nowrap;color:#9a6a12;font-size:12px">🔒 Locked</b>';
+ let html='';
+ if(parent)html+='<button type="button" class="outline" style="width:100%;margin-bottom:12px" onclick="openCourseChapterTests(\''+categoryId+'\',\''+(sf.data.parent_id||'')+'\')">← Back to parent folder</button>';
+ if(children.length)html+='<div style="font-weight:800;color:#102b59;margin:4px 0 10px">Folders & Subfolders</div>'+children.map(x=>'<button type="button" class="tile" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;text-align:left" onclick="openStudentTestFolder(\''+x.id+'\')"><span>📁 '+studentEsc(x.title)+'</span><b style="color:#245bb0">Open ›</b></button>').join('');
+ if(visibleTests.length)html+='<div style="font-weight:800;color:#102b59;margin:14px 0 10px">Tests</div>'+visibleTests.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span>'+(hasAccess?'<b style="margin-left:auto;color:#168447;font-size:12px">Start Test ›</b>':lockLabel)+'</button>').join('');
+ if(!html)html='<p class="muted">No folders or tests are available here yet.</p>';
+ box.innerHTML=html;
+}
+let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false,activeStartPending=false,activeAnswerSaveQueue=Promise.resolve();
+async function hasActivePaidCourse(){
+ const r=await getMyEnrollments();if(r.error)return false;
+ return (r.data||[]).some(e=>e.access_type==='paid'&&enrollmentState(e).live);
+}
+function indiaToday(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const p={};parts.forEach(x=>{p[x.type]=x.value;});return p.year+'-'+p.month+'-'+p.day;
+}
+function liveTestDateLabel(value){return new Date(value+'T12:00:00+05:30').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+async function loadDailyLiveTests(){
+ const host=document.getElementById('dailyLiveTestList');if(!host||!db?.auth)return;
+ host.innerHTML='<p class="muted">Loading Live Test…</p>';
+ const {data:{user}}=await db.auth.getUser();if(!user){host.innerHTML='<p class="muted">Please login to view Live Test.</p>';return;}
+ const [days,paid]=await Promise.all([db.from('live_test_days').select('id,test_id,live_date,question_count').order('live_date',{ascending:false}).limit(90),hasActivePaidCourse()]);
+ if(days.error){host.innerHTML='<p class="muted">Live Test could not load. Please refresh.</p>';return;}
+ const rows=days.data||[],today=indiaToday(),current=rows.find(x=>x.live_date===today),previous=rows.filter(x=>x.live_date<today);
+ let html='';
+ if(current)html+='<section class="panel" style="margin:0 0 14px;padding:15px;border:1px solid #dce5f1;border-radius:14px;background:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Today’s Live Test</b><span style="font-size:10px;font-weight:800;color:#087443;background:#e9f8ef;padding:5px 8px;border-radius:20px">AVAILABLE</span></div><div style="font-size:25px;font-weight:850;color:#102b59;margin:10px 0 12px">'+current.question_count+' MCQs</div><button class="buy" style="width:100%" onclick="openPublishedTest(\''+current.test_id+'\')">Start Test</button></section>';
+ else html+='<section class="panel" style="margin:0 0 14px;padding:15px"><b>Today’s Live Test</b><p class="muted">Today’s test is being prepared. Please refresh shortly.</p></section>';
+ if(previous.length){html+='<h2 style="font-size:16px;margin:18px 0 10px">Previous Live Tests</h2>';html+=previous.map(x=>'<section class="panel" style="margin:8px 0;padding:12px 14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>'+liveTestDateLabel(x.live_date)+'</b><div class="muted" style="font-size:12px;margin-top:4px">'+x.question_count+' MCQs</div></div>'+(paid?'<button class="outline" style="flex:0 0 auto" onclick="openPublishedTest(\''+x.test_id+'\')">Attempt</button>':'<span style="font-size:12px;color:#9a6a12;font-weight:800">🔒 Locked</span>')+'</div>'+(paid?'':'<div class="muted" style="font-size:11px;margin-top:8px">Unlock with any active Paid Course</div>')+'</section>').join('');}
+ host.innerHTML=html;
+}
+async function openPublishedTest(id){
+ const day=await db.from('live_test_days').select('live_date').eq('test_id',id).maybeSingle();
+ if(day.error){showAuthMessage('Live Test access check nahi ho saka. Please refresh.');return;}
+ const isLive=!!day.data;
+ if(isLive){const allowed=day.data.live_date===indiaToday()||await hasActivePaidCourse();if(!allowed){showAuthMessage('Previous Live Tests unlock karne ke liye kisi bhi active Paid Course ki zaroorat hai.');return;}}
+ else{const hasAccess=await hasActiveCourseAccess(currentCourseId);if(!hasAccess){payment(currentCourseName||'Course');return;}}
+ try{sessionStorage.setItem('sna-last-test-id',id);localStorage.setItem('sna-last-test-id',id);}catch(e){}
+ let testQuery=db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions,is_live_test,live_date,course_id').eq('id',id).eq('is_published',true);
+ if(!isLive)testQuery=testQuery.eq('course_id',currentCourseId);
+ const r=await testQuery.maybeSingle();
+ if(r.error||!r.data){go('notfound');return;}
+ if(isLive&&r.data.course_id){currentCourseId=r.data.course_id;try{sessionStorage.setItem('sna-last-course-id',currentCourseId);localStorage.setItem('sna-last-course-id',currentCourseId);}catch(e){}}
+ activeTest=r.data;activeAttempt=null;activeQuestions=[];activeAnswers={};activeQuestionIndex=0;
+ const q=await db.from('questions').select('id,question_text,image_url,options,marks,negative_marks,position').eq('test_id',id).order('position',{ascending:true});
+ if(q.error){showAuthMessage('MCQs load nahi hue: '+q.error.message);return;}
+ if(!q.data?.length){showAuthMessage('Is test mein abhi MCQs available nahi hain.');return;}
+ activeQuestions=q.data;
+ const duration=Math.max(1,Number(activeTest.duration_seconds||Number(activeTest.duration_minutes||30)*60));
+ document.getElementById('testDetailTitle').textContent=activeTest.title;
+ const positiveMarks=Number(activeTest.positive_marks||1),negativeMarks=Number(activeTest.negative_marks||0)||1/3;
+ const negativeLabel=negativeMarks.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+ const durationLabel=Math.floor(duration/60)+' min'+(duration%60?' '+duration%60+' sec':'');
+ document.getElementById('testDetailBody').innerHTML='<section class="test-instructions-card"><div class="test-instructions-heading"><span class="test-kicker">SAATHI NURSING ACADEMY</span><h2>Test Instructions</h2><p>Prepare calmly. Read these points before starting your exam.</p></div><div class="test-stats-grid"><div class="test-stat"><span>📝</span><b>'+activeQuestions.length+'</b><small>Total Questions</small></div><div class="test-stat"><span>⏱️</span><b>'+durationLabel+'</b><small>Time Duration</small></div><div class="test-stat"><span>✅</span><b>+'+positiveMarks+'</b><small>For Correct Answer</small></div><div class="test-stat"><span>➖</span><b>−'+negativeLabel+'</b><small>For Wrong Answer</small></div></div><div class="test-rules-title">How your test works</div><ul class="test-rules-list"><li><span>01</span><div><b>Choose one option</b><small>Select the most appropriate answer for every MCQ.</small></div></li><li><span>02</span><div><b>Move freely</b><small>Use question numbers, Previous and Next to navigate.</small></div></li><li><span>03</span><div><b>Review your answers</b><small>You can change an answer any time before final submission.</small></div></li><li><span>04</span><div><b>Submit your test</b><small>Submit on the final question. Unanswered questions may remain blank.</small></div></li></ul><details class="test-help-details"><summary>💡 Smart exam tips</summary><div>• Read the complete question before selecting an option.<br>• Keep an eye on the timer and manage your time.<br>• Use the question palette to revisit unanswered questions.<br>• Check your selected answers before submitting.</div></details><div class="test-warning"><b>⚠ Important: Timer cannot be paused</b><p>As soon as you start, the countdown begins. Leaving or refreshing the page will not pause your test. Make sure your internet connection and device battery are ready.</p></div><label class="test-agree-row"><input id="testInstructionAgree" type="checkbox" onchange="document.getElementById(\'startTestBtn\').disabled=!this.checked"><span>I have read and understood the instructions. I am ready to start the test.</span></label></section><button id="startTestBtn" class="test-start-btn" disabled onclick="startPublishedTest()">▶ Start Test</button><button class="test-back-btn" onclick="backPage()">← Back to Test List</button>';
+ go('testdetail');
+}
+function studentRichHtml(value){
+ const raw=String(value??'');
+ if(!raw.includes('<'))return studentEsc(raw);
+ try{const doc=new DOMParser().parseFromString(raw,'text/html');const allowed=new Set(['P','BR','STRONG','B','EM','I','U','UL','OL','LI','TABLE','THEAD','TBODY','TR','TD','TH','SUP','SUB','SPAN','DIV']);const clean=node=>{if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.nodeValue||'');if(node.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();const tag=node.tagName;const frag=document.createDocumentFragment();for(const child of [...node.childNodes])frag.appendChild(clean(child));if(!allowed.has(tag))return frag;const el=document.createElement(tag.toLowerCase());if(node.getAttribute('title'))el.setAttribute('title',node.getAttribute('title').slice(0,200));el.append(...frag.childNodes);return el;};const out=document.createElement('div');for(const child of [...doc.body.childNodes])out.appendChild(clean(child));return out.innerHTML;}catch(e){return studentEsc(raw);}
+}
+function studentQuestionImage(value){const url=String(value||'').trim();if(!/^https?:\/\//i.test(url))return '';return '<img class="test-question-image" src="'+studentEsc(url)+'" alt="Question image" loading="lazy" referrerpolicy="no-referrer">';}
+function studentOptionText(v){if(v&&typeof v==='object')return String(v.text??v.option??v.value??'');return String(v??'');}
+async function startPublishedTest(){
+ if(!activeTest||!activeQuestions.length||activeStartPending||activeAttempt)return;
+ activeStartPending=true;
+ try{
+  const {data:{user},error:ue}=await db.auth.getUser();
+  if(ue||!user){showAuthMessage('Test start karne ke liye login karein.');go('profile');return;}
+  const existing=await db.from('test_attempts').select('id,started_at').eq('user_id',user.id).eq('test_id',activeTest.id).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+  if(existing.error){showAuthMessage('Existing test attempt check nahi ho saka: '+existing.error.message);return;}
+  const ins=existing.data?existing:await db.from('test_attempts').insert({user_id:user.id,test_id:activeTest.id,status:'in_progress'}).select('id,started_at').single();
+  if(ins.error||!ins.data){showAuthMessage('Test start nahi hua: '+(ins.error?.message||'Attempt create nahi hua.'));return;}
+  activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;activeAnswerSaveQueue=Promise.resolve();
+  if(existing.data){
+   const saved=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',activeAttempt.id);
+   if(saved.error){activeAttempt=null;showAuthMessage('Saved answers load nahi hue: '+saved.error.message);return;}
+   (saved.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
+  }
+  renderActiveQuestion();go('testdetail');startTestClock();
+ }catch(e){showAuthMessage('Test start nahi hua: '+(e.message||'Please try again.'));}
+ finally{activeStartPending=false;}
+}
+async function resumeLatestSubmittedTestResult(expectedTestId){
+ try{
+  const {data:{user}}=await db.auth.getUser();if(!user)return false;
+  const r=await db.from('test_attempts').select('id,test_id,started_at,submitted_at,score,correct_count,incorrect_count,unanswered_count,status').eq('user_id',user.id).eq('test_id',expectedTestId).eq('status','submitted').order('submitted_at',{ascending:false}).limit(1).maybeSingle();
+  if(r.error||!r.data)return false;
+  const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
+  if(t.error||!t.data)return false;
+  const review=await db.rpc('student_get_test_review',{p_attempt_id:r.data.id});
+  const reviewAvailable=!review.error&&Array.isArray(review.data)&&review.data.length>0;
+  activeTest=t.data;activeAttempt=null;activeQuestions=reviewAvailable?review.data:[];activeAnswers={};
+  let positiveEarned=0,negativeDeducted=0,attempted=0,total=0;
+  for(const q of activeQuestions){
+   const selected=q.selected_option,has=selected!==null&&selected!==undefined,ok=has&&Number(selected)===Number(q.correct_option);
+   const marks=Number(q.marks??activeTest.positive_marks??1),negative=Number(q.negative_marks||0)||Number(activeTest.negative_marks||0)||1/3;
+   total+=marks;if(has){activeAnswers[q.id]=Number(selected);attempted++;if(ok)positiveEarned+=marks;else negativeDeducted+=negative;}
+  }
+  if(!total)total=Number(activeTest.total_marks||0);
+  const correct=Number(r.data.correct_count||0),wrong=Number(r.data.incorrect_count||0),unanswered=Number(r.data.unanswered_count||0);
+  document.getElementById('testDetailTitle').textContent='Test Result';
+  renderTestResultSummary({correct,wrong,unanswered,score:Number(r.data.score||0),total,positiveEarned,negativeDeducted,attempted,auto:false,reviewAvailable,totalQuestions:Number(activeTest.total_questions||activeQuestions.length)});
+  let view='summary';try{view=localStorage.getItem('sna-test-result-view')||'summary';}catch(e){}
+  if(view==='analysis')renderDetailedAnalysis(analysisQuestionIndex||0);
+  return true;
+ }catch(e){console.error('Restore submitted result failed',e);return false;}
+}
+
+async function resumeStudentTestAttempt(expectedTestId){
+ try{
+  const {data:{user}}=await db.auth.getUser();if(!user)return false;
+  const r=await db.from('test_attempts').select('id,test_id,started_at').eq('user_id',user.id).eq('test_id',expectedTestId).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+  if(r.error||!r.data)return false;
+  const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
+  if(t.error||!t.data)return false;
+  const q=await db.from('questions').select('id,question_text,options,marks,negative_marks,position').eq('test_id',r.data.test_id).order('position',{ascending:true});
+  if(q.error||!q.data?.length)return false;
+  const ans=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',r.data.id);
+  if(ans.error)return false;
+  activeTest=t.data;activeAttempt=r.data;activeQuestions=q.data;activeAnswers={};activeAnswerSaveQueue=Promise.resolve();(ans.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
+  activeQuestionIndex=0;activeSubmitting=false;
+  document.getElementById('testDetailTitle').textContent=activeTest.title;
+  renderActiveQuestion();return true;
+ }catch(e){console.error('Resume test failed',e);return false;}
+}
+function startTestClock(){if(activeTimer)clearInterval(activeTimer);updateTestClock();activeTimer=setInterval(updateTestClock,1000);}
+function updateTestClock(){
+ if(!activeAttempt||!activeTest)return;
+ const total=Math.max(1,Number(activeTest.duration_seconds||Number(activeTest.duration_minutes||30)*60));
+ const elapsed=Math.floor((Date.now()-new Date(activeAttempt.started_at).getTime())/1000);
+ const left=Math.max(0,total-elapsed),clock=document.getElementById('testTimer');
+ if(clock)clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+ if(left<=0&&!activeSubmitting){clearInterval(activeTimer);submitActiveTest(true);}
+}
+async function reportActiveQuestion(questionId){if(!activeAttempt||!activeTest)return alert('Start a test before reporting a question.');const reason=prompt('Choose reason: Wrong answer / Incorrect options / Incomplete question / Duplicate / Typing mistake / Image issue / Other');if(!reason?.trim())return;const details=prompt('Describe the issue (optional):')||null;const {data:{user}}=await db.auth.getUser();if(!user)return alert('Please sign in again.');const r=await db.from('question_reports').insert({question_id:questionId,user_id:user.id,test_id:activeTest.id,attempt_id:activeAttempt.id,reason:reason.trim(),details});if(r.error)return alert('Report could not be submitted: '+r.error.message);alert('Thank you. Your question report has been sent to the academy team.');}
+function renderActiveQuestion(){
+ const q=activeQuestions[activeQuestionIndex],host=document.getElementById('testDetailBody');if(!q||!host)return;
+ const opts=Array.isArray(q.options)?q.options:[];
+ host.innerHTML='<div class="test-scroll-content"><div class="test-question-top"><b>Question '+(activeQuestionIndex+1)+' / '+activeQuestions.length+'</b><b id="testTimer" class="test-clock">--:--</b></div><div class="test-question-grid">'+activeQuestions.map((x,i)=>'<button type="button" onclick="jumpActiveQuestion('+i+')" class="'+(i===activeQuestionIndex?'current':'')+(activeAnswers[x.id]!==undefined?' answered':'')+'">'+(i+1)+'</button>').join('')+'</div><div class="test-progress"><span style="width:'+((activeQuestionIndex+1)/activeQuestions.length*100)+'%"></span></div><div class="test-question-text">'+studentRichHtml(q.question_text)+'</div>'+(q.image_url?studentQuestionImage(q.image_url):'')+'<div class="test-options">'+opts.map((o,i)=>'<button type="button" class="test-option '+(Number(activeAnswers[q.id])===i?'selected':'')+'" onclick="chooseActiveAnswer(\''+q.id+'\','+i+')"><b>'+String.fromCharCode(65+i)+'.</b><span>'+studentRichHtml(studentOptionText(o))+'</span></button>').join('')+'</div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="outline" style="font-size:11px;padding:7px 10px" onclick="reportActiveQuestion(\''+q.id+'\')">⚑ Report Question</button></div></div><div class="test-fixed-actions"><button class="outline" '+(activeQuestionIndex===0?'disabled':'')+' onclick="moveActiveQuestion(-1)">← Previous</button><button class="buy" onclick="moveActiveQuestion(1)" '+(activeQuestionIndex===activeQuestions.length-1?'disabled':'')+'>Next →</button>'+(activeQuestionIndex===activeQuestions.length-1?'<button class="test-submit" onclick="confirmSubmitActiveTest()">Submit</button>':'')+'</div>';
+}
+async function chooseActiveAnswer(questionId,option){
+ if(!activeAttempt||activeSubmitting)return;
+ activeAnswers[questionId]=option;renderActiveQuestion();
+ const attemptId=activeAttempt.id;
+ const saveTask=activeAnswerSaveQueue.catch(()=>{}).then(async()=>{
+  const saved=await db.from('attempt_answers').upsert(
+   {attempt_id:attemptId,question_id:questionId,selected_option:option},
+   {onConflict:'attempt_id,question_id'}
+  );
+  if(saved.error)throw saved.error;
+  return true;
+ });
+ activeAnswerSaveQueue=saveTask;
+ try{await saveTask;}catch(e){showAuthMessage('Answer save nahi hua. Submit karte waqt answer dobara sync hoga: '+(e.message||'Please try again.'));}
+}
+function moveActiveQuestion(delta){activeQuestionIndex=Math.max(0,Math.min(activeQuestions.length-1,activeQuestionIndex+delta));renderActiveQuestion();}
+function jumpActiveQuestion(i){activeQuestionIndex=i;renderActiveQuestion();}
+function confirmSubmitActiveTest(){if(confirm('Kya aap test submit karna chahte hain?'))submitActiveTest(false);}
+async function submitActiveTest(auto){
+ if(!activeAttempt||activeSubmitting)return;
+ activeSubmitting=true;if(activeTimer)clearInterval(activeTimer);
+ const attemptId=activeAttempt.id;
+ try{await activeAnswerSaveQueue;}catch(e){console.warn('An autosave failed; final answer payload will be synced by the grading RPC.',e);}
+ const payload=Object.entries(activeAnswers).map(([question_id,selected_option])=>({question_id,selected_option:Number(selected_option)}));
+ const graded=await db.rpc('student_submit_test_attempt',{p_attempt_id:attemptId,p_answers:payload});
+ if(graded.error||!graded.data){
+  activeSubmitting=false;
+  showAuthMessage('Result submit nahi hua: '+(graded.error?.message||'Backend returned no result. Please retry submission.'));
+  return;
+ }
+ const review=await db.rpc('student_get_test_review',{p_attempt_id:attemptId});
+ let positiveEarned=0,negativeDeducted=0,total=0,reviewAvailable=false;
+ if(!review.error&&Array.isArray(review.data)&&review.data.length){
+  activeQuestions=review.data;activeAnswers={};reviewAvailable=true;
+  for(const q of activeQuestions){
+   const marks=Number(q.marks??activeTest.positive_marks??1);
+   total+=marks;
+   if(q.selected_option!==null&&q.selected_option!==undefined){
+    activeAnswers[q.id]=Number(q.selected_option);
+    if(Number(q.selected_option)===Number(q.correct_option))positiveEarned+=marks;
+    else{
+     const qNeg=Number(q.negative_marks||0),tNeg=Number(activeTest.negative_marks||0);
+     negativeDeducted+=qNeg>0?qNeg:(tNeg>0?tNeg:1/3);
+    }
+   }
+  }
+ }else{
+  total=Number(activeTest.total_marks||0);
+  showAuthMessage('Test result save ho gaya. Answer explanations abhi load nahi hui hain; refresh karke dobara khol sakte hain.');
+ }
+ const result=graded.data;
+ document.getElementById('testDetailTitle').textContent='Test Result';
+ try{localStorage.setItem('sna-test-result-view','summary');}catch(e){}
+ renderTestResultSummary({
+  correct:Number(result.correct||0),wrong:Number(result.wrong||0),
+  unanswered:Number(result.unanswered||0),score:Number(result.score||0),
+  total:total||Number(result.total||0),positiveEarned,negativeDeducted,
+  attempted:Number(result.attempted||0),auto,reviewAvailable,
+  totalQuestions:Number(result.total_questions||activeTest.total_questions||activeQuestions.length||0)
+ });
+ activeAttempt=null;activeSubmitting=false;
+}
+
+
+
+function renderTestResultSummary(r){
+ try{localStorage.setItem('sna-test-result-view','summary');}catch(e){}
+ const host=document.getElementById('testDetailBody');if(!host)return;
+ const pct=r.total>0?(r.score/r.total)*100:0;
+ host.innerHTML='<div style="text-align:center;padding:8px 0 16px"><div style="font-size:13px;font-weight:800;letter-spacing:1.5px;color:#147d50">TEST SUBMITTED</div><h2 style="margin:8px 0">Your Result</h2><div style="font-size:38px;font-weight:850;color:#123b70">'+Number(r.score).toFixed(2)+' <span style="font-size:18px;color:#68778a">/ '+Number(r.total).toFixed(2)+'</span></div><div style="color:#536273;font-weight:600">Total Score · '+pct.toFixed(1)+'%</div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px"><div class="panel" style="text-align:center;border:1px solid #b8e3cb"><b style="font-size:26px;color:#087443">'+r.correct+'</b><div class="muted">Correct</div></div><div class="panel" style="text-align:center;border:1px solid #f0c2c2"><b style="font-size:26px;color:#c62828">'+r.wrong+'</b><div class="muted">Wrong</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+r.unanswered+'</b><div class="muted">Unanswered</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+(r.totalQuestions||activeQuestions.length)+'</b><div class="muted">Total Questions</div></div></div><div class="notice" style="padding:12px;margin-bottom:14px">'+(r.auto?'Time ended. Your test was submitted automatically.':'Your test has been submitted successfully.')+'</div>'+(r.reviewAvailable===false?'<p class="muted">Answer explanations are temporarily unavailable. Refresh this result to try loading them again.</p>':'<button class="buy" style="width:100%" onclick="renderDetailedAnalysis(0)">View Answers &amp; Rationales →</button>');
+}
+function renderDetailedAnalysis(index){
+ try{localStorage.setItem('sna-test-result-view','analysis');}catch(e){}
+ const host=document.getElementById('testDetailBody');if(!host||!activeQuestions.length)return;
+ analysisQuestionIndex=Math.max(0,Math.min(activeQuestions.length-1,index));
+ const q=activeQuestions[analysisQuestionIndex],selected=activeAnswers[q.id],correct=Number(q.correct_option),opts=Array.isArray(q.options)?q.options:[];
+ const has=selected!==undefined&&selected!==null,ok=has&&Number(selected)===correct;
+ host.innerHTML='<div class="test-scroll-content"><div class="test-question-top"><b>QUESTION '+(analysisQuestionIndex+1)+' / '+activeQuestions.length+'</b><span class="test-result-status" style="color:'+(ok?'#087443':has?'#c62828':'#9a6700')+'">'+(ok?'Correct':has?'Incorrect':'Not attempted')+'</span></div><div class="test-question-text">'+studentRichHtml(q.question_text)+'</div>'+(q.image_url?studentQuestionImage(q.image_url):'')+'<div class="test-options">'+opts.map((o,i)=>'<div class="test-option review-option '+(i===correct?'correct':has&&i===Number(selected)?'wrong':'')+'"><b>'+String.fromCharCode(65+i)+'.</b><span>'+studentRichHtml(studentOptionText(o))+'</span>'+(i===correct?'<strong>✓ CORRECT</strong>':has&&i===Number(selected)?'<strong>✕ YOUR ANSWER</strong>':'')+'</div>').join('')+'</div><div class="test-answer-summary"><p><b>Your answer:</b> '+(has?studentRichHtml(studentOptionText(opts[Number(selected)])):'Not attempted')+'</p><p><b>Correct answer:</b> '+studentRichHtml(studentOptionText(opts[correct]))+'</p></div><div class="test-rationale"><b>RATIONALE / EXPLANATION</b><div>'+ (q.explanation?studentRichHtml(q.explanation):'Explanation not available for this question.')+'</div></div></div><div class="test-fixed-actions"><button class="outline" '+(analysisQuestionIndex===0?'disabled':'')+' onclick="renderDetailedAnalysis('+Math.max(0,analysisQuestionIndex-1)+')">← Previous</button><button class="buy" '+(analysisQuestionIndex===activeQuestions.length-1?'disabled':'')+' onclick="renderDetailedAnalysis('+Math.min(activeQuestions.length-1,analysisQuestionIndex+1)+')">Next →</button><button class="test-submit test-result-back" onclick="backPage()">Back</button></div>';
+}
+
+
+function payment(n){try{sessionStorage.setItem('sna-payment-course',String(n||''));localStorage.setItem('sna-payment-course',String(n||''));sessionStorage.setItem('sna-payment-price',String(currentCoursePrice||0));localStorage.setItem('sna-payment-price',String(currentCoursePrice||0));}catch(e){}document.getElementById('payCourse').textContent=n;const price=document.getElementById('payCoursePrice');if(price)price.textContent=currentCoursePrice>0?'Course Fee: ₹'+currentCoursePrice.toLocaleString('en-IN'):'Free Course';const note=document.getElementById('payCourseNotice');if(note)note.textContent='This test is locked. Enrol in this course to unlock all included tests. Payment checkout is not connected yet.';go('payment')}
+function authMode(n){['login','register','admin'].forEach(x=>{const panel=document.getElementById('auth'+x[0].toUpperCase()+x.slice(1));if(panel)panel.classList.toggle('auth-hidden',x!==n);});if(n==='register')backToRegistration();}
+function toggleAuthPassword(id,on){document.getElementById(id).type=on?'text':'password'}
+function authNotice(msg){alert(msg)}
+function val(id){return document.getElementById(id).value.trim()}
+function showAuthMessage(msg){alert(msg)}
+async function studentLogin(){
+ if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
+ const email=val('loginEmail'),password=val('loginPassword');
+ if(!email||!password)return showAuthMessage('Email aur password bhariye.');
+ try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)return showAuthMessage(error.message);const {data:profile}=await db.from('profiles').select('full_name').eq('id',data.user.id).maybeSingle();go('home');}catch(e){showAuthMessage(e.message||'Login nahi ho paya. Dobara try karein.');}
+}
+async function sendSignupOtp(){
+ if(!db?.auth)return showAuthMessage('Registration service abhi load nahi hui. Page refresh karke dobara try karein.');
+ const email=val('regEmail'),password=val('regPassword'),confirm=val('regConfirmPassword'),phone=val('regWhatsapp').replace(/\\D/g,'');
+ if(!val('regName')||!val('regDob')||!val('regState')||!phone||!val('regQualification')||!email||!password||!confirm)return showAuthMessage('Sabhi registration details bhariye.');
+ if(phone.length!==10)return showAuthMessage('WhatsApp number 10 digits ka bhariye.');
+ if(password.length<8)return showAuthMessage('Password kam se kam 8 characters ka hona chahiye.');
+ if(password!==confirm)return showAuthMessage('Password aur Confirm Password match nahi kar rahe.');
+ try{
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:val('regName'),date_of_birth:val('regDob'),state:val('regState'),whatsapp_number:phone,nursing_qualification:val('regQualification')}}});
+  if(error)return showAuthMessage(error.message);
+  if(data.session){const saved=await saveProfile(data.user);if(saved.error)return showAuthMessage('Account bana, lekin profile save nahi hui: '+saved.error.message);go('dashboard');return showAuthMessage('Account create ho gaya!');}
+  document.getElementById('registerDetails').classList.add('auth-hidden');
+  document.getElementById('registerOtpStep').classList.remove('auth-hidden');
+  showAuthMessage('6-digit OTP aapke email par bhej diya gaya hai. Inbox aur Spam folder check karein.');
+ }catch(e){showAuthMessage(e.message||'OTP nahi bheja ja saka. Dobara try karein.');}
+}
+async function resendSignupOtp(){
+ if(!db?.auth)return showAuthMessage('Registration service abhi load nahi hui.');
+ const email=val('regEmail');
+ try{const {error}=await db.auth.resend({type:'signup',email});showAuthMessage(error?error.message:'Naya OTP email par bhej diya gaya hai.');}catch(e){showAuthMessage(e.message||'OTP resend nahi hua.');}
+}
+function backToRegistration(){document.getElementById('registerOtpStep').classList.add('auth-hidden');document.getElementById('registerDetails').classList.remove('auth-hidden');}
+async function completeRegistration(){
+ if(!db?.auth)return showAuthMessage('Registration service abhi load nahi hui. Page refresh karke dobara try karein.');
+ const email=val('regEmail'),token=val('regOtp');
+ if(!email||!/^[0-9]{6}$/.test(token))return showAuthMessage('Email aur 6-digit OTP sahi bhariye.');
+ try{const {data,error}=await db.auth.verifyOtp({email,token,type:'signup'});if(error)return showAuthMessage(error.message);const saved=await saveProfile(data.user);if(saved.error)return showAuthMessage('Account verify ho gaya, lekin profile save nahi hui: '+saved.error.message);go('home');}catch(e){showAuthMessage(e.message||'OTP verify nahi ho saka. Dobara try karein.');}
+}
+async function saveProfile(user){
+ const meta=user?.user_metadata||{};
+ return await db.from('profiles').upsert({id:user.id,full_name:val('regName')||meta.full_name||'Student',date_of_birth:val('regDob')||meta.date_of_birth||null,state:val('regState')||meta.state||null,whatsapp_number:val('regWhatsapp').replace(/\D/g,'')||meta.whatsapp_number||null,nursing_qualification:val('regQualification')||meta.nursing_qualification||null},{onConflict:'id'});
+}
+let recoverySessionReady=false;
+async function resetStudentPassword(){
+ if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
+ const email=val('loginEmail').trim();
+ if(!email)return showAuthMessage('Pehle Email Address bhariye.');
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://saathinursingacademy.github.io/saathi-nursing-academy/?reset=1'});
+ showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Inbox aur Spam folder check karein.');
+}
+function showPasswordRecovery(){
+ const profile=document.getElementById('profile');
+ const form=document.getElementById('authResetPassword');
+ if(!profile||!form)return;
+ document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+ profile.classList.remove('hidden');
+ document.querySelector('.top')?.classList.add('hidden');
+ document.querySelector('.nav')?.classList.add('hidden');
+ const backbar=document.getElementById('backbar');if(backbar)backbar.style.display='none';
+ ['authSwitch','authLogin','authRegister','authAdmin'].forEach(id=>document.getElementById(id)?.classList.add('auth-hidden'));
+ form.classList.remove('auth-hidden');
+ form.classList.add('recovery-visible');
+ form.style.setProperty('display','block','important');
+ document.body.classList.add('password-recovery');
+ window.scrollTo(0,0);
+}
+async function saveNewStudentPassword(){
+ const password=val('resetNewPassword'),confirm=val('resetConfirmPassword');
+ if(password.length<8)return showAuthMessage('Password kam se kam 8 characters ka hona chahiye.');
+ if(password!==confirm)return showAuthMessage('Dono password match nahi kar rahe.');
+ if(!recoverySessionReady)return showAuthMessage('Reset link verify nahi hua ya expire ho gaya. Forgot Password se naya link mangwayein.');
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session?.user)return showAuthMessage('Password reset session expire ho gaya. Naya reset link mangwayein.');
+ const {error}=await db.auth.updateUser({password});
+ if(error)return showAuthMessage(error.message);
+ recoverySessionReady=false;
+ try{sessionStorage.removeItem('sna-password-recovery-ready');}catch(e){}
+ const email=session.user.email||'';
+ if(window.SNA_PUSH_STOP)await window.SNA_PUSH_STOP(db,session.user.id);
+ await db.auth.signOut({scope:'local'});
+ document.getElementById('authResetPassword').classList.add('auth-hidden');
+ document.getElementById('authSwitch').classList.remove('auth-hidden');
+ authMode('login');
+ document.getElementById('loginEmail').value=email;
+ document.getElementById('loginPassword').value='';
+ showAuthMessage('Password successfully update ho gaya. Ab naye password se login karein.');
+}
+
+
+if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(session?.user){syncEnrollmentRealtime(session.user.id);if(window.SNA_PUSH_INIT)window.SNA_PUSH_INIT(db,session.user.id);}else if(snaEnrollmentRealtimeChannel){db.removeChannel(snaEnrollmentRealtimeChannel);snaEnrollmentRealtimeChannel=null;}if(event==='PASSWORD_RECOVERY'){recoverySessionReady=!!session?.user;try{if(recoverySessionReady)sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}showPasswordRecovery();return;}if(event==='SIGNED_OUT'){recoverySessionReady=false;try{sessionStorage.removeItem('sna-password-recovery-ready');localStorage.removeItem('sna-last-page');sessionStorage.removeItem('sna-last-page');}catch(e){}renderPage('profile');}});}
+async function handlePasswordRecoveryRedirect(){
+ if(!db?.auth)return;
+ const url=new URL(window.location.href),hashParams=new URLSearchParams(url.hash.replace(/^#/,'')),type=url.searchParams.get('type')||hashParams.get('type');
+ const hasRecoveryIntent=url.searchParams.get('reset')==='1'||type==='recovery'||hashParams.has('access_token')||url.searchParams.has('code')||url.searchParams.has('token_hash');
+ if(!hasRecoveryIntent)return;
+ const previouslyVerifiedRecovery=recoverySessionReady;
+ showPasswordRecovery();
+ try{
+  let result=null;
+  if(url.searchParams.get('code')) result=await db.auth.exchangeCodeForSession(url.searchParams.get('code'));
+  else if(hashParams.get('access_token')&&hashParams.get('refresh_token')) result=await db.auth.setSession({access_token:hashParams.get('access_token'),refresh_token:hashParams.get('refresh_token')});
+  else if(url.searchParams.get('token_hash')&&type==='recovery') result=await db.auth.verifyOtp({token_hash:url.searchParams.get('token_hash'),type:'recovery'});
+  else if(hashParams.get('token_hash')&&type==='recovery') result=await db.auth.verifyOtp({token_hash:hashParams.get('token_hash'),type:'recovery'});
+  else if(url.searchParams.get('error_description')||hashParams.get('error_description')){
+   const desc=url.searchParams.get('error_description')||hashParams.get('error_description');
+   showAuthMessage(decodeURIComponent(desc.replace(/\\+/g,' ')));return;
+  }
+  if(result?.error){showAuthMessage(result.error.message);return;}
+  if(!result&&!previouslyVerifiedRecovery){showAuthMessage('Reset link mein valid recovery token nahi mila. Forgot Password se naya link mangwayein.');return;}
+  const {data:{session},error}=await db.auth.getSession();
+  if(error||!session?.user){showAuthMessage('Reset link verify nahi ho saka ya expire ho gaya. Forgot Password se naya link mangwayein.');return;}
+  recoverySessionReady=true;
+  try{sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}
+  history.replaceState({},document.title,url.pathname+'?reset=1');
+  showPasswordRecovery();
+  showAuthMessage('Email verify ho gaya. Ab apna new password set karein.');
+ }catch(e){showAuthMessage(e.message||'Reset link verify nahi ho saka. Naya reset link mangwayein.');}
+}
+try{recoverySessionReady=sessionStorage.getItem('sna-password-recovery-ready')==='1';}catch(e){}
+handlePasswordRecoveryRedirect();
+window.addEventListener('DOMContentLoaded',handlePasswordRecoveryRedirect);
+async function loadStudentProfileName(){try{const {data:{session}}=await db.auth.getSession();const el=document.getElementById('studentWelcome');if(!el||!session?.user)return;let name=session.user.user_metadata?.full_name||'Student';const {data:p}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(p?.full_name)name=p.full_name;el.textContent=name;}catch(e){}}
+async function initializeAppAccess(){
+ const startupNavigationVersion=snaNavigationVersion;
+ if(location.search.includes('reset=1')||location.hash.includes('type=recovery')||location.hash.includes('access_token='))return;
+ if(!db?.auth){renderPage('profile');return;}
+ const {data:{session}}=await db.auth.getSession();
+ if(startupNavigationVersion!==snaNavigationVersion)return;
+ if(session?.user){
+  let saved='home',lastTestId='';try{saved=sessionStorage.getItem('sna-last-page')||localStorage.getItem('sna-last-page')||'home';lastTestId=sessionStorage.getItem('sna-last-test-id')||localStorage.getItem('sna-last-test-id')||'';const raw=sessionStorage.getItem('sna-page-history');const prior=raw?JSON.parse(raw):[];if(Array.isArray(prior))pageHistory=prior.filter(x=>typeof x==='string'&&document.getElementById(x));}catch(e){}
+  if(!document.getElementById(saved))saved='home';if(!pageHistory.length){const fallback=saved==='course'?'norcet':saved==='testcategory'?'course':saved==='testdetail'?'testcategory':'home';pageHistory=fallback===saved?[saved]:[fallback,saved];}else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();
+  if(saved==='testdetail'){
+   if(!lastTestId)saved='tests';
+   else{
+    let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid)currentCourseId=cid;
+    const resumed=await resumeStudentTestAttempt(lastTestId);
+    if(startupNavigationVersion!==snaNavigationVersion)return;
+    if(!resumed){const restoredResult=await resumeLatestSubmittedTestResult(lastTestId);if(startupNavigationVersion!==snaNavigationVersion)return;if(!restoredResult){if(!currentCourseId){saved='tests';}else{await openPublishedTest(lastTestId);return;}}}
+   }
+  }
+  if(startupNavigationVersion!==snaNavigationVersion)return;
+  if(saved==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){await openCourse(cid);let ct='description';try{ct=sessionStorage.getItem('sna-course-tab')||'description';}catch(e){}if(ct==='content')tab('content');return;}saved='tests';}
+  if(saved==='payment'){let n='',p='0';try{n=sessionStorage.getItem('sna-payment-course')||localStorage.getItem('sna-payment-course')||'';p=sessionStorage.getItem('sna-payment-price')||localStorage.getItem('sna-payment-price')||'0';}catch(e){}if(n){currentCoursePrice=Number(p)||0;payment(n);return;}}
+  if(saved==='purchasedTestContent'){let cid='',name='';try{cid=sessionStorage.getItem('sna-purchased-course-id')||localStorage.getItem('sna-purchased-course-id')||'';name=sessionStorage.getItem('sna-purchased-course-name')||localStorage.getItem('sna-purchased-course-name')||'';}catch(e){}if(cid){await openEnrolledCourse(cid,name);return;}saved='purchasedTests';}
+  if(saved==='testcategory'){let cid='',cat='',folder='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||localStorage.getItem('sna-last-category-id')||'';folder=sessionStorage.getItem('sna-last-folder-id')||localStorage.getItem('sna-last-folder-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;await openCourseChapterTests(cat,folder||null);return;}saved='tests';}
+  if(startupNavigationVersion!==snaNavigationVersion)return;
+  if(saved==='tests'&&['testdetail','testcategory','course'].includes(pageHistory[pageHistory.length-1]))pageHistory.pop();const savedIndex=pageHistory.lastIndexOf(saved);if(savedIndex>=0)pageHistory=pageHistory.slice(0,savedIndex+1);else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();await renderPage(saved);
+  if(saved==='testdetail'&&activeAttempt)startTestClock();
+ }else{
+  try{sessionStorage.removeItem('sna-last-page');localStorage.removeItem('sna-last-page');}catch(e){}
+  authMode('login');renderPage('profile');
+ }
+}
+
+const snaHomeSlides=[
+ {tag:'SAATHI NURSING ACADEMY',title:'Your Nursing Success Partner',text:'Learn • Practise • Improve • Succeed',action:'Explore Test Series',page:'tests',bg:'linear-gradient(115deg,#102b59,#2863b5)'},
+ {tag:'NORCET 12',title:'Prepare for AIIMS NORCET',text:'Structured practice to strengthen your nursing exam preparation.',action:'Explore NORCET',page:'norcet',bg:'linear-gradient(115deg,#071b3b,#24518b)'},
+ {tag:'PRACTICE EVERY DAY',title:'Build Your Exam Confidence',text:'Attempt practice tests and track your preparation journey.',action:'Start Practising',page:'tests',bg:'linear-gradient(115deg,#123c61,#278c9c)'},
+ {tag:'SUBJECT-WISE LEARNING',title:'Learn One Topic at a Time',text:'Organised nursing topics and focused test practice.',action:'View Courses',page:'tests',bg:'linear-gradient(115deg,#17366c,#526fba)'},
+ {tag:'REVISION THAT WORKS',title:'Revise Smarter',text:'Make every study session count with focused revision.',action:'Explore Revision',page:'study',bg:'linear-gradient(115deg,#124b49,#287e73)'},
+ {tag:'SAATHI NURSING ACADEMY',title:'Your Success Starts Here',text:'Stay consistent. Keep practising. Move closer to your goal.',action:'Explore Test Series',page:'tests',bg:'linear-gradient(115deg,#102b59,#8a642b)'}
+];
+let snaHomeSlideIndex=0,snaHomeSlideTimer=null;
+function showHomeSlide(index){
+ const hero=document.getElementById('homeHero');if(!hero)return;
+ snaHomeSlideIndex=(index+snaHomeSlides.length)%snaHomeSlides.length;
+ const slide=snaHomeSlides[snaHomeSlideIndex];
+ const tag=document.getElementById('heroTag'),title=document.getElementById('heroTitle'),copy=document.getElementById('heroText'),action=document.getElementById('heroAction'),dots=document.querySelectorAll('#heroDots i');
+ if(tag)tag.textContent=slide.tag;if(title)title.textContent=slide.title;if(copy)copy.textContent=slide.text;
+ if(action){action.textContent=slide.action;action.onclick=()=>go(slide.page);}
+ hero.style.background=slide.bg;hero.classList.remove('image-slide');
+ dots.forEach((dot,i)=>{dot.style.width=i===snaHomeSlideIndex?'21px':'6px';dot.style.background=i===snaHomeSlideIndex?'#c69a3c':'#bdc8d8';dot.style.cursor='pointer';dot.setAttribute('role','button');dot.setAttribute('aria-label','Show banner '+(i+1));dot.onclick=()=>{showHomeSlide(i);restartHomeSlideTimer();};});
+}
+function restartHomeSlideTimer(){if(snaHomeSlideTimer)clearInterval(snaHomeSlideTimer);snaHomeSlideTimer=setInterval(()=>showHomeSlide(snaHomeSlideIndex+1),4500);}
+function initHomeBannerSlider(){
+ const hero=document.getElementById('homeHero');if(!hero||hero.dataset.sliderReady==='1')return;
+ hero.dataset.sliderReady='1';showHomeSlide(0);restartHomeSlideTimer();
+ let startX=0;
+ hero.addEventListener('touchstart',e=>{startX=e.changedTouches?.[0]?.clientX||0;},{passive:true});
+ hero.addEventListener('touchend',e=>{const endX=e.changedTouches?.[0]?.clientX||0,delta=endX-startX;if(Math.abs(delta)>45){showHomeSlide(snaHomeSlideIndex+(delta<0?1:-1));restartHomeSlideTimer();}},{passive:true});
+ hero.addEventListener('mouseenter',()=>{if(snaHomeSlideTimer)clearInterval(snaHomeSlideTimer);});
+ hero.addEventListener('mouseleave',restartHomeSlideTimer);
+}
+
+initializeAppAccess();
+updateHomeWelcome();
+initHomeBannerSlider();
+</script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
+
+</body></html>

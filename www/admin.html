@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b59"><title>Admin Panel | Saathi Nursing Academy</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#102b59;--blue:#245bb0;--gold:#e6bd59;--ink:#172b4d;--muted:#687891;--bg:#f3f6fb;--line:#e3e9f2;--white:#fff;--green:#16835d;--red:#bd3d48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button,input{font:inherit}button{cursor:pointer}
+.admin-shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+.sidebar{background:linear-gradient(180deg,#0b2148,#12386e);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 7px 18px;border-bottom:1px solid #ffffff22}.brand-mark{width:44px;height:44px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:13px;box-shadow:inset 0 0 0 3px #ffffff18}.brand strong{font-size:13px;letter-spacing:.3px}.brand small{display:block;color:#e8cc82;font-size:9px;margin-top:4px;letter-spacing:.7px}
+.menu-label{font-size:10px;color:#9fb5d5;font-weight:800;letter-spacing:1.4px;padding:0 10px}
+.nav{display:grid;gap:5px}.nav button{width:100%;border:0;background:transparent;color:#dbe7f7;text-align:left;padding:12px 13px;border-radius:10px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:13px;white-space:nowrap;min-height:44px}.nav button:hover,.nav button.active{background:#ffffff18;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;text-align:center;font-size:16px;border-radius:7px;background:#ffffff12}
+.sidebar-foot{margin-top:auto;border-top:1px solid #ffffff22;padding:15px 7px 0}.admin-mini{display:flex;align-items:center;gap:10px;margin-bottom:14px}.avatar{width:35px;height:35px;border-radius:50%;background:#e7c46c;color:#102b59;display:grid;place-items:center;font-weight:900}.admin-mini b{display:block;font-size:12px}.admin-mini small{display:block;color:#b8cbe4;font-size:10px;margin-top:3px}.logout{width:100%;border:1px solid #ffffff35;background:#ffffff10;color:#fff;border-radius:9px;padding:10px;font-weight:700}
+.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:3}.topbar h1{font-size:18px;margin:0;color:#122e55}.topbar p{font-size:11px;color:var(--muted);margin:5px 0 0}.top-actions{display:flex;align-items:center;gap:9px}.top-actions button,.btn{border:1px solid #d7e0ec;background:#fff;color:#244875;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:750}.top-actions button.primary,.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.content{padding:27px 30px 50px;width:100%;max-width:none;margin:0}.welcome{background:linear-gradient(115deg,#102b59 0%,#1c4b89 60%,#2864b3 100%);border-radius:18px;padding:26px 28px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:21px;overflow:hidden;position:relative}.welcome:after{content:"";width:190px;height:190px;border:25px solid #ffffff13;border-radius:50%;position:absolute;right:8%;top:-95px}.welcome h2{font-size:21px;margin:0 0 7px;position:relative;z-index:1}.welcome p{font-size:12px;color:#dbe8fa;margin:0;position:relative;z-index:1}.welcome .welcome-tag{background:#ffffff19;border:1px solid #ffffff3b;color:#f3d98d;border-radius:30px;padding:8px 12px;font-size:10px;font-weight:800;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 7px 22px #102b5909;transition:transform .18s,box-shadow .18s}.stat:hover{transform:translateY(-2px);box-shadow:0 12px 26px #102b5912}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:10px;background:#edf3fc;color:#255ca3;display:grid;place-items:center;font-size:17px}.stat strong{display:block;font-size:27px;color:#163b70;margin:12px 0 4px}.stat small{font-size:10px;color:#8a97aa}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:17px;box-shadow:0 5px 18px #102b5906}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:15px;margin:0}.panel-sub{font-size:11px;color:var(--muted);margin:5px 0 0}.search{border:1px solid #d9e1ed;background:#fff;border-radius:9px;padding:10px 12px;font-size:12px;min-width:210px;outline:none}.search:focus{border-color:#4e7fbd}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:590px}th{text-align:left;background:#f7f9fc;color:#718097;font-size:10px;letter-spacing:.5px;padding:11px 12px;font-weight:800}td{padding:12px;border-top:1px solid #edf0f5;font-size:12px;color:#314967}td b{color:#18385f}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}.pill.draft{background:#fff5dc;color:#966a10}.pill.live{background:#e5f6ef;color:#13744f}.pill.neutral{background:#eef2f7;color:#5c6c81}
+.student-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.student-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.filter-btn{border:1px solid #d9e1ed;background:#fff;color:#50627b;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:750}.filter-btn.active{background:#eaf1fb;border-color:#b9cce6;color:#19477f}.student-actions{display:flex;gap:7px;align-items:center}.student-actions button{border:1px solid #d8e2ef;background:#fff;color:#24528b;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.detail-item{background:#f7f9fc;border:1px solid #e8edf4;border-radius:10px;padding:12px}.detail-item small{display:block;color:#78879b;font-size:10px;margin-bottom:6px}.detail-item b{font-size:12px;overflow-wrap:anywhere}.detail-section{margin-top:18px}.detail-section h3{font-size:13px;margin:0 0 10px}.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:#314967;margin-bottom:6px}.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#775b1b;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-top:15px}.error{background:#fff0f0;color:#a32d38;border:1px solid #f2caca;padding:12px;border-radius:10px;font-size:12px;margin-bottom:12px}.loading{color:var(--muted);font-size:12px;padding:18px}.mobile-menu{display:none}
+@media(min-width:651px){.content{width:100%;max-width:none}.main{width:100%;min-width:0}}
+@media(max-width:1000px){.admin-shell{grid-template-columns:220px minmax(0,1fr)}.content{padding:22px 20px}.topbar{padding:0 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ .admin-shell{display:block;width:100%;min-height:100vh}
+ .sidebar{position:fixed;z-index:8;left:-270px;top:0;width:250px;height:100vh;min-height:100vh;padding:18px 13px;gap:18px;transition:left .2s;overflow-y:auto}
+ .sidebar.open{left:0;box-shadow:20px 0 40px #081c3b45}
+ .brand{padding:0 5px 14px;gap:9px}.brand-mark{width:40px;height:40px;font-size:12px}.brand strong{font-size:12px}.brand small{font-size:8px}
+ .menu-label{padding:0 7px;font-size:9px}
+ .nav{display:grid;gap:5px;overflow:visible;padding:0}
+ .nav button{width:100%;flex:initial;padding:10px 11px;min-height:42px;gap:10px;font-size:12px;border:0}
+ .nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:20px;height:20px;flex-basis:20px;font-size:14px}
+ .sidebar-foot{display:block;margin-top:auto}
+ .mobile-menu{display:inline-flex}
+ .topbar{height:66px;min-height:66px;padding:0 12px;gap:8px;position:sticky;top:0}
+ .topbar h1{font-size:15px}.topbar p{font-size:10px}
+ .top-actions{gap:6px}.top-actions button{padding:8px 9px;font-size:10px}.top-actions button.primary{display:none}
+ .content{padding:15px 12px 35px;width:100%;max-width:none;margin:0}
+ .welcome{padding:18px 16px;align-items:flex-start;border-radius:13px;margin-bottom:13px}.welcome h2{font-size:18px;line-height:1.3}.welcome p{font-size:11px;line-height:1.5}.welcome-tag{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-tools{width:100%}.student-tools .search{flex:1 1 100%}
+ .stat{padding:13px;border-radius:12px;min-width:0}.stat-top{font-size:10px;gap:5px}.stat-icon{width:29px;height:29px;font-size:14px}.stat strong{font-size:22px;margin:9px 0 3px}.stat small{font-size:9px}
+ .panel{padding:13px;border-radius:12px;margin-top:13px}.panel-head{align-items:flex-start;flex-direction:column;gap:10px}.panel h2{font-size:14px}.search{width:100%;min-width:0}
+ .table-wrap{width:100%;overflow-x:auto}table{min-width:560px}th,td{padding:10px 9px;font-size:11px}
+ .notice{font-size:10px;padding:10px 11px}
+}
+
+
+.content-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;background:#f7f9fc;border:1px solid #e3e9f2;border-radius:10px;margin:12px 0}.content-form .wide{grid-column:1/-1}.content-form input,.content-form textarea,.content-form select{width:100%;padding:9px;border:1px solid #d9e1ed;border-radius:8px;font:inherit;font-size:12px}@media(max-width:600px){.content-form{grid-template-columns:1fr}.content-form .wide{grid-column:auto}}\n.qb-total-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:18px 20px;border:1px solid #d9e5f5;border-radius:14px;background:linear-gradient(110deg,#eef5ff,#fff);color:#173b69}.qb-total-card>div{display:grid;gap:4px}.qb-total-label{font-size:10px;font-weight:850;letter-spacing:1.1px;color:#52749e}.qb-total-card strong{font-size:34px;line-height:1.15;color:#123d75;font-variant-numeric:tabular-nums}.qb-total-card small{font-size:11px;color:#71839b}.qb-total-icon{font-size:30px;color:#4979b5}@media(max-width:600px){.qb-total-card{padding:14px 16px}.qb-total-card strong{font-size:29px}}
+.qb-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.qb-toolbar .search{flex:1 1 220px}
+.qb-list{display:grid;gap:11px}.qb-item{border:1px solid #e3e9f2;border-radius:12px;padding:14px;background:#fff}
+.qb-question{font-size:13px;font-weight:750;color:#18385f;line-height:1.55}.qb-meta{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0;color:#74839a;font-size:10px}.qb-meta>span:not(.pill){background:#f1f5fa;padding:5px 8px;border-radius:20px}
+.qb-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}.qb-options>div{background:#f7f9fc;border:1px solid #e8edf4;border-radius:8px;padding:8px;font-size:11px;line-height:1.5}.qb-options>div.correct{background:#eaf7f0;border-color:#b9e2ce;color:#126443;font-weight:700}
+.qb-explanation{margin-top:10px;font-size:11px;color:#415875}.qb-explanation summary{cursor:pointer;font-weight:800}.qb-explanation>div{padding:9px;background:#f7f9fc;border-radius:8px;margin-top:7px;line-height:1.55}
+.qb-actions,.qb-pagination{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:12px}.qb-pagination{justify-content:center}.qb-pagination span{font-size:11px;color:#718097}
+@media(max-width:650px){.qb-options{grid-template-columns:1fr}.qb-item{padding:11px}.qb-pagination{justify-content:space-between}}
+
+.course-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.course-toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.course-toolbar .search{flex:1 1 220px}
+.course-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.course-field{display:grid;gap:6px}.course-field.full{grid-column:1/-1}
+.course-field label{font-size:11px;font-weight:800;color:#536781}
+.course-field input,.course-field textarea,.course-field select{width:100%;border:1px solid #d9e1ed;border-radius:9px;padding:11px 12px;font:inherit;font-size:12px;color:#1b3556;background:#fff;outline:none}
+.course-field textarea{min-height:88px;resize:vertical}
+.course-field input:focus,.course-field textarea:focus,.course-field select:focus{border-color:#4e7fbd}
+.course-form-actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;padding-top:4px}
+.course-row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.course-row-actions button{border:1px solid #d8e2ef;background:#fff;color:#24528b;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:800}
+.course-row-actions button.danger{color:#b33b45;border-color:#f0cfd2}
+.course-filter{border:1px solid #d9e1ed;background:#fff;color:#50627b;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:750}
+.course-filter.active{background:#eaf1fb;border-color:#b9cce6;color:#19477f}
+.course-hint{font-size:10px;color:#7b8aa0;line-height:1.5}
+@media(max-width:650px){.course-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.course-form{grid-template-columns:1fr}.course-field.full,.course-form-actions{grid-column:auto}.course-toolbar .search{flex-basis:100%}}
+
+.course-builder{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.course-builder h3{font-size:14px;margin:0 0 6px}
+.course-builder-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.chapter-card{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px;background:#fbfcfe}
+.chapter-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chapter-title{font-size:12px;font-weight:800;color:#18385f}
+.content-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e9eef5;padding:10px 0;font-size:11px}
+.content-item:first-child{margin-top:10px}
+.content-item small{display:block;color:#8190a4;margin-top:3px}
+.content-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:#f5f8fc;border-radius:10px;padding:12px;margin-top:10px}
+.content-form input,.content-form select{min-width:0;width:100%;border:1px solid #d9e1ed;border-radius:8px;padding:9px;font:inherit;font-size:11px;background:#fff}
+.content-form .wide{grid-column:1/-1}
+.banner-preview{max-width:100%;max-height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.course-preview-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0;background:#fff}
+.course-preview-card img{width:100%;max-height:190px;object-fit:cover;display:block}
+.course-preview-body{padding:13px}.course-preview-card .course-art{min-height:130px;padding:18px;display:flex;align-items:end;background:linear-gradient(115deg,#102b59,#2867b6);color:#fff;font-size:20px;font-weight:850}.course-preview-card .nor-price-panel{margin-top:9px;padding:10px 12px;background:#f3f6fb;border:1px solid #e1e8f2;border-radius:10px;color:#102b59}.course-preview-card .nor-price-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.course-preview-card .nor-old-price{text-decoration:line-through;color:#718096}.course-preview-card .nor-final-price{font-size:19px;font-weight:900;color:#147444}
+@media(max-width:650px){.content-form{grid-template-columns:1fr}.content-form .wide{grid-column:auto}.chapter-top{align-items:flex-start}}
+
+
+
+.box-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.box-form .wide{grid-column:1/-1}.box-form input:not([type=checkbox]):not([type=file]),.box-form textarea{width:100%;padding:11px;border:1px solid #d6dfeb;border-radius:9px;margin-top:6px}.box-form label{font-size:13px;font-weight:700;color:#344b6c}.box-form small{display:block;color:#687891;margin-top:5px}.box-flags{display:flex;gap:18px;flex-wrap:wrap}.box-course-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.box-course-option{display:flex;gap:8px;align-items:center;background:#f5f8fd;padding:10px;border-radius:9px}.box-course-option small{display:block;font-size:11px}@media(max-width:620px){.box-form{grid-template-columns:1fr}.box-form .wide{grid-column:1}.box-course-choices{grid-template-columns:1fr}}
+
+.ts-note{font-size:11px;color:#73839a;line-height:1.5}
+@media(max-width:650px){#tsCategoryManager .content-item,#tsFolderManager .content-item{align-items:flex-start;flex-direction:column}.course-row-actions{width:100%}}
+
+/* Question Bank responsive layout refinement */
+#view .qb-total-card{min-height:112px}
+#view .panel:has(.qb-toolbar){min-width:0;overflow:hidden}
+#view .qb-toolbar{display:grid;grid-template-columns:minmax(220px,2fr) repeat(2,minmax(160px,1fr));gap:10px;margin:16px 0}
+#view .qb-toolbar .search{width:100%;min-width:0;flex:auto}
+#view .qb-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding:12px;margin:0 0 16px;background:#f6f8fc;border:1px solid #e3e9f2;border-radius:12px}
+#view .qb-actions>.btn{min-height:36px;white-space:nowrap}
+#view #qbImportPanel:empty,#view #qbEditor:empty{display:none}
+#view #qbImportPanel,#view #qbEditor{flex:1 1 100%;min-width:0}
+#view .qb-list{min-width:0}
+#view .qb-item{min-width:0;overflow-wrap:anywhere}
+#view .qb-question{overflow-wrap:anywhere}
+#view .qb-options>div{min-width:0;overflow-wrap:anywhere}
+#view .qb-meta{align-items:center}
+#view .qb-item>.qb-actions{background:transparent;border:0;padding:10px 0 0;margin:10px 0 0;border-top:1px solid #edf1f6}
+#view .qb-item>.qb-actions .btn{flex:0 1 auto}
+#view .qb-pagination{flex-wrap:wrap;padding:8px 0}
+@media(max-width:760px){
+ #view .qb-toolbar{grid-template-columns:1fr 1fr}
+ #view .qb-toolbar .search:first-child{grid-column:1/-1}
+ #view .qb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #view .qb-actions>.btn{width:100%;white-space:normal;line-height:1.25;padding:9px 8px}
+ #view .qb-item>.qb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .qb-item>.qb-actions .btn{width:100%;white-space:normal}
+}
+@media(max-width:420px){
+ #view .qb-toolbar{grid-template-columns:1fr}
+ #view .qb-toolbar .search:first-child{grid-column:auto}
+ #view .qb-actions{grid-template-columns:1fr 1fr;gap:7px;padding:9px}
+ #view .qb-total-card{align-items:flex-start}
+ #view .qb-total-card strong{font-size:27px}
+ #view .qb-meta{gap:5px}
+ #view .qb-meta>span:not(.pill){font-size:9px}
+}
+
+/* Results & Rankings only */
+.result-tools{margin:12px 0 15px}
+.result-tools .search{flex:1 1 190px}
+.result-sub{display:block;color:#8491a4;font-size:10px;margin-top:4px}
+.result-table{min-width:1050px}
+.result-table td{vertical-align:top}
+#resultDetailPanel .qb-item{margin-top:10px}
+@media(max-width:650px){.result-tools .search{flex:1 1 100%}.result-table{min-width:1050px}}
+
+</style>
+</head>
+<body>
+<div id="access" class="loading">Checking secure admin access…</div>
+<div id="app" class="admin-shell" style="display:none">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">SNA</div><div><strong>SAATHI NURSING</strong><small>YOUR NURSING SUCCESS PARTNER</small></div></div>
+ <div class="menu-label">ADMINISTRATION</div>
+ <nav class="nav" id="nav">
+  <button class="active" data-view="overview" onclick="showView('overview')"><span class="ico">▦</span>Dashboard</button>
+  <button data-view="students" onclick="showView('students')"><span class="ico">♙</span>Students</button>
+  <button data-view="courses" onclick="showView('courses')"><span class="ico">▣</span>Courses</button>
+  <button data-view="boxes" onclick="showView('boxes')"><span class="ico">▦</span>Manage Boxes</button>
+  <button data-view="tests" onclick="showView('tests')"><span class="ico">▤</span>Test Series</button>
+  <button data-view="questions" onclick="showView('questions')"><span class="ico">☷</span>Question Bank</button>
+  <button data-view="results" onclick="showView('results')"><span class="ico">🏆</span>Results</button>
+  <button data-view="enrollments" onclick="showView('enrollments')"><span class="ico">🎓</span>Enrollments</button>
+ </nav>
+ <div class="sidebar-foot"><div class="admin-mini"><div class="avatar">SNA</div><div><b id="adminName">Academy Admin</b><small id="adminEmail">Authorized account</small></div></div><button class="logout" onclick="logout()">↪ &nbsp; Sign out</button></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="top-actions mobile-menu" onclick="toggleSidebar()">☰</button><div><h1 id="pageTitle">Dashboard Overview</h1><p>Saathi Nursing Academy · Admin workspace</p></div></div><div class="top-actions"><button class="primary" onclick="window.location.href='index.html'">⌂ Student Panel</button><button onclick="refreshCurrent()">↻ Refresh</button><button onclick="showView('courses')">Manage Courses</button></div></header>
+ <div class="content" id="view">
+  <div class="welcome"><div><h2>Welcome to Saathi Nursing Academy</h2><p>Your academy operations, students and learning content — all in one place.</p></div><span class="welcome-tag">● SECURE ADMIN AREA</span></div>
+  <div class="grid" id="stats"><div class="loading">Loading academy data…</div></div>
+  <section class="panel"><div class="panel-head"><div><h2>Recent Courses</h2><p class="panel-sub">Existing courses from your database</p></div><button class="btn" onclick="showView('courses')">View all courses →</button></div><div id="recentCourses" class="loading">Loading courses…</div></section>
+  <div class="notice">Test Series tools are available in the left menu: create categories and folders, upload PDF/HTML tests in bulk, manage MCQs, and publish tests when they are ready.</div>
+ </div>
+</main>
+</div>
+<script>
+const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+let currentView="overview",currentRows=[],activeConfig=null,studentFilter="all",studentSort="newest",studentRows=[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function showAdminAccessError(message){
+ $("app").style.display="none";
+ $("access").className="";
+ $("access").innerHTML='<div style="max-width:430px;margin:8vh auto;background:#fff;padding:28px;border:1px solid #e3e9f2;border-radius:18px;color:#172b4d"><h2 style="color:#102b59">Admin access unavailable</h2><div class="error">'+esc(message)+'</div><a href="./">Return to Student Panel login</a></div>';
+}
+async function boot(){
+ try{
+  if(!db?.auth)throw new Error("Secure sign-in service could not initialize. Refresh the page and try again.");
+  const sessionResult=await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Admin verification timed out. Return to Student Panel, sign out and sign in again.")),12000))
+  ]);
+  const {data:{session},error:sessionError}=sessionResult;
+  if(sessionError)throw sessionError;
+  const user=session?.user;
+  if(!user){window.location.replace("./");return;}
+  // The session contains Supabase's signed app_metadata claim. Avoid a second
+  // network getUser() request that can leave the access screen spinning.
+  if(user.app_metadata?.role!=="admin"){window.location.replace("./");return;}
+  $("adminName").textContent="Saathi Nursing Academy Admin";
+  $("adminEmail").textContent=user.email||"Authorized account";
+  $("access").style.display="none";$("app").style.display="grid";
+  const allowedViews=new Set(["overview","students","courses","boxes","tests","questions","results","enrollments"]);
+  const requestedView=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
+  const initialView=allowedViews.has(requestedView)?requestedView:"overview";
+  showView(initialView,{replaceHistory:true});
+ }catch(e){showAdminAccessError(e.message||"Could not verify your admin session.");}
+}
+function toggleSidebar(){$("sidebar").classList.toggle("open")}
+function showView(view,options={}){
+ const allowedViews=new Set(["overview","students","courses","boxes","tests","questions","results","enrollments"]);
+ if(!allowedViews.has(view))view="overview";
+ currentView=view;
+ if(options.replaceHistory)window.history.replaceState({adminView:view},"","#"+view);
+ else if(!options.fromHistory)window.history.pushState({adminView:view},"","#"+view);
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ $("sidebar").classList.remove("open");
+ const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
+ $("pageTitle").textContent=titles[view];
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
+}
+window.addEventListener("popstate",()=>{
+ const view=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
+ showView(view,{fromHistory:true});
+});
+
+let boxRows=[],boxEditId=null,boxImageFile=null;
+async function loadBoxes(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Manage Student Boxes</h2><p>Create a box and choose Home Page, Test Series, or both.</p></div><span class="welcome-tag">STUDENT DISPLAY</span></div><section class="panel"><div class="panel-head"><div><h2 id="boxFormTitle">Create New Box</h2><p class="panel-sub">Add title, banner, description and courses.</p></div><button class="btn" id="boxCancel" style="display:none" onclick="resetBoxForm()">Cancel edit</button></div><div id="boxMessage"></div><form id="boxForm" class="box-form" onsubmit="event.preventDefault();saveBox()"><div><label>Box Title *</label><input id="boxTitle" required maxlength="100" placeholder="e.g. NORCET Special"></div><div><label>Display Order</label><input id="boxOrder" type="number" value="0"></div><div class="wide"><label>Description</label><textarea id="boxDescription" rows="2"></textarea></div><div class="wide"><label>Banner image</label><input id="boxImage" type="file" accept="image/jpeg,image/png,image/webp" onchange="boxImageFile=this.files?.[0]||null"><small>JPG, PNG, WebP · Max 5 MB</small><div id="boxImagePreview"></div></div><div class="wide box-flags"><label><input id="boxHome" type="checkbox" checked> Home Page</label><label><input id="boxTests" type="checkbox" checked> Test Series</label><label><input id="boxPublished" type="checkbox"> Publish</label></div><div class="wide"><b>Select courses</b><div id="boxCourseChoices" class="box-course-choices">Loading…</div></div><div class="wide"><button class="btn primary" type="submit">Save Box</button> <button class="btn" type="button" onclick="resetBoxForm()">Clear</button></div></form></section><section class="panel"><div class="panel-head"><h2>Existing Boxes</h2><button class="btn" onclick="loadBoxes()">Refresh</button></div><div id="boxList" class="loading">Loading…</div></section>';
+ const [b,c]=await Promise.all([db.from("home_boxes").select("*").order("sort_order"),db.from("courses").select("id,title,category,is_published").order("title")]);
+ if(b.error||c.error){$("boxList").innerHTML='<div class="error">'+esc(b.error?.message||c.error?.message)+'</div>';return;}
+ boxRows=b.data||[];
+ $("boxCourseChoices").innerHTML=(c.data||[]).map(x=>'<label class="box-course-option"><input type="checkbox" name="boxCourse" value="'+esc(x.id)+'"><span><b>'+esc(x.title)+'</b><small>'+esc(x.category||"")+'</small></span></label>').join("")||'<small>Add courses first.</small>';
+ $("boxList").innerHTML=boxRows.length?'<div class="table-wrap"><table><thead><tr><th>BOX</th><th>LOCATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+boxRows.map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td>'+(x.show_on_home?"Home ":"")+(x.show_on_test_series?"Test Series":"")+'</td><td>'+(x.is_published?"Published":"Draft")+'</td><td><button class="btn" onclick="editBox(\''+x.id+'\')">Edit</button> <button class="btn danger" onclick="deleteBox(\''+x.id+'\')">Delete</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No boxes yet.</div>';
+}
+function resetBoxForm(){boxEditId=null;boxImageFile=null;$("boxForm").reset();$("boxOrder").value=0;$("boxHome").checked=true;$("boxTests").checked=true;$("boxPublished").checked=false;$("boxFormTitle").textContent="Create New Box";$("boxCancel").style.display="none";$("boxImagePreview").innerHTML="";document.querySelectorAll('[name="boxCourse"]').forEach(x=>x.checked=false);}
+async function editBox(id){const x=boxRows.find(y=>y.id===id);if(!x)return;boxEditId=id;boxImageFile=null;$("boxTitle").value=x.title;$("boxDescription").value=x.description||"";$("boxOrder").value=x.sort_order||0;$("boxHome").checked=!!x.show_on_home;$("boxTests").checked=!!x.show_on_test_series;$("boxPublished").checked=!!x.is_published;$("boxImagePreview").innerHTML=x.image_url?'<img src="'+esc(x.image_url)+'" style="max-width:220px;border-radius:9px">':"";const r=await db.from("home_box_courses").select("course_id").eq("box_id",id);const ids=new Set((r.data||[]).map(z=>z.course_id));document.querySelectorAll('[name="boxCourse"]').forEach(z=>z.checked=ids.has(z.value));$("boxFormTitle").textContent="Edit Box";$("boxCancel").style.display="inline-flex";$("boxForm").scrollIntoView({behavior:"smooth"});}
+async function saveBox(){const title=$("boxTitle").value.trim(),file=boxImageFile;if(!title){$("boxMessage").innerHTML='<div class="error">Enter a box title.</div>';return;}if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){$("boxMessage").innerHTML='<div class="error">Image must be JPG, PNG or WebP under 5 MB.</div>';return;}const data={title,description:$("boxDescription").value.trim()||null,sort_order:Math.max(0,Number($("boxOrder").value)||0),show_on_home:$("boxHome").checked,show_on_test_series:$("boxTests").checked,is_published:$("boxPublished").checked,updated_at:new Date().toISOString()};const r=boxEditId?await db.from("home_boxes").update(data).eq("id",boxEditId).select("id").maybeSingle():await db.from("home_boxes").insert(data).select("id").maybeSingle();if(r.error||!r.data){$("boxMessage").innerHTML='<div class="error">'+esc(r.error?.message||"Save failed.")+'</div>';return;}const id=r.data.id;if(file){const ext=file.name.split(".").pop().toLowerCase(),path="home-boxes/"+id+"/"+Date.now()+"."+safeFileName(ext),up=await db.storage.from("course-banners").upload(path,file,{contentType:file.type,upsert:false});if(up.error){$("boxMessage").innerHTML='<div class="error">Box saved; banner upload failed: '+esc(up.error.message)+'</div>';return;}const url=db.storage.from("course-banners").getPublicUrl(path).data.publicUrl;const ur=await db.from("home_boxes").update({image_url:url}).eq("id",id);if(ur.error){$("boxMessage").innerHTML='<div class="error">'+esc(ur.error.message)+'</div>';return;}}const selected=Array.from(document.querySelectorAll('[name="boxCourse"]:checked')).map(x=>({box_id:id,course_id:x.value,sort_order:0}));const d=await db.from("home_box_courses").delete().eq("box_id",id);if(d.error){$("boxMessage").innerHTML='<div class="error">'+esc(d.error.message)+'</div>';return;}if(selected.length){const ins=await db.from("home_box_courses").insert(selected);if(ins.error){$("boxMessage").innerHTML='<div class="error">'+esc(ins.error.message)+'</div>';return;}}$("boxMessage").innerHTML='<div class="notice">Box saved. Student pages refresh automatically.</div>';await loadBoxes();}
+async function deleteBox(id){if(!confirm("Delete this box? Courses will remain unchanged."))return;const r=await db.from("home_boxes").delete().eq("id",id);if(r.error){alert(r.error.message);return;}await loadBoxes();}
+
+async function count(table){const r=await db.from(table).select("*",{count:"exact",head:true});return r.error?"—":(r.count??0)}
+function statCard(label,value,icon,note){return '<div class="stat"><div class="stat-top"><span>'+label+'</span><span class="stat-icon">'+icon+'</span></div><strong>'+value+'</strong><small>'+note+'</small></div>'}
+async function loadOverview(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Welcome to Saathi Nursing Academy</h2><p>Your academy operations, students and learning content — all in one place.</p></div><span class="welcome-tag">SECURE ADMIN AREA</span></div><div class="grid" id="stats"><div class="loading">Loading academy data…</div></div><section class="panel"><div class="panel-head"><div><h2>Recent Courses</h2><p class="panel-sub">Existing courses from your database</p></div><button class="btn" onclick="showView(\'courses\')">View all courses →</button></div><div id="recentCourses" class="loading">Loading courses…</div></section><div class="notice">Student app aur admin panel shared Supabase data use karte hain. Published course details, banners, chapters aur allowed content student app me dikhte hain; student activity yahan monitor hoti hai.</div>';
+ const names=["profiles","courses","tests","questions","enrollments","test_attempts","course_chapters","course_contents"];
+ const values=await Promise.all(names.map(count));
+ const labels=[["Students","♙","Registered student profiles"],["Courses","▣","All academy courses"],["Test Series","▤","Tests created"],["Questions","☷","Question bank entries"],["Enrollments","🎓","Student course access"],["Test Attempts","▧","Student attempts"],["Chapters","▤","Course modules"],["Learning Content","▣","PDFs, notes, videos and tests"]];
+ $("stats").innerHTML=labels.map((x,i)=>statCard(x[0],values[i],x[1],x[2])).join("");
+ const r=await db.from("courses").select("id,title,category,price_inr,is_published,created_at").order("created_at",{ascending:false}).limit(6);
+ $("recentCourses").innerHTML=r.error?'<div class="error">'+esc(r.error.message)+'</div>':courseTable(r.data||[]);
+}
+function courseTable(rows){
+ if(!rows.length)return '<div class="empty"><strong>No courses found</strong>Courses will appear here when they are added.</div>';
+ return '<div class="table-wrap"><table><thead><tr><th>COURSE</th><th>CATEGORY</th><th>PRICE</th><th>STATUS</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td></tr>').join("")+'</tbody></table></div>';
+}
+
+let tsCourses=[],tsCategories=[],tsFolders=[],tsTests=[],tsCourseId="",tsCategoryId="",tsFolderPath=[];
+let tsPendingUploads=[];
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
+const tsFileName=f=>String(f||"test").replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim().slice(0,140)||"Imported Test";
+function tsPathFor(folderId){
+ const out=[];let x=tsFolders.find(z=>z.id===folderId),guard=0;
+ while(x&&guard++<20){out.unshift(x.title);x=tsFolders.find(z=>z.id===x.parent_id);}
+ return out.join(" / ");
+}
+async function loadTestSeries(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Test Series Manager</h2><p>Course, category, folders, uploads and test publishing — all from one place.</p></div><span class="welcome-tag">ADMIN CONTROL</span></div><section class="panel"><div class="panel-head"><div><h2>1. Choose Course & Category</h2><p class="panel-sub">Only existing course categories are listed here.</p></div><button class="btn" onclick="loadTestSeries()">↻ Refresh</button></div><div class="course-form"><div class="course-field"><label>Course</label><select id="tsCourse" onchange="tsChangeCourse(this.value)"></select></div><div class="course-field"><label>Category</label><select id="tsCategory" onchange="tsChangeCategory(this.value)"></select></div></div><div id="tsCategoryManager" style="margin-top:14px"></div></section><section class="panel"><div class="panel-head"><div><h2>2. Manage Folders & Subfolders</h2><p class="panel-sub">Create a folder under the selected category or inside another folder.</p></div></div><div id="tsFolderManager"></div></section><section class="panel"><div class="panel-head"><div><h2>3. Upload PDF / HTML</h2><p class="panel-sub">Each selected file becomes a separate test. Bulk upload is supported.</p></div></div><div id="tsUploadArea"></div></section><section class="panel"><div class="panel-head"><div><h2>4. Tests in Selected Category</h2><p class="panel-sub">Edit title, publish/unpublish or delete tests.</p></div><button class="btn" onclick="tsLoadTests()">Refresh</button></div><div id="tsTestList" class="loading">Loading tests…</div></section>';
+ const r=await db.from("courses").select("id,title,is_published").order("title");
+ if(r.error){$("tsCategoryManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsCourses=r.data||[];
+ if(!tsCourses.length){$("tsCategoryManager").innerHTML='<div class="empty">No courses found.</div>';return;}
+ if(!tsCourseId||!tsCourses.some(x=>x.id===tsCourseId))tsCourseId=tsCourses[0].id;
+ $("tsCourse").innerHTML=tsCourses.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCourseId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("");
+ await tsLoadCategories();
+}
+async function tsLoadCategories(){
+ const r=await db.from("course_chapters").select("id,course_id,title,sort_order,is_published").eq("course_id",tsCourseId).order("sort_order");
+ if(r.error){$("tsCategoryManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsCategories=r.data||[];
+ if(!tsCategories.some(x=>x.id===tsCategoryId))tsCategoryId=tsCategories[0]?.id||"";
+ $("tsCategory").innerHTML=tsCategories.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCategoryId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Unpublished')+'</option>').join("")||'<option value="">No categories</option>';
+ tsRenderCategoryManager();
+ await tsLoadFolders();
+ await tsLoadTests();
+}
+async function tsChangeCourse(id){tsCourseId=id;tsCategoryId="";tsFolderPath=[];await tsLoadCategories();}
+async function tsChangeCategory(id){tsCategoryId=id;tsFolderPath=[];await tsLoadFolders();await tsLoadTests();}
+function tsRenderCategoryManager(){
+ const rows=tsCategories.map(x=>'<div class="content-item"><div><b>'+esc(x.title)+'</b><small>'+(x.is_published?'Published':'Unpublished')+'</small></div><div class="course-row-actions"><button onclick="tsRenameCategory(\''+x.id+'\')">Rename</button><button onclick="tsToggleCategory(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteCategory(\''+x.id+'\')">Remove</button></div></div>').join("");
+ $("tsCategoryManager").innerHTML='<div class="course-field"><label>Add a category to this course</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="tsNewCategory" maxlength="140" placeholder="New category name" style="flex:1;min-width:180px;border:1px solid #d9e1ed;border-radius:9px;padding:10px"><button class="btn primary" onclick="tsAddCategory()">+ Add Category</button></div></div><div style="margin-top:12px"><b style="font-size:12px">Existing categories</b>'+(rows||'<div class="empty">No categories yet. Add one above.</div>')+'</div>';
+}
+async function tsAddCategory(){
+ const title=$("tsNewCategory")?.value.trim();if(!title)return alert("Enter category name.");
+ if(tsCategories.some(x=>x.title.toLowerCase()===title.toLowerCase()))return alert("This category already exists.");
+ const order=tsCategories.reduce((n,x)=>Math.max(n,Number(x.sort_order)||0),-1)+1;
+ const r=await db.from("course_chapters").insert({course_id:tsCourseId,title,sort_order:order,is_published:false}).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Category add nahi hui: "+(r.error?.message||"No row saved."));
+ tsCategoryId=r.data.id;await tsLoadCategories();
+}
+async function tsRenameCategory(id){
+ const x=tsCategories.find(z=>z.id===id);if(!x)return;
+ const title=prompt("Category ka naya naam:",x.title);if(!title||!title.trim())return;
+ const r=await db.from("course_chapters").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Rename nahi hua: "+(r.error?.message||"No row updated."));
+ await tsLoadCategories();
+}
+async function tsToggleCategory(id){
+ const x=tsCategories.find(z=>z.id===id);if(!x)return;
+ const r=await db.from("course_chapters").update({is_published:!x.is_published}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Visibility update nahi hui: "+(r.error?.message||"No row updated."));
+ await tsLoadCategories();
+}
+async function tsDeleteCategory(id){
+ const x=tsCategories.find(z=>z.id===id);if(!x)return;
+ const c=await db.from("course_contents").select("id",{count:"exact",head:true}).eq("chapter_id",id);
+ if(c.error)return alert(c.error.message);
+ if(c.count)return alert("Is category mein "+c.count+" existing course content item(s) hain. Pehle unhe Course Management se move/remove karein; safety ke liye category delete nahi ki.");
+ const n=await db.from("tests").select("id",{count:"exact",head:true}).eq("category_id",id);
+ if(n.error)return alert(n.error.message);
+ if(n.count)return alert("Is category mein "+n.count+" tests hain. Pehle unhe kisi doosri category mein Move ya Delete karein.");
+ if(!confirm('Category "'+x.title+'" aur uske folders remove karne hain?'))return;
+ const r=await db.from("course_chapters").delete().eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Category remove nahi hui: "+(r.error?.message||"No row deleted."));
+ tsCategoryId="";await tsLoadCategories();
+}
+async function tsLoadFolders(){
+ if(!tsCategoryId){tsFolders=[];$("tsFolderManager").innerHTML='<div class="empty">Pehle category add/select karein.</div>';$("tsUploadArea").innerHTML='<div class="empty">Select a category to upload tests.</div>';return;}
+ const r=await db.from("test_series_folders").select("id,category_id,parent_id,title,sort_order,is_published").eq("category_id",tsCategoryId).order("sort_order");
+ if(r.error){$("tsFolderManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsFolders=r.data||[];
+ if(!tsFolders.some(x=>x.id===tsFolderPath[tsFolderPath.length-1]))tsFolderPath=[];
+ tsRenderFolders();tsRenderUploadArea();
+}
+function tsRenderFolderTree(parentId,depth){
+ return tsFolders.filter(x=>(x.parent_id||null)===(parentId||null)).map(x=>{
+  const child=tsRenderFolderTree(x.id,depth+1);
+  return '<div class="content-item" style="padding-left:'+(depth*18)+'px"><div><b>'+esc(x.title)+'</b><small>'+esc(tsPathFor(x.id))+' · '+(x.is_published?'Published':'Unpublished')+'</small></div><div class="course-row-actions"><button onclick="tsRenameFolder(\''+x.id+'\')">Rename</button><button data-id="'+x.id+'" onclick="tsMoveFolder(this.dataset.id)">Move</button><button onclick="tsToggleFolder(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteFolder(\''+x.id+'\')">Delete</button></div></div>'+child;
+ }).join("");
+}
+function tsRenderFolders(){
+ const parentOptions='<option value="">Main folder (inside category)</option>'+tsFolders.map(x=>'<option value="'+esc(x.id)+'">'+esc(tsPathFor(x.id))+'</option>').join("");
+ $("tsFolderManager").innerHTML='<div class="course-form"><div class="course-field"><label>New folder name</label><input id="tsNewFolder" maxlength="140" placeholder="Enter folder name"></div><div class="course-field"><label>Create inside</label><select id="tsParentFolder">'+parentOptions+'</select></div><div class="course-form-actions"><button class="btn primary" onclick="tsAddFolder()">+ Create Folder</button></div></div><div style="margin-top:12px"><b style="font-size:12px">Folder structure</b>'+(tsFolders.length?tsRenderFolderTree(null,0):'<div class="empty">Is category mein abhi koi folder nahi hai. Upload ke waqt Folder dropdown nahi dikhega.</div>')+'</div>';
+}
+async function tsAddFolder(){
+ const title=$("tsNewFolder")?.value.trim(),parent=$("tsParentFolder")?.value||null;if(!title)return alert("Folder name enter karein.");
+ if(parent&&!tsFolders.some(x=>x.id===parent))return alert("Selected parent folder valid nahi hai.");
+ const order=tsFolders.filter(x=>(x.parent_id||null)===parent).reduce((n,x)=>Math.max(n,Number(x.sort_order)||0),-1)+1;
+ const r=await db.from("test_series_folders").insert({category_id:tsCategoryId,parent_id:parent,title,sort_order:order,is_published:false}).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder create nahi hua: "+(r.error?.message||"No row saved."));
+ await tsLoadFolders();
+}
+async function tsRenameFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;const title=prompt("Folder ka naya naam:",x.title);if(!title||!title.trim())return;
+ const r=await db.from("test_series_folders").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Rename nahi hua: "+(r.error?.message||"No row updated."));
+ await tsLoadFolders();
+}
+async function tsMoveFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;
+ const descendants=new Set([id]);let changed=true;
+ while(changed){changed=false;tsFolders.forEach(z=>{if(z.parent_id&&descendants.has(z.parent_id)&&!descendants.has(z.id)){descendants.add(z.id);changed=true;}});}
+ const choices=[{id:"",label:"Category root"},...tsFolders.filter(z=>!descendants.has(z.id)).map(z=>({id:z.id,label:tsPathFor(z.id)}))];
+ const answer=prompt("Destination number choose karein:\n"+choices.map((z,i)=>i+". "+z.label).join("\n"),"0");
+ if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<0||n>=choices.length)return alert("Invalid destination.");
+ const r=await db.from("test_series_folders").update({parent_id:choices[n].id||null}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder move nahi hua: "+(r.error?.message||"No row updated."));
+ tsFolderPath=[];await tsLoadFolders();
+}
+async function tsToggleFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;
+ const r=await db.from("test_series_folders").update({is_published:!x.is_published}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder visibility update nahi hui: "+(r.error?.message||"No row updated."));
+ await tsLoadFolders();
+}
+async function tsDeleteFolder(id){
+ const x=tsFolders.find(z=>z.id===id);if(!x)return;
+ const count=await db.from("tests").select("id",{count:"exact",head:true}).eq("folder_id",id);
+ if(count.error)return alert(count.error.message);
+ if(!confirm('"'+x.title+'" aur iske subfolders delete karne hain? '+(count.count||0)+' tests folder se unassigned ho jayenge; test records delete nahi honge.'))return;
+ const r=await db.from("test_series_folders").delete().eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Folder delete nahi hua: "+(r.error?.message||"No row deleted."));
+ tsFolderPath=[];await tsLoadFolders();await tsLoadTests();
+}
+function tsRenderUploadArea(){
+ if(!tsCategoryId){$("tsUploadArea").innerHTML='<div class="empty">Select category first.</div>';return;}
+ const roots=tsFolders.filter(x=>!x.parent_id);
+ let folderUI="";
+ if(roots.length){
+  let html='<div class="course-field"><label>Select Content Folder</label><div class="course-form" style="margin-top:0">';
+  let parent=null,level=0,selected=null;
+  while(level<12){
+   const opts=tsFolders.filter(x=>(x.parent_id||null)===(parent||null));
+   if(!opts.length)break;
+   const val=tsFolderPath[level]||"";
+   html+='<div class="course-field"><label>'+(level===0?'Folder':'Subfolder '+level)+'</label><select onchange="tsSelectFolder('+level+',this.value)"><option value="">Choose folder</option>'+opts.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===val?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("")+'</select></div>';
+   selected=opts.find(x=>x.id===val)||null;
+   if(!selected)break;
+   parent=selected.id;level++;
+  }
+  html+='</div><p class="course-hint">Agar category mein folders hain to yahan choose karein. Jis folder ke andar subfolder hoga, uska next dropdown khulega.</p></div>';
+  folderUI=html;
+ }
+ $("tsUploadArea").innerHTML=folderUI+'<div class="course-form"><div class="course-field"><label>Upload PDF / HTML files</label><input id="tsFiles" type="file" accept=".pdf,.html,.htm,application/pdf,text/html" multiple><small class="course-hint">Multiple files select kar sakte hain. Har file alag test banegi. Max 50 MB per file.</small></div><div class="course-field"><label>Seconds per MCQ</label><input id="tsSeconds" type="number" min="1" max="600" value="54"><small class="course-hint">Default 54 sec per question (100 MCQ = 90 minutes).</small></div><div class="course-form-actions"><button class="btn primary" id="tsUploadBtn" onclick="tsUploadFiles()">Detect MCQs &amp; Create Draft Tests</button></div></div><div id="tsUploadStatus"></div>';
+}
+function tsSelectFolder(level,id){
+ tsFolderPath=tsFolderPath.slice(0,level);if(id)tsFolderPath[level]=id;
+ tsRenderUploadArea();
+}
+function tsSelectedFolderId(){return tsFolderPath.length?tsFolderPath[tsFolderPath.length-1]:null;}
+function tsSafeQuestionHtml(value){
+ const doc=new DOMParser().parseFromString("<body>"+String(value||"")+"</body>","text/html");
+ const allowed=new Set(["P","BR","STRONG","B","EM","I","U","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","SUP","SUB","SPAN","DIV"]);
+ [...doc.body.querySelectorAll("*")].forEach(el=>{
+  if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return;}
+  [...el.attributes].forEach(attr=>{if(attr.name!=="title")el.removeAttribute(attr.name);});
+ });
+ return doc.body.innerHTML.trim();
+}
+async function tsExtractSealedHtml(raw){
+ const outer=raw.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(\d+)\s*\)/);
+ if(!outer)return null;
+ if(typeof DecompressionStream==="undefined")throw new Error("Is protected HTML ko read karne ke liye updated Chrome browser chahiye.");
+ const chunks=[...outer[1].matchAll(/"([^"]*)"/g)].map(m=>m[1]);
+ if(!chunks.length)throw new Error("Protected HTML data format invalid hai.");
+ const bin=atob(chunks.join("")),key=Number(outer[2]),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)^key;
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+ const inner=await new Response(stream).text();
+ const marker=inner.match(/\brawEncoded\s*=\s*"([^"]+)"/);
+ if(!marker)throw new Error("Protected HTML ke andar question data marker nahi mila.");
+ const encoded=decodeURIComponent(marker[1]);
+ if(!encoded.startsWith("__ENCRYPTED__:"))throw new Error("Question data marker format unsupported hai.");
+ const payload=encoded.slice("__ENCRYPTED__:".length),dataText=new TextDecoder().decode(Uint8Array.from(atob(payload),ch=>ch.charCodeAt(0)));
+ const data=JSON.parse(dataText);
+ if(!Array.isArray(data.questions))throw new Error("Embedded question list nahi mili.");
+ const questions=[];
+ for(const q of data.questions){
+  const rawOptions=Array.isArray(q.options)?q.options:[];
+  const options=rawOptions.map(o=>tsSafeQuestionHtml(typeof o==="string"?o:(o?.text??o?.label??o?.option??""))).filter(Boolean);
+  const correctIndexes=rawOptions.map((o,i)=>o&&typeof o==="object"&&(o.correct===true||o.correct===1||String(o.correct).toLowerCase()==="true")?i:-1).filter(i=>i>=0);
+  const question=tsSafeQuestionHtml(q.questionText??q.question??q.title??"");
+  if(!question||options.length<2||options.length>6||correctIndexes.length!==1)continue;
+  questions.push({question_text:question,options,correct_option:correctIndexes[0],explanation:tsSafeQuestionHtml(q.Rationals??q.explanation??q.solution??"")||null,marks:Number(q.marks)||1,negative_marks:Number(q.negative_marks)||0});
+ }
+ if(!questions.length)throw new Error("Embedded data mila, lekin valid MCQs detect nahi hue.");
+ return {title:String(data.title||"").trim(),durationMinutes:Number(data.durationMinutes)||null,structured:tsExtractStructuredMcqs(questions)};
+}
+function tsExtractQuestionArrayFromHtml(raw){
+ const source=String(raw||"");
+ const marker=/(?:const|let|var)\s+questions\s*=\s*\[/g;
+ let match;
+ while((match=marker.exec(source))){
+  const start=source.indexOf("[",match.index),stack=[];
+  let quote="",escaped=false,end=-1;
+  for(let i=start;i<source.length;i++){
+   const ch=source[i];
+   if(quote){
+    if(escaped)escaped=false;
+    else if(ch==="\\")escaped=true;
+    else if(ch===quote)quote="";
+    continue;
+   }
+   if(ch==="'"||ch==='"'){quote=ch;continue;}
+   if(ch==="[")stack.push(ch);
+   else if(ch==="]"){stack.pop();if(!stack.length){end=i+1;break;}}
+  }
+  if(end<0)continue;
+  try{
+   const rows=JSON.parse(source.slice(start,end));
+   if(!Array.isArray(rows))continue;
+   const converted=[];
+   for(const row of rows){
+    if(!row||typeof row!=="object"||String(row.deleted||"0")==="1")continue;
+    const question=tsSafeQuestionHtml(row.question||"");
+    const options=[];
+    for(let i=1;i<=10;i++){const value=tsSafeQuestionHtml(row["option_"+i]||"");if(value)options.push(value);}
+    const rawAnswer=String(row.answer??"").trim();
+    let correct=-1;
+    if(/^[1-9]$/.test(rawAnswer))correct=Number(rawAnswer)-1;
+    else if(/^[A-J]$/i.test(rawAnswer))correct=rawAnswer.toUpperCase().charCodeAt(0)-65;
+    if(question&&options.length>=2&&options.length<=10&&correct>=0&&correct<options.length){
+     converted.push({question_text:question,options,correct_option:correct,explanation:tsSafeQuestionHtml(row.solution_text||"")||null,marks:Number(row.positive_marks)||1,negative_marks:Number(row.negative_marks)||0});
+    }
+   }
+   if(converted.length)return tsExtractStructuredMcqs(converted);
+  }catch(e){}
+ }
+ return [];
+}
+async function tsExtractFileText(file){
+ const ext=file.name.split(".").pop().toLowerCase();
+ if(ext==="html"||ext==="htm"){
+  const raw=await file.text();
+  const sealed=await tsExtractSealedHtml(raw);
+  if(sealed)return {text:"",structured:sealed.structured,title:sealed.title,durationMinutes:sealed.durationMinutes};
+  const doc=new DOMParser().parseFromString(raw,"text/html");
+  const visible=(doc.body?.innerText||doc.body?.textContent||"").replace(/\u00a0/g," ");
+  const structured=tsExtractQuestionArrayFromHtml(raw);
+  const scripts=[...doc.querySelectorAll('script[type="application/json"],script[type="application/ld+json"],script[type^="application/vnd"][type$="+json"]')];
+  const collect=(value,depth=0)=>{
+   if(depth>12||value==null)return;
+   if(Array.isArray(value)){value.forEach(v=>collect(v,depth+1));return;}
+   if(typeof value!=="object")return;
+   const pick=(...keys)=>{for(const k of keys){if(value[k]!==undefined&&value[k]!==null)return value[k];}return null;};
+   const rawOptions=pick("options","choices","answers","optionList");
+   const rawQuestion=pick("question_text","questionText","question","prompt","text");
+   if(typeof rawQuestion==="string"&&Array.isArray(rawOptions)){
+    const correctOptions=rawOptions.map((o,i)=>o&&typeof o==="object"&&(o.correct===true||o.correct===1||String(o.correct).toLowerCase()==="true")?i:-1).filter(i=>i>=0);
+    const options=rawOptions.map(o=>tsSafeQuestionHtml(typeof o==="string"?o:(o?.text??o?.value??o?.label??""))).filter(Boolean);
+    const answer=pick("correct_option","correctOption","correct_answer","correctAnswer","answer_index","answerIndex","answer","correct");
+    let correct=correctOptions.length===1?correctOptions[0]:-1;
+    if(correct<0&&typeof answer==="number"&&Number.isInteger(answer))correct=pick("correct_option","correctOption","answer_index","answerIndex")!==null?answer:(answer>=1?answer-1:answer);
+    else if(correct<0&&typeof answer==="string"){
+     const val=answer.trim().replace(/[().]/g,"").toUpperCase();
+     if(/^[A-F]$/.test(val))correct=val.charCodeAt(0)-65;
+     else if(/^[1-6]$/.test(val))correct=Number(val)-1;
+     else correct=options.findIndex(o=>o.toLowerCase()===answer.trim().toLowerCase());
+    }
+    if(options.length>=2&&options.length<=6&&correct>=0&&correct<options.length){
+     structured.push({question_text:tsSafeQuestionHtml(rawQuestion),options,correct_option:correct,explanation:tsSafeQuestionHtml(pick("explanation","Rationals","solution")||"")||null,marks:Number(pick("marks","positive_marks")??1),negative_marks:Number(pick("negative_marks")??0)});
+    }
+   }
+   Object.values(value).forEach(v=>collect(v,depth+1));
+  };
+  for(const script of scripts){try{collect(JSON.parse(script.textContent||""));}catch(e){}}
+  doc.querySelectorAll("script,style,noscript,iframe,object,embed,svg").forEach(n=>n.remove());
+  return {text:visible,structured:tsExtractStructuredMcqs(structured),title:(doc.title||"").trim()};
+ }
+ if(ext==="pdf"){
+  if(!window.pdfjsLib)throw new Error("PDF reader load nahi hua. Page refresh karke try karein.");
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  let pages=[];
+  for(let p=1;p<=pdf.numPages;p++){
+   const page=await pdf.getPage(p),data=await page.getTextContent();
+   pages.push(data.items.map(i=>i.str+(i.hasEOL?"\n":" ")).join("").replace(/[ \t]+\n/g,"\n"));
+  }
+  return {text:pages.join("\n"),structured:[]};
+ }
+ throw new Error("Only PDF and HTML files are supported.");
+}
+function tsExtractStructuredMcqs(rows){
+ const seen=new Set(),out=[];
+ for(const q of rows||[]){
+  const key=String(q.question_text||"").trim().toLowerCase();
+  if(!key||seen.has(key))continue;
+  seen.add(key);
+  out.push({...q,question_text:String(q.question_text).trim(),options:(q.options||[]).map(String),marks:Number.isFinite(Number(q.marks))?Number(q.marks):1,negative_marks:Number.isFinite(Number(q.negative_marks))?Number(q.negative_marks):0});
+ }
+ return out;
+}
+function tsParseMcqs(raw){
+ let text=String(raw||"").replace(/\r\n?/g,"\n").replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n").trim();
+ const starts=[...text.matchAll(/(?:^|\n)\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?[.:\s-]*\d{1,4}(?:\s*[:.)-]|\s+))\s*/gi)];
+ if(!starts.length)return [];
+ const blocks=starts.map((m,i)=>text.slice(m.index+(m[0].startsWith("\n")?1:0),i+1<starts.length?starts[i+1].index:text.length));
+ const out=[];
+ for(const block of blocks){
+  const optionMatches=[...block.matchAll(/(?:^|\n|\s|\()([A-F])\s*[).:-]\s*/gi)];
+  if(optionMatches.length<2)continue;
+  const first=optionMatches[0],questionText=block.slice(0,first.index).replace(/^\s*(?:(?:Q(?:uestion)?\s*)?\d{1,4}\s*[.)、:-]|Q(?:uestion)?[.:\s-]*\d{1,4}(?:\s*[:.)-]|\s+))\s*/i,"").trim();
+  const answerMatch=block.match(/(?:correct\s*(?:answer|option)|answer\s*key|ans(?:wer)?\s*[:.)-]?)\s*[:.)-]?\s*(?:option\s*)?\(?([A-F1-6])\)?/i);
+  if(!questionText||!answerMatch)continue;
+  const labels=[],options=[];
+  for(let i=0;i<optionMatches.length;i++){
+   const m=optionMatches[i],start=m.index+m[0].length,end=i+1<optionMatches.length?optionMatches[i+1].index:block.length;
+   const value=block.slice(start,end).replace(/(?:correct\s*(?:answer|option)|answer\s*key|ans(?:wer)?\s*[:.)-]?)\s*[:.)-]?.*$/is,"").replace(/(?:explanation|solution)\s*[:.)-]?.*$/is,"").trim();
+   if(value){labels.push(m[1].toUpperCase());options.push(value);}
+  }
+  const answer=answerMatch[1].toUpperCase(),correct=/^[1-6]$/.test(answer)?Number(answer)-1:labels.indexOf(answer);
+  if(options.length>=2&&options.length<=6&&correct>=0&&correct<options.length&&questionText.length>3){
+   const exp=(block.match(/(?:explanation|solution)\s*[:.)-]\s*([\s\S]*)$/i)||[])[1]||null;
+   out.push({question_text:questionText,options,correct_option:correct,explanation:exp?exp.trim().slice(0,5000):null,marks:1,negative_marks:0});
+  }
+ }
+ return tsExtractStructuredMcqs(out);
+}
+async function tsUploadFiles(){
+ const files=Array.from($("tsFiles")?.files||[]),seconds=Number($("tsSeconds")?.value||54),status=$("tsUploadStatus"),button=$("tsUploadBtn");
+ if(!files.length)return alert("PDF/HTML file select karein.");
+ if(!Number.isInteger(seconds)||seconds<1||seconds>600)return alert("Seconds per MCQ 1 se 600 ke beech rakhein.");
+ if(!tsCategoryId)return alert("Course category select karein.");
+ if(files.some(f=>f.size>50*1024*1024))return alert("Har file 50 MB ya usse chhoti honi chahiye.");
+ const folderId=tsSelectedFolderId();
+ if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
+ button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
+ tsPendingUploads=[];
+ const errors=[];
+ for(const file of files){
+  try{
+   const extracted=await tsExtractFileText(file);
+   let questions=extracted.structured?.length?tsExtractStructuredMcqs(extracted.structured):tsParseMcqs(extracted.text);
+   if(!questions.length)throw new Error("MCQ pattern detect nahi hua. File ka text layout ya embedded data format supported nahi hai.");
+   tsPendingUploads.push({file,questions,title:extracted.title||tsFileName(file.name),seconds,courseId:tsCourseId,categoryId:tsCategoryId,folderId});
+  }catch(e){errors.push(file.name+": "+e.message);}
+ }
+ button.disabled=false;
+ const good=tsPendingUploads.map((p,i)=>'<label class="content-item" style="align-items:flex-start;gap:12px"><input type="checkbox" class="tsPendingCheck" data-index="'+i+'" checked style="margin-top:4px"><div style="flex:1;min-width:0"><b>'+esc(p.file.name)+'</b><small>'+p.questions.length+' MCQs detected · '+Math.floor(p.questions.length*p.seconds/60)+'m '+((p.questions.length*p.seconds)%60)+'s · '+(p.folderId?esc(tsPathFor(p.folderId)):'Category root')+'</small><input class="tsPendingTitle" data-index="'+i+'" maxlength="140" value="'+esc(p.title)+'" aria-label="Test title" style="width:100%;margin-top:8px;border:1px solid #d9e1ed;border-radius:8px;padding:9px;font:inherit;font-size:12px"><small>Preview: '+esc(p.questions[0].question_text.slice(0,180))+'</small></div></label>').join("");
+ status.innerHTML=(good?'<div class="notice"><b>Detection preview ready.</b> Check files and test titles. Nothing has been uploaded yet.</div>'+good+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" id="tsSavePendingBtn">Save selected as Draft Tests</button><button type="button" class="btn" id="tsCancelPendingBtn">Cancel preview</button></div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
+ const savePendingButton=$("tsSavePendingBtn");
+ if(savePendingButton)savePendingButton.addEventListener("click",()=>tsSavePendingUploads().catch(e=>{status.innerHTML='<div class="error">Save failed: '+esc(e?.message||String(e))+'</div>';const b=$("tsSavePendingBtn");if(b)b.disabled=false;}));
+ const cancelPendingButton=$("tsCancelPendingBtn");
+ if(cancelPendingButton)cancelPendingButton.addEventListener("click",()=>{tsPendingUploads=[];status.innerHTML="";});
+ if(!good&&!errors.length)status.innerHTML='<div class="empty">No files were processed.</div>';
+}
+async function tsSavePendingUploads(){
+ const checks=[...document.querySelectorAll(".tsPendingCheck:checked")],selected=checks.map(el=>tsPendingUploads[Number(el.dataset.index)]).filter(Boolean);
+ if(!selected.length)return alert("Kam se kam ek detected file select karein.");
+ const saveButton=$("tsSavePendingBtn");if(saveButton)saveButton.disabled=true;
+ const status=$("tsUploadStatus");let done=0,errors=[];
+ status.innerHTML='<div class="loading">Saving '+selected.length+' draft test(s)…</div>';
+ for(const item of selected){
+  let uploadedPath=null,testId=null;
+  try{
+   const titleInput=document.querySelector('.tsPendingTitle[data-index="'+tsPendingUploads.indexOf(item)+'"]');
+   const title=(titleInput?.value||item.title).trim();if(!title)throw new Error("Test title blank hai.");
+   const safeName=safeFileName(item.file.name),path="test-series/"+item.courseId+"/"+item.categoryId+"/"+(item.folderId||"root")+"/"+Date.now()+"-"+safeName;
+   const up=await db.storage.from("course-content").upload(path,item.file,{contentType:item.file.type||(item.file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"text/html"),upsert:false});
+   if(up.error)throw new Error("Source file upload failed: "+up.error.message);
+   uploadedPath=up.data.path;
+   const durationSeconds=item.questions.length*item.seconds,durationMinutes=Math.max(1,Math.ceil(durationSeconds/60));
+   const category=tsCategories.find(x=>x.id===item.categoryId);
+   const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:tsTestTypeForCategory(category?.title),duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:1/3,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
+   if(test.error||!test.data)throw new Error("Test record save failed: "+(test.error?.message||"No test created."));
+   testId=test.data.id;
+   for(let i=0;i<item.questions.length;i+=100){
+    const batch=item.questions.slice(i,i+100).map((q,j)=>({...q,test_id:testId,position:i+j+1}));
+    const ins=await db.from("questions").insert(batch);if(ins.error)throw new Error("Question save failed: "+ins.error.message);
+   }
+   done++;
+  }catch(e){
+   errors.push(item.file.name+": "+e.message);
+   if(testId)await db.from("tests").delete().eq("id",testId);
+   if(uploadedPath)await db.storage.from("course-content").remove([uploadedPath]);
+  }
+ }
+ tsPendingUploads=[];
+ status.innerHTML=(done?'<div class="notice">'+done+' draft test(s) saved. Open MCQs to review/edit before publishing.</div>':'')+(errors.length?'<div class="error">'+errors.map(esc).join("<br>")+'</div>':'');
+ $("tsFiles").value="";await tsLoadTests();
+}
+async function tsLoadTests(){
+ const box=$("tsTestList");if(!box)return;
+ if(!tsCategoryId){box.innerHTML='<div class="empty">Select a category.</div>';return;}
+ const r=await db.from("tests").select("id,title,subject,test_type,duration_minutes,duration_seconds,seconds_per_question,total_questions,is_published,created_at,folder_id,source_file_name,source_file_path").eq("course_id",tsCourseId).eq("category_id",tsCategoryId).order("created_at",{ascending:false});
+ if(r.error){box.innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ tsTests=r.data||[];
+ if(!tsTests.length){box.innerHTML='<div class="empty"><strong>No tests in this category yet.</strong>Upload PDF/HTML above to create draft tests.</div>';return;}
+ box.innerHTML='<div class="table-wrap"><table style="min-width:700px"><thead><tr><th>TEST</th><th>FOLDER</th><th>MCQ</th><th>DURATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+tsTests.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div class="course-hint">'+esc(x.source_file_name||"")+'</div></td><td>'+esc(x.folder_id?tsPathFor(x.folder_id):"Category root")+'</td><td>'+esc(x.total_questions||0)+'</td><td>'+esc(x.duration_seconds?Math.floor(x.duration_seconds/60)+"m "+(x.duration_seconds%60)+"s":x.duration_minutes+"m")+'</td><td><span class="pill '+(x.is_published?'live':'draft')+'">'+(x.is_published?'Published':'Draft')+'</span></td><td><div class="course-row-actions"><button onclick="tsRenameTest(\''+x.id+'\')">Edit</button><button data-id="'+x.id+'" onclick="tsManageQuestions(this.dataset.id)">MCQs</button><button data-id="'+x.id+'" onclick="tsMoveTest(this.dataset.id)">Move</button><button onclick="tsToggleTest(\''+x.id+'\')">'+(x.is_published?'Unpublish':'Publish')+'</button><button class="danger" onclick="tsDeleteTest(\''+x.id+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div>';
+}
+async function tsRenameTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;const title=prompt("Test ka naam:",x.title);if(!title||!title.trim())return;
+ const r=await db.from("tests").update({title:title.trim()}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test rename nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
+}
+async function tsMoveTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;
+ const menu=tsCategories.map((z,i)=>i+". "+z.title).join("\n");
+ const answer=prompt("Kis category mein move karna hai?\n"+menu,"0");
+ if(answer===null)return;const n=Number(answer);if(!Number.isInteger(n)||n<0||n>=tsCategories.length)return alert("Invalid category.");
+ const target=tsCategories[n];let folderId=null;
+ const f=await db.from("test_series_folders").select("id,parent_id,title").eq("category_id",target.id).order("sort_order");
+ if(f.error)return alert(f.error.message);
+ const rows=f.data||[];
+ if(rows.length){
+  const path=id=>{let a=[],z=rows.find(y=>y.id===id),g=0;while(z&&g++<20){a.unshift(z.title);z=rows.find(y=>y.id===z.parent_id);}return a.join(" / ");};
+  const choices=[{id:"",label:"Category root"},...rows.map(z=>({id:z.id,label:path(z.id)}))];
+  const pick=prompt("Folder destination number:\n"+choices.map((z,i)=>i+". "+z.label).join("\n"),"0");
+  if(pick===null)return;const fi=Number(pick);if(!Number.isInteger(fi)||fi<0||fi>=choices.length)return alert("Invalid folder.");
+  folderId=choices[fi].id||null;
+ }
+ const r=await db.from("tests").update({category_id:target.id,subject:target.title,folder_id:folderId}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test move nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
+}
+
+async function tsManageQuestions(testId){
+ const test=tsTests.find(z=>z.id===testId);if(!test)return;
+ const [r,k]=await Promise.all([
+  db.from("questions").select("id,question_text,options,marks,negative_marks,position").eq("test_id",testId).order("position"),
+  db.rpc("admin_list_question_keys",{p_test_id:testId})
+ ]);
+ if(r.error||k.error)return alert("MCQs load nahi hue: "+(r.error?.message||k.error?.message));
+ const keys=new Map((k.data||[]).map(x=>[x.question_id,x]));
+ const rows=r.data||[],old=document.getElementById("tsQuestionPanel");if(old)old.remove();
+ const html='<section class="panel" id="tsQuestionPanel"><div class="panel-head"><div><h2>MCQ Editor · '+esc(test.title)+'</h2><p class="panel-sub">'+rows.length+' question(s). Add, edit or remove individual MCQs.</p></div><button class="btn" onclick="$(\'tsQuestionPanel\').remove()">Close</button></div><button class="btn primary" onclick="tsQuestionForm(\''+testId+'\')">+ Add MCQ</button><div id="tsQuestionForm"></div><div id="tsQuestionRows">'+(rows.length?rows.map(q=>{const key=keys.get(q.id)||{};return '<div class="content-item"><div style="min-width:0"><div class="ts-mcq-preview-question"><strong>'+esc(q.position)+'.</strong> '+tsSafeQuestionHtml(q.question_text)+'</div><div class="ts-mcq-preview-options">'+((q.options||[]).map((o,i)=>'<span>'+String.fromCharCode(65+i)+'. '+tsSafeQuestionHtml(o)+(i===Number(key.correct_option)?' <strong class="ts-mcq-correct">✓</strong>':'')+'</span>').join(' · '))+'</div></div><div class="course-row-actions"><button onclick="tsQuestionForm(\''+testId+'\',\''+q.id+'\')">Edit</button><button class="danger" onclick="tsDeleteQuestion(\''+testId+'\',\''+q.id+'\')">Delete</button></div></div>';}).join(""):'<div class="empty">No MCQs yet.</div>')+'</div></section>';
+ $("tsTestList").insertAdjacentHTML("afterend",html);
+}
+
+async function tsQuestionForm(testId,questionId){
+ let q={question_text:"",options:["","","",""],correct_option:0,explanation:"",marks:1,negative_marks:0};
+ if(questionId){
+  const [r,k]=await Promise.all([
+   db.from("questions").select("id,question_text,options,marks,negative_marks,position").eq("id",questionId).maybeSingle(),
+   db.rpc("admin_get_question_key",{p_question_id:questionId})
+  ]);
+  if(r.error||k.error||!r.data)return alert(r.error?.message||k.error?.message||"Question not found.");
+  q={...r.data,...(k.data||{})};
+ }
+ $("tsQuestionForm").innerHTML='<div class="content-form" style="margin:12px 0"><textarea id="tsQText" class="wide" rows="3" placeholder="Question text">'+esc(q.question_text)+'</textarea>'+[0,1,2,3].map(i=>'<input id="tsQOpt'+i+'" class="wide" value="'+esc(q.options?.[i]||"")+'" placeholder="Option '+String.fromCharCode(65+i)+'">').join("")+'<select id="tsQCorrect"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select><textarea id="tsQExplanation" class="wide" rows="2" placeholder="Explanation (optional)">'+esc(q.explanation||"")+'</textarea><div><label>Marks</label><input id="tsQMarks" type="number" min="0" step="0.25" value="'+esc(q.marks??1)+'"></div><div><label>Negative marks</label><input id="tsQNegative" type="number" min="0" step="0.25" value="'+esc(q.negative_marks??0)+'"></div><div class="wide" style="display:flex;gap:8px"><button class="btn primary" onclick="tsSaveQuestion(\''+testId+'\',\''+(questionId||"")+'\')">Save MCQ</button><button class="btn" onclick="$(\'tsQuestionForm\').innerHTML=\'\'">Cancel</button></div></div>';
+ $("tsQCorrect").value=String(q.correct_option??0);
+}
+
+async function tsSaveQuestion(testId,questionId){
+ const question_text=$("tsQText").value.trim(),options=[0,1,2,3].map(i=>$("tsQOpt"+i).value.trim()),correct_option=Number($("tsQCorrect").value),marks=Number($("tsQMarks").value),negative_marks=Number($("tsQNegative").value),explanation=$("tsQExplanation").value.trim()||null;
+ if(!question_text||options.some(x=>!x))return alert("Question aur chaaron options bharna zaroori hai.");
+ if(!Number.isFinite(marks)||marks<0||!Number.isFinite(negative_marks)||negative_marks<0)return alert("Marks valid enter karein.");
+ let result;
+ if(questionId)result=await db.from("questions").update({question_text,options,correct_option,explanation,marks,negative_marks}).eq("id",questionId).select("id").maybeSingle();
+ else{
+  const count=await db.from("questions").select("id",{count:"exact",head:true}).eq("test_id",testId);if(count.error)return alert(count.error.message);
+  result=await db.from("questions").insert({test_id:testId,question_text,options,correct_option,explanation,marks,negative_marks,position:(count.count||0)+1}).select("id").maybeSingle();
+ }
+ if(result.error||!result.data)return alert("MCQ save nahi hua: "+(result.error?.message||"No row saved."));
+ await tsRecountQuestions(testId);await tsManageQuestions(testId);
+}
+async function tsDeleteQuestion(testId,questionId){
+ if(!confirm("Ye MCQ delete karna hai?"))return;
+ const r=await db.from("questions").delete().eq("id",questionId);if(r.error)return alert(r.error.message);
+ await tsRecountQuestions(testId);await tsManageQuestions(testId);
+}
+async function tsRecountQuestions(testId){
+ const r=await db.from("questions").select("id,marks").eq("test_id",testId);if(r.error)return alert(r.error.message);
+ const test=tsTests.find(z=>z.id===testId),count=(r.data||[]).length,seconds=(test?.seconds_per_question||54),duration=count*seconds;
+ const upd=await db.from("tests").update({total_questions:count,total_marks:(r.data||[]).reduce((n,x)=>n+Number(x.marks||0),0),duration_seconds:duration,duration_minutes:Math.max(1,Math.ceil(duration/60))}).eq("id",testId);
+ if(upd.error)alert("MCQ count save nahi hua: "+upd.error.message);
+ await tsLoadTests();
+}
+function tsTestTypeForCategory(title){
+ const t=String(title||"").toLowerCase().replace(/[-_]+/g," ").trim();
+ if(/subject/.test(t))return "subject_wise";
+ if(/topic/.test(t))return "topic_wise";
+ if(/full.*mock|grand mock/.test(t))return "full_mock";
+ if(/clinical/.test(t))return "clinical_scenario";
+ if(/pyq|previous year/.test(t))return "pyq";
+ if(/quick revision/.test(t))return "quick_revision";
+ if(/mixed subject/.test(t))return "mixed_subject";
+ if(/mixed mcq/.test(t))return "mixed_mcq";
+ if(/nursing practice/.test(t))return "nursing_practice";
+ if(/mini/.test(t))return "mini_mock";
+ return "practice";
+}
+async function tsToggleTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;
+ if(!x.is_published){
+  const q=await db.from("questions").select("id",{count:"exact",head:true}).eq("test_id",id);
+  if(q.error)return alert(q.error.message);
+  if(!q.count)return alert("Is test mein abhi MCQs nahi hain. Pehle MCQs add karein, phir publish karein.");
+ }
+ const category=tsCategories.find(z=>z.id===x.category_id);
+ const r=await db.from("tests").update({is_published:!x.is_published,test_type:tsTestTypeForCategory(category?.title)}).eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test status update nahi hua: "+(r.error?.message||"No row updated."));await tsLoadTests();
+}
+async function tsDeleteTest(id){
+ const x=tsTests.find(z=>z.id===id);if(!x)return;
+ const attempts=await db.from("test_attempts").select("id",{count:"exact",head:true}).eq("test_id",id);
+ if(attempts.error)return alert(attempts.error.message);
+ if(attempts.count)return alert("Is test par "+attempts.count+" student attempt(s) hain. Student history safe rakhne ke liye delete block hai; pehle Unpublish karein.");
+ if(!confirm('"'+x.title+'" aur iske MCQ permanently delete karne hain?'))return;
+ const q=await db.from("questions").delete().eq("test_id",id);if(q.error)return alert("Questions delete nahi hue: "+q.error.message);
+ const r=await db.from("tests").delete().eq("id",id).select("id").maybeSingle();
+ if(r.error||!r.data)return alert("Test delete nahi hua: "+(r.error?.message||"No row deleted."));
+ if(x.source_file_path)await db.storage.from("course-content").remove([x.source_file_path]);
+ await tsLoadTests();
+}
+
+async function loadList(view){
+ if(view==="questions"){await loadQuestionBank();return;}
+ if(view==="tests"){await loadTestSeries();return;}
+ if(view==="students"){await loadStudents();return;}
+ if(view==="courses"){await loadCourses();return;}
+ const configs={
+ students:{table:"profiles",select:"id,full_name,state,nursing_qualification,created_at",title:"Registered students",sub:"Student profile records",empty:"No student profiles found."},
+ courses:{table:"courses",select:"id,title,category,price_inr,is_published,created_at",title:"Academy courses",sub:"Current course catalogue",empty:"No courses found."},
+ tests:{table:"tests",select:"id,title,subject,test_type,duration_minutes,is_published,created_at",title:"Test series",sub:"Tests currently stored in the database",empty:"No tests created yet. We will build test upload tools after the folder structure step."},
+ questions:{table:"questions",select:"id,question_text,marks,created_at",title:"Question bank",sub:"MCQ records",empty:"No questions added yet."},
+ results:{table:"test_attempts",select:"id,user_id,test_id,score,status,submitted_at",title:"Test attempts and results",sub:"Student test performance records",empty:"No test attempts yet."},
+ enrollments:{table:"enrollments",select:"id,user_id,course_id,status,access_type,enrolled_at",title:"Course enrollments",sub:"Student access records",empty:"No enrollments found or admin read permission is not enabled."}
+ };
+ const cfg=configs[view];if(!cfg)return;activeConfig=cfg;
+ $("view").innerHTML='<section class="panel"><div class="panel-head"><div><h2>'+cfg.title+'</h2><p class="panel-sub">'+cfg.sub+'</p></div><input id="tableSearch" class="search" placeholder="Search records…" oninput="filterRows()"></div><div id="tableData" class="loading">Loading records…</div></section>';
+ const orderColumn=view==="results"?"submitted_at":view==="enrollments"?"enrolled_at":"created_at";
+ const r=await db.from(cfg.table).select(cfg.select).order(orderColumn,{ascending:false}).limit(200);
+ if(r.error){$("tableData").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ currentRows=r.data||[];renderRows(view,cfg,currentRows);
+}
+
+
+
+let resultRows=[],resultStudents=[],resultTests=[],resultRankMap=new Map();
+function resultDate(v){return v?new Date(v).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";}
+function resultDuration(a){if(!a.started_at||!a.submitted_at)return "—";const sec=Math.max(0,Math.round((new Date(a.submitted_at)-new Date(a.started_at))/1000));return Math.floor(sec/60)+"m "+(sec%60)+"s";}
+function resultRankings(){
+ resultRankMap=new Map();
+ const groups=new Map();
+ resultRows.filter(x=>x.status==="submitted").forEach(x=>{if(!groups.has(x.test_id))groups.set(x.test_id,[]);groups.get(x.test_id).push(x);});
+ groups.forEach(rows=>{rows.sort((a,b)=>Number(b.score||0)-Number(a.score||0));let lastScore=null,rank=0;rows.forEach((x,i)=>{const score=Number(x.score||0);if(lastScore===null||score!==lastScore)rank=i+1;resultRankMap.set(x.id,rank);lastScore=score;});});
+}
+async function loadResults(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Results &amp; Rankings</h2><p>Review student performance, attempt status and test-wise rankings.</p></div><span class="welcome-tag">PERFORMANCE CENTRE</span></div><div class="grid student-stats" id="resultStats"><div class="loading">Loading performance summary…</div></div><section class="panel"><div class="panel-head"><div><h2>Test Attempts</h2><p class="panel-sub">Completed and in-progress student attempts · newest first</p></div><button class="btn" onclick="loadResults()">↻ Refresh</button></div><div class="student-tools result-tools"><input id="resultSearch" class="search" placeholder="Search student, mobile or test…" oninput="renderResults()"><select id="resultStatus" class="search" onchange="renderResults()"><option value="all">All statuses</option><option value="submitted">Completed</option><option value="in_progress">In Progress</option><option value="expired">Expired</option></select><select id="resultTestFilter" class="search" onchange="renderResults()"><option value="all">All tests</option></select><button class="btn" onclick="exportResultsCsv()">Export CSV</button></div><div id="resultTable" class="loading">Loading records…</div></section><section class="panel" id="resultDetailPanel" style="display:none"><div class="panel-head"><div><h2 id="resultDetailTitle">Attempt Details</h2><p class="panel-sub">Answer review and score breakdown</p></div><button class="btn" onclick="$(&quot;resultDetailPanel&quot;).style.display=&quot;none&quot;">Close</button></div><div id="resultDetailBody"></div></section>';
+ const [ar,sr,tr]=await Promise.all([
+  db.from("test_attempts").select("id,user_id,test_id,started_at,submitted_at,score,correct_count,incorrect_count,unanswered_count,status").order("started_at",{ascending:false}).limit(2000),
+  db.from("profiles").select("id,full_name,whatsapp_number,state,nursing_qualification").limit(3000),
+  db.from("tests").select("id,title,subject,test_type,duration_minutes,total_marks,total_questions").limit(2000)
+ ]);
+ if(ar.error||sr.error||tr.error){$("resultTable").innerHTML='<div class="error">'+esc(ar.error?.message||sr.error?.message||tr.error?.message)+'</div>';return;}
+ resultRows=ar.data||[];resultStudents=sr.data||[];resultTests=tr.data||[];
+ resultRankings();
+ const submitted=resultRows.filter(x=>x.status==="submitted"),inProgress=resultRows.filter(x=>x.status==="in_progress"),expired=resultRows.filter(x=>x.status==="expired");
+ const avg=submitted.length?submitted.reduce((n,x)=>n+Number(x.score||0),0)/submitted.length:0;
+ const top=submitted.reduce((m,x)=>Math.max(m,Number(x.score||0)),0);
+ $("resultStats").innerHTML=statCard("TOTAL ATTEMPTS",resultRows.length,"📝","All recorded attempts")+statCard("COMPLETED",submitted.length,"✓","Submitted tests")+statCard("IN PROGRESS",inProgress.length,"◷","Not submitted yet")+statCard("AVERAGE SCORE",avg.toFixed(1),"★","Top score "+top.toFixed(1));
+ const sel=$("resultTestFilter");sel.innerHTML='<option value="all">All tests</option>'+resultTests.slice().sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title||"Untitled test")+'</option>').join("");
+ renderResults();
+}
+function renderResults(){
+ const q=($("resultSearch")?.value||"").trim().toLowerCase(),status=$("resultStatus")?.value||"all",testId=$("resultTestFilter")?.value||"all",sm=new Map(resultStudents.map(x=>[x.id,x])),tm=new Map(resultTests.map(x=>[x.id,x]));
+ const rows=resultRows.filter(x=>{const s=sm.get(x.user_id)||{},t=tm.get(x.test_id)||{};return(status==="all"||x.status===status)&&(testId==="all"||x.test_id===testId)&&(!q||[s.full_name,s.whatsapp_number,s.state,t.title,t.subject,x.user_id].join(" ").toLowerCase().includes(q));});
+ if(!rows.length){$("resultTable").innerHTML='<div class="empty"><strong>No matching results</strong>Try another filter or search term.</div>';return;}
+ $("resultTable").innerHTML='<div class="table-wrap"><table class="result-table"><thead><tr><th>STUDENT</th><th>TEST</th><th>SCORE</th><th>RIGHT / WRONG / SKIP</th><th>ACCURACY</th><th>TIME TAKEN</th><th>RANK</th><th>SUBMITTED</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+rows.map(x=>{const s=sm.get(x.user_id)||{},t=tm.get(x.test_id)||{},done=Number(x.correct_count||0)+Number(x.incorrect_count||0),acc=done?Math.round(Number(x.correct_count||0)*100/done):0,rank=resultRankMap.get(x.id);return '<tr><td><b>'+esc(s.full_name||"Student")+'</b><small class="result-sub">'+esc(s.whatsapp_number||"")+'</small></td><td><b>'+esc(t.title||"Test unavailable")+'</b><small class="result-sub">'+esc(t.subject||"")+'</small></td><td><b>'+Number(x.score||0).toFixed(2)+'</b><small class="result-sub">of '+(t.total_marks??"—")+'</small></td><td>'+Number(x.correct_count||0)+' / '+Number(x.incorrect_count||0)+' / '+Number(x.unanswered_count||0)+'</td><td>'+acc+'%</td><td>'+resultDuration(x)+'</td><td>'+(rank?"#"+rank:"—")+'</td><td>'+resultDate(x.submitted_at)+'</td><td><span class="pill '+(x.status==="submitted"?"live":"neutral")+'">'+(x.status==="submitted"?"Completed":x.status==="in_progress"?"In Progress":"Expired")+'</span></td><td><button class="btn" onclick="viewResultDetail(\''+x.id+'\')">View Details</button></td></tr>';}).join("")+'</tbody></table></div><p class="panel-sub">Showing '+rows.length+' of '+resultRows.length+' attempts. Equal scores share the same rank.</p>';
+}
+function exportResultsCsv(){
+ const sm=new Map(resultStudents.map(x=>[x.id,x])),tm=new Map(resultTests.map(x=>[x.id,x]));
+ const rows=[["Student","WhatsApp","Test","Score","Correct","Incorrect","Unanswered","Accuracy %","Duration","Rank","Status","Submitted At"]];
+ resultRows.forEach(x=>{const s=sm.get(x.user_id)||{},t=tm.get(x.test_id)||{},n=Number(x.correct_count||0)+Number(x.incorrect_count||0);rows.push([s.full_name||"",s.whatsapp_number||"",t.title||"",x.score??"",x.correct_count??0,x.incorrect_count??0,x.unanswered_count??0,n?Math.round(Number(x.correct_count||0)*100/n):0,resultDuration(x),resultRankMap.get(x.id)||"",x.status,resultDate(x.submitted_at)]);});
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="saathi-test-results.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function viewResultDetail(id){
+ const x=resultRows.find(y=>y.id===id);if(!x)return;
+ const s=resultStudents.find(y=>y.id===x.user_id)||{},t=resultTests.find(y=>y.id===x.test_id)||{};
+ $("resultDetailPanel").style.display="block";$("resultDetailTitle").textContent=(s.full_name||"Student")+" · "+(t.title||"Test Result");$("resultDetailBody").innerHTML='<div class="loading">Loading answer review…</div>';$("resultDetailPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ const r=await db.from("attempt_answers").select("question_id,selected_option,is_correct,marks_awarded,answered_at,questions(question_text,options,correct_option,explanation,marks,negative_marks,position)").eq("attempt_id",id).order("answered_at",{ascending:true});
+ if(r.error){$("resultDetailBody").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
+ const total=Number(x.correct_count||0)+Number(x.incorrect_count||0)+Number(x.unanswered_count||0),acc=total?Math.round(Number(x.correct_count||0)*100/total):0;
+ $("resultDetailBody").innerHTML='<div class="detail-grid"><div class="detail-item"><small>SCORE</small><b>'+Number(x.score||0).toFixed(2)+' / '+(t.total_marks??"—")+'</b></div><div class="detail-item"><small>ACCURACY</small><b>'+acc+'%</b></div><div class="detail-item"><small>RANK</small><b>'+(resultRankMap.get(x.id)?"#"+resultRankMap.get(x.id):"—")+'</b></div><div class="detail-item"><small>CORRECT</small><b>'+Number(x.correct_count||0)+'</b></div><div class="detail-item"><small>INCORRECT</small><b>'+Number(x.incorrect_count||0)+'</b></div><div class="detail-item"><small>UNANSWERED</small><b>'+Number(x.unanswered_count||0)+'</b></div><div class="detail-item"><small>TIME TAKEN</small><b>'+resultDuration(x)+'</b></div><div class="detail-item"><small>STARTED</small><b>'+resultDate(x.started_at)+'</b></div><div class="detail-item"><small>SUBMITTED</small><b>'+resultDate(x.submitted_at)+'</b></div></div><div class="detail-section"><h3>Answer Review</h3>'+(r.data||[]).map((a,i)=>{const z=a.questions||{},opts=Array.isArray(z.options)?z.options:[],selected=Number(a.selected_option),correct=Number(z.correct_option);return '<article class="qb-item"><div class="qb-question">Q'+(i+1)+'. '+tsSafeQuestionHtml(z.question_text||"Question unavailable")+'</div><div class="qb-meta"><span>Marks: '+Number(a.marks_awarded||0).toFixed(2)+'</span><span class="pill '+(a.is_correct?"live":"neutral")+'">'+(a.is_correct?"Correct":a.selected_option===null?"Unanswered":"Incorrect")+'</span></div><div class="qb-options">'+opts.map((o,j)=>'<div class="'+(j===correct?"correct":"")+'">'+String.fromCharCode(65+j)+'. '+tsSafeQuestionHtml(o)+(j===correct?' ✓':"")+(j===selected?' · Selected':"")+'</div>').join("")+'</div>'+(z.explanation?'<div class="qb-explanation"><b>Explanation</b><div>'+tsSafeQuestionHtml(z.explanation)+'</div></div>':"")+'</article>';}).join("")||'<div class="empty">No answer rows were saved for this attempt.</div>'+'</div>';
+}
+
+let enrollmentRows=[],enrollmentStudents=[],enrollmentCourses=[];
+function enrollmentExpiry(x){const d=new Date(x.enrolled_at);if(!Number.isFinite(d.getTime())||!x.validity_days)return null;d.setDate(d.getDate()+Number(x.validity_days));return d;}
+function enrollmentState(x){if(x.status!=="active")return x.status||"unknown";const e=enrollmentExpiry(x);return e&&e.getTime()<Date.now()?"expired":"active";}
+function enrollmentDate(d){return d?new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";}
+async function loadEnrollments(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Enrollments</h2><p>Manage student course access, validity and enrollment status.</p></div><span class="welcome-tag">STUDENT ACCESS</span></div><div class="grid" id="enrollmentStats"><div class="loading">Loading enrollment summary…</div></div><section class="panel"><div class="panel-head"><div><h2>Course Enrollments</h2><p class="panel-sub">Manual access, expiry and status management</p></div><button class="btn" onclick="loadEnrollments()">↻ Refresh</button></div><div class="course-toolbar"><input id="enrollmentSearch" class="search" placeholder="Search student or course…" oninput="renderEnrollments()"><select id="enrollmentFilter" class="search" onchange="renderEnrollments()"><option value="all">All statuses</option><option value="active">Active</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option></select><button class="btn primary" onclick="openEnrollmentForm()">+ Manual Enrollment</button></div><div id="enrollmentForm"></div><div id="enrollmentTable" class="loading">Loading records…</div></section>';
+ const [er,sr,cr]=await Promise.all([db.from("enrollments").select("id,user_id,course_id,status,access_type,enrolled_at,validity_days,payment_reference,created_at").order("enrolled_at",{ascending:false}).limit(1000),db.from("profiles").select("id,full_name,whatsapp_number,state,nursing_qualification").order("full_name").limit(2000),db.from("courses").select("id,title,category,price_inr,is_published").order("title").limit(1000)]);
+ if(er.error||sr.error||cr.error){$("enrollmentTable").innerHTML='<div class="error">'+esc(er.error?.message||sr.error?.message||cr.error?.message)+'</div>';return;}
+ enrollmentRows=er.data||[];enrollmentStudents=sr.data||[];enrollmentCourses=cr.data||[];
+ const active=enrollmentRows.filter(x=>enrollmentState(x)==="active").length,expired=enrollmentRows.filter(x=>enrollmentState(x)==="expired").length,cancelled=enrollmentRows.filter(x=>enrollmentState(x)==="cancelled").length;
+ $("enrollmentStats").innerHTML=statCard("TOTAL ENROLLMENTS",enrollmentRows.length,"🎓","All access records")+statCard("ACTIVE",active,"✓","Currently valid")+statCard("EXPIRED",expired,"⌛","Validity ended")+statCard("CANCELLED",cancelled,"⊘","Access revoked");
+ renderEnrollments();
+}
+function renderEnrollments(){
+ const q=($("enrollmentSearch")?.value||"").trim().toLowerCase(),filter=$("enrollmentFilter")?.value||"all",students=new Map(enrollmentStudents.map(x=>[x.id,x])),courses=new Map(enrollmentCourses.map(x=>[x.id,x]));
+ const rows=enrollmentRows.filter(x=>{const s=students.get(x.user_id)||{},c=courses.get(x.course_id)||{},st=enrollmentState(x);return(filter==="all"||st===filter)&&(!q||[s.full_name,s.whatsapp_number,s.state,c.title,c.category,x.user_id].join(" ").toLowerCase().includes(q));});
+ if(!rows.length){$("enrollmentTable").innerHTML='<div class="empty">No matching enrollments. Use Manual Enrollment to grant course access.</div>';return;}
+ $("enrollmentTable").innerHTML='<div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>COURSE</th><th>ENROLLED</th><th>VALIDITY</th><th>EXPIRES</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(x=>{const s=students.get(x.user_id)||{},c=courses.get(x.course_id)||{},st=enrollmentState(x),expiry=enrollmentExpiry(x);return '<tr><td><b>'+esc(s.full_name||"Student")+'</b><small>'+esc(s.whatsapp_number||x.user_id)+'</small></td><td><b>'+esc(c.title||"Course unavailable")+'</b><small>'+esc(c.category||"")+'</small></td><td>'+enrollmentDate(x.enrolled_at)+'</td><td>'+esc(x.validity_days)+' days</td><td>'+enrollmentDate(expiry)+'</td><td><span class="pill '+(st==="active"?"live":st==="expired"?"draft":"")+'">'+esc(st.toUpperCase())+'</span></td><td><button class="btn" onclick="extendEnrollment(\''+x.id+'\')">Extend</button> <button class="btn" onclick="toggleEnrollment(\''+x.id+'\',\''+st+'\')">'+(st==="cancelled"?"Restore":"Revoke")+'</button></td></tr>';}).join("")+'</tbody></table></div><p class="panel-sub">'+rows.length+' enrollment record(s)</p>';
+}
+function openEnrollmentForm(){
+ $("enrollmentForm").innerHTML='<div class="content-form"><h3 class="wide">Grant Course Access</h3><div class="course-field full"><label>Student *</label><select id="enrollStudent" required><option value="">Select student</option>'+enrollmentStudents.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+' · '+esc(s.whatsapp_number||"No phone")+'</option>').join("")+'</select></div><div class="course-field full"><label>Course *</label><select id="enrollCourse" required><option value="">Select course</option>'+enrollmentCourses.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+' · ₹'+esc(c.price_inr)+'</option>').join("")+'</select></div><div class="course-field"><label>Validity (days) *</label><input id="enrollDays" type="number" min="1" max="3650" value="120"></div><div class="course-field"><label>Access type</label><input value="Paid (Manual Admin Enrollment)" disabled><small>Manual admin enrollments are always treated as paid course access.</small></div><div class="course-field full"><label>Payment reference (optional)</label><input id="enrollReference" maxlength="160" placeholder="Transaction/reference ID"></div><div class="course-field full"><button class="btn primary" onclick="saveManualEnrollment()">Grant Access</button> <button class="btn" onclick="$(&quot;enrollmentForm&quot;).innerHTML=&quot;&quot;">Cancel</button></div></div>';
+}
+async function saveManualEnrollment(){
+ const user_id=$("enrollStudent").value,course_id=$("enrollCourse").value,validity_days=Number($("enrollDays").value),access_type="paid",payment_reference=$("enrollReference").value.trim()||null;
+ if(!user_id||!course_id||!Number.isInteger(validity_days)||validity_days<1||validity_days>3650)return alert("Select a student and course, and enter validity from 1 to 3650 days.");
+ const existing=enrollmentRows.find(x=>x.user_id===user_id&&x.course_id===course_id);if(existing&&enrollmentState(existing)==="active")return alert("This student already has active access to this course. Use Extend instead.");
+ const r=existing?await db.from("enrollments").update({validity_days,access_type,status:"active",enrolled_at:new Date().toISOString(),payment_reference}).eq("id",existing.id).select("id").maybeSingle():await db.from("enrollments").insert({user_id,course_id,validity_days,access_type,status:"active",payment_reference}).select("id").maybeSingle();
+ if(r.error)return alert("Enrollment could not be saved: "+r.error.message);
+ $("enrollmentForm").innerHTML="";await loadEnrollments();alert("Course access granted successfully.");
+}
+async function extendEnrollment(id){
+ const x=enrollmentRows.find(z=>z.id===id);if(!x)return;const add=Number(prompt("How many additional validity days?","30"));if(!Number.isInteger(add)||add<1||add>3650)return;
+ const expiry=enrollmentExpiry(x)||new Date(),base=expiry.getTime()>Date.now()?expiry:new Date();base.setDate(base.getDate()+add);const start=new Date(x.enrolled_at),days=Math.max(1,Math.ceil((base-start)/86400000));
+ const r=await db.from("enrollments").update({validity_days:days,status:"active"}).eq("id",id);if(r.error)return alert(r.error.message);await loadEnrollments();
+}
+async function toggleEnrollment(id,state){
+ const next=state==="cancelled"?"active":"cancelled";if(!confirm(next==="cancelled"?"Revoke this student's course access?":"Restore this enrollment?"))return;
+ const r=await db.from("enrollments").update({status:next}).eq("id",id);if(r.error)return alert(r.error.message);await loadEnrollments();
+}
+
+let questionBankRows=[],questionBankPage=1,questionBankPageSize=40,questionBankSubject="all";
+function qbImageMarkup(value){const url=String(value||'').trim();if(!/^https?:\/\//i.test(url))return '';return '<img src="'+esc(url)+'" alt="Question image" loading="lazy" style="display:block;max-width:100%;width:auto;max-height:190px;object-fit:contain;margin:10px 0;border:1px solid #e1e8f0;border-radius:9px;background:#fff;padding:4px">';}
+async function loadQuestionBank(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Question Bank</h2><p>All MCQs saved with your tests, in one searchable library.</p></div><span class="welcome-tag">MCQ LIBRARY</span></div><section class="qb-total-card"><div><span class="qb-total-label">TOTAL MCQs IN THE APP</span><strong id="qbTotalCount">0</strong><small>Across all tests · Published and draft</small></div><span class="qb-total-icon">☷</span></section><section class="panel"><div class="panel-head"><div><h2>Question Library</h2><p class="panel-sub" id="qbCount">Loading MCQs…</p></div><button class="btn" onclick="loadQuestionBank()">↻ Refresh</button></div><div class="qb-toolbar"><input id="qbSearch" class="search" placeholder="Search question text…" oninput="renderQuestionBank()"><select id="qbSubject" class="search" onchange="questionBankSubject=this.value;renderQuestionBank()"><option value="all">All subjects</option></select><select id="qbVerification" class="search" onchange="renderQuestionBank()"><option value="all">All answer status</option><option value="verified">Answer key available</option><option value="missing">Answer key missing</option></select></div><div class="qb-actions"><button class="btn primary" onclick="qbOpenAdd()">+ Add MCQ</button><button class="btn" onclick="qbToggleImport()">Import CSV / Excel</button><button class="btn" onclick="qbShowHistory()">Import history</button><button class="btn" onclick="qbFindDuplicates()">Find duplicates</button><button class="btn" id="qbBulkDelete" disabled onclick="qbBulkDelete()">Move selected to Trash</button><button class="btn" id="qbBulkEdit" disabled onclick="qbBulkEdit()">Bulk Edit</button><button class="btn" id="qbBulkSubject" disabled onclick="qbBulkSubject()">Bulk Subject Assign</button><button class="btn" onclick="qbShowTrash()">Trash / Restore</button><button class="btn" onclick="qbShowImages()">Image Library</button><button class="btn" onclick="qbShowReports()">Question Reports</button><button class="btn" onclick="qbExport(&quot;xlsx&quot;)">Export Excel</button><button class="btn" onclick="qbExport(&quot;pdf&quot;)">Export PDF</button><div id="qbImportPanel"></div><div id="qbEditor"></div><div id="qbTable" class="loading">Loading question records…</div></section><div class="notice">MCQs uploaded through Test Series are saved in this same Question Bank automatically. Draft test questions are included for admin review; students only receive questions through the published test access rules.</div>';
+ const tr=await db.from("tests").select("id,title,subject,is_published,is_live_test");
+ if(tr.error){$("qbTable").innerHTML='<div class="error">Test details could not load: '+esc(tr.error.message)+'</div>';return;}
+ const tests=new Map((tr.data||[]).map(t=>[t.id,t])),allQuestions=[];let offset=0,loadError=null;
+ while(true){
+  const batch=await db.from("questions").select("id,test_id,question_text,image_url,options,marks,negative_marks,position,created_at,source_question_id").order("created_at",{ascending:false}).range(offset,offset+999);
+  if(batch.error){loadError=batch.error;break;}
+  allQuestions.push(...(batch.data||[]));
+  if((batch.data||[]).length<1000)break;
+  offset+=1000;
+ }
+ if(loadError){$("qbTable").innerHTML='<div class="error">'+esc(loadError.message)+'</div>';return;}
+ const keysByTest=new Map();
+ for(const testId of [...new Set(allQuestions.map(q=>q.test_id).filter(Boolean))]){
+  const kr=await db.rpc("admin_list_question_keys",{p_test_id:testId});
+  if(!kr.error)keysByTest.set(testId,new Map((kr.data||[]).map(k=>[k.question_id,k])));
+ }
+ const metaRes=await db.from("question_bank_meta").select("*");if(metaRes.error){$("qbTable").innerHTML='<div class="error">Question Bank metadata could not load: '+esc(metaRes.error.message)+'</div>';return;}const metaById=new Map((metaRes.data||[]).map(m=>[m.question_id,m]));questionBankRows=allQuestions.filter(q=>!tests.get(q.test_id)?.is_live_test).map(q=>({...q,test:tests.get(q.test_id)||{},key:keysByTest.get(q.test_id)?.get(q.id)||{},meta:metaById.get(q.id)||{}}));
+ $("qbTotalCount").textContent=questionBankRows.length.toLocaleString("en-IN");
+ const subjects=[...new Set(questionBankRows.map(q=>q.test.subject).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $("qbSubject").innerHTML='<option value="all">All subjects</option>'+subjects.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ $("qbCount").textContent=questionBankRows.length+" MCQ record(s) loaded · 40 per page";questionBankPage=1;renderQuestionBank();
+}
+function renderQuestionBank(){
+ const q=($('qbSearch')?.value||'').trim().toLowerCase(),verify=$('qbVerification')?.value||'all';
+ let rows=questionBankRows.filter(x=>!x.meta.deleted_at&&(questionBankSubject==='all'||(x.meta.subject||x.test.subject||'')===questionBankSubject)&&(!q||[x.question_text,(x.options||[]).join(' '),x.test.title,x.meta.subject,x.meta.topic].join(' ').toLowerCase().includes(q))&&(verify==='all'||(verify==='verified'&&x.key.correct_option!==undefined)||(verify==='missing'&&x.key.correct_option===undefined)));
+ const pages=Math.max(1,Math.ceil(rows.length/questionBankPageSize));questionBankPage=Math.min(questionBankPage,pages);const visible=rows.slice((questionBankPage-1)*questionBankPageSize,questionBankPage*questionBankPageSize);
+ $('qbCount').textContent=rows.length+' matching MCQ(s) · Page '+questionBankPage+' of '+pages+' · '+questionBankRows.length+' total';
+ if(!rows.length){$('qbTable').innerHTML='<div class="empty"><strong>No matching MCQs</strong>Try another search or filter.</div>';return;}
+ $('qbTable').innerHTML='<div class="qb-list">'+visible.map(x=>{const opts=x.options||[],correct=Number(x.key.correct_option);return '<article class="qb-item"><div class="qb-question"><label><input type="checkbox" class="qb-select" value="'+esc(x.id)+'" onchange="qbUpdateBulk()"> '+esc(x.position||'')+'.</label> '+tsSafeQuestionHtml(x.question_text)+'</div>'+qbImageMarkup(x.image_url)+'<div class="qb-meta"><span>'+esc(x.meta.subject||x.test.subject||'Uncategorised')+'</span><span>'+esc(x.meta.topic||'No topic')+'</span><span>'+esc(x.meta.difficulty||'medium')+'</span><span>'+esc(x.test.title||'Test')+'</span><span>'+esc(x.marks??1)+' marks</span><span class="pill '+(x.key.correct_option!==undefined?'live':'draft')+'">'+(x.key.correct_option!==undefined?'Answer key available':'Answer key missing')+'</span></div><div class="qb-options">'+opts.map((o,i)=>'<div class="'+(x.key.correct_option!==undefined&&i===correct?'correct':'')+'"><b>'+String.fromCharCode(65+i)+'.</b> '+tsSafeQuestionHtml(o)+(x.key.correct_option!==undefined&&i===correct?' ✓':'')+'</div>').join('')+'</div>'+(x.key.explanation?'<details class="qb-explanation"><summary>View explanation</summary><div>'+tsSafeQuestionHtml(x.key.explanation)+'</div></details>':'<small>No explanation saved</small>')+'<div class="qb-actions"><button class="btn" onclick="qbReuseInTest(\''+(x.source_question_id||x.id)+'\')">Reuse in Test</button><button class="btn" onclick="qbShowVersions(\''+x.id+'\')">Version History</button><button class="btn" onclick="qbToggleBookmark(\''+x.id+'\')">'+(x.meta.is_bookmarked?'★ Bookmarked':'☆ Bookmark')+'</button><button class="btn" onclick="qbShowUsage(\''+x.id+'\')">Usage</button><button class="btn" onclick="qbEdit(\''+x.id+'\')">Edit MCQ</button><button class="btn" onclick="qbDelete(\''+x.id+'\')">Move to Trash</button></div></article>';}).join('')+'</div><div class="qb-pagination"><button class="btn" '+(questionBankPage<=1?'disabled':'')+' onclick="questionBankPage--;renderQuestionBank()">Previous</button><span>Page '+questionBankPage+' / '+pages+'</span><button class="btn" '+(questionBankPage>=pages?'disabled':'')+' onclick="questionBankPage++;renderQuestionBank()">Next</button></div>';qbUpdateBulk();
+}
+async function qbOpenAdd(){const r=await db.from('tests').select('id,title').order('created_at',{ascending:false});if(r.error)return alert(r.error.message);const tests=r.data||[];$('qbEditor').innerHTML='<div class="content-form"><h3 class="wide">Add MCQ to a test</h3><select id="qbTest" class="wide">'+tests.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('')+'</select><textarea id="qbText" class="wide" placeholder="Question"></textarea><input id="qbImageUrl" class="wide" type="url" placeholder="Question image URL (https://…)"><small class="wide">Optional: this image appears in the mock test and answer rationale.</small>'+[0,1,2,3].map(i=>'<input id="qbOpt'+i+'" placeholder="Option '+String.fromCharCode(65+i)+'">').join('')+'<select id="qbCorrect"><option value="0">Correct A</option><option value="1">Correct B</option><option value="2">Correct C</option><option value="3">Correct D</option></select><textarea id="qbExplain" class="wide" placeholder="Explanation"></textarea><button class="btn primary" onclick="qbSave()">Save MCQ</button></div>';}
+async function qbEdit(id){const x=questionBankRows.find(q=>q.id===id);if(!x)return;const k=x.key||{};$('qbEditor').innerHTML='<div class="content-form"><h3 class="wide">Edit MCQ</h3><textarea id="qbText" class="wide">'+esc(x.question_text)+'</textarea><input id="qbImageUrl" class="wide" type="url" value="'+esc(x.image_url||'')+'" placeholder="Question image URL (https://…)"><small class="wide">Optional: this image appears in the mock test and answer rationale.</small>'+[0,1,2,3].map(i=>'<input id="qbOpt'+i+'" value="'+esc(x.options?.[i]||'')+'" placeholder="Option '+String.fromCharCode(65+i)+'">').join('')+'<select id="qbCorrect">'+[0,1,2,3].map(i=>'<option value="'+i+'">Correct '+String.fromCharCode(65+i)+'</option>').join('')+'</select><textarea id="qbExplain" class="wide">'+esc(k.explanation||'')+'</textarea><button class="btn primary" onclick="qbSave(\''+id+'\')">Update MCQ</button></div>';if(k.correct_option!==undefined)$('qbCorrect').value=k.correct_option;$('qbImageUrl').value=x.image_url||'';}
+async function qbSave(id){const x=id?questionBankRows.find(q=>q.id===id):null,testId=x?.test_id||$('qbTest').value,question_text=$('qbText').value.trim(),options=[0,1,2,3].map(i=>$('qbOpt'+i).value.trim()),correct_option=Number($('qbCorrect').value),explanation=$('qbExplain').value.trim()||null,image_url=$('qbImageUrl').value.trim()||null;if(image_url&&!/^https?:\/\//i.test(image_url))return alert('Please enter a valid HTTP or HTTPS image URL.');if(!testId||!question_text||options.some(v=>!v))return alert('Test, question and four options are required.');if(id)await qbSaveVersion(x);const payload={question_text,options,correct_option,explanation,image_url};let r;if(id)r=await db.from('questions').update(payload).eq('id',id);else{const c=await db.from('questions').select('id',{count:'exact',head:true}).eq('test_id',testId);if(c.error)return alert(c.error.message);r=await db.from('questions').insert({...payload,test_id:testId,marks:1,negative_marks:0,position:(c.count||0)+1});}if(r.error)return alert(r.error.message);await loadQuestionBank();$('qbEditor').innerHTML='';}
+async function qbDelete(id){const x=questionBankRows.find(q=>q.id===id);if(!x||!confirm('Move this MCQ to Trash? It can be restored later.'))return;const r=await db.from('question_bank_meta').upsert({question_id:id,subject:x.meta.subject||x.test.subject||null,topic:x.meta.topic||null,difficulty:x.meta.difficulty||'medium',is_bookmarked:!!x.meta.is_bookmarked,deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()});if(r.error)return alert(r.error.message);await loadQuestionBank();}
+function qbUpdateBulk(){const n=document.querySelectorAll('.qb-select:checked').length,b=$('qbBulkDelete');if(b){b.disabled=!n;b.textContent=n?'Delete selected ('+n+')':'Delete selected';}}
+async function qbBulkDelete(){const ids=[...document.querySelectorAll('.qb-select:checked')].map(x=>x.value);if(!ids.length||!confirm('Move '+ids.length+' selected MCQs to Trash?'))return;const rows=questionBankRows.filter(x=>ids.includes(x.id));const r=await db.from('question_bank_meta').upsert(rows.map(x=>({question_id:x.id,subject:x.meta.subject||x.test.subject||null,topic:x.meta.topic||null,difficulty:x.meta.difficulty||'medium',is_bookmarked:!!x.meta.is_bookmarked,deleted_at:new Date().toISOString(),updated_at:new Date().toISOString()})));if(r.error)return alert(r.error.message);await loadQuestionBank();}
+
+async function qbSaveVersion(x){const snapshot={question_text:x.question_text,image_url:x.image_url||null,options:x.options,correct_option:x.key?.correct_option??null,explanation:x.key?.explanation??null,marks:x.marks,negative_marks:x.negative_marks,position:x.position,meta:x.meta||{}};const r=await db.from('question_bank_versions').insert({question_id:x.id,snapshot,changed_by:(await db.auth.getUser()).data.user?.id||null});if(r.error)throw r.error;}
+async function qbMetaPatch(id,patch){const x=questionBankRows.find(q=>q.id===id);const base={question_id:id,subject:x?.meta.subject||x?.test.subject||null,topic:x?.meta.topic||null,difficulty:x?.meta.difficulty||'medium',is_bookmarked:!!x?.meta.is_bookmarked,deleted_at:x?.meta.deleted_at||null,updated_at:new Date().toISOString()};const r=await db.from('question_bank_meta').upsert({...base,...patch});if(r.error)alert(r.error.message);return !r.error;}
+async function qbToggleBookmark(id){const x=questionBankRows.find(q=>q.id===id);if(await qbMetaPatch(id,{is_bookmarked:!x?.meta.is_bookmarked}))await loadQuestionBank();}
+function qbUpdateBulk(){const n=document.querySelectorAll('.qb-select:checked').length;['qbBulkDelete','qbBulkEdit','qbBulkSubject'].forEach(id=>{const b=$(id);if(b){b.disabled=!n;if(id==='qbBulkDelete')b.textContent=n?'Move selected to Trash ('+n+')':'Move selected to Trash';}});}
+async function qbBulkEdit(){const ids=[...document.querySelectorAll('.qb-select:checked')].map(x=>x.value);if(!ids.length)return;const marks=prompt('Set marks for '+ids.length+' selected MCQs (leave blank to keep unchanged):');const neg=prompt('Set negative marks (leave blank to keep unchanged):');const patch={};if(marks!==null&&marks.trim()!=='')patch.marks=Number(marks);if(neg!==null&&neg.trim()!=='')patch.negative_marks=Number(neg);if(!Object.keys(patch).length)return;if(Object.values(patch).some(v=>!Number.isFinite(v)||v<0))return alert('Marks must be valid non-negative numbers.');for(const id of ids){const v=questionBankRows.find(x=>x.id===id);if(v)await qbSaveVersion(v);}const r=await db.from('questions').update(patch).in('id',ids);if(r.error)return alert(r.error.message);await loadQuestionBank();}
+async function qbBulkSubject(){const ids=[...document.querySelectorAll('.qb-select:checked')].map(x=>x.value);if(!ids.length)return;const subject=prompt('Enter subject for selected MCQs:');if(!subject?.trim())return;const rows=questionBankRows.filter(x=>ids.includes(x.id));const r=await db.from('question_bank_meta').upsert(rows.map(x=>({question_id:x.id,subject:subject.trim(),topic:x.meta.topic||null,difficulty:x.meta.difficulty||'medium',is_bookmarked:!!x.meta.is_bookmarked,deleted_at:x.meta.deleted_at||null,updated_at:new Date().toISOString()})));if(r.error)return alert(r.error.message);await loadQuestionBank();}
+async function qbShowTrash(){const r=await db.from('question_bank_meta').select('question_id,deleted_at').not('deleted_at','is',null).order('deleted_at',{ascending:false});if(r.error)return alert(r.error.message);const rows=(r.data||[]).map(m=>questionBankRows.find(x=>x.id===m.question_id)).filter(Boolean);$('qbEditor').innerHTML='<div class="panel"><h3>Trash / Restore</h3>'+ (rows.length?rows.map(x=>'<div class="content-item"><span>'+esc(x.question_text.replace(/<[^>]*>/g,' ').slice(0,140))+'</span><button class="btn" onclick="qbRestore(\''+x.id+'\')">Restore</button></div>').join(''):'<p>No deleted MCQs.</p>')+'</div>';}
+async function qbRestore(id){if(await qbMetaPatch(id,{deleted_at:null}))await loadQuestionBank();}
+
+async function qbReuseInTest(questionId){const source=questionBankRows.find(q=>q.id===questionId)||questionBankRows.find(q=>q.source_question_id===questionId);if(!source)return alert('Source MCQ not found.');const testsRes=await db.from('tests').select('id,title,subject').order('title');if(testsRes.error)return alert(testsRes.error.message);const choices=(testsRes.data||[]).filter(t=>t.id!==source.test_id);if(!choices.length)return alert('No other tests available.');const listing=choices.map((t,i)=>(i+1)+'. '+t.title+' ['+t.subject+']').join('\n');const pick=Number(prompt('Enter destination test number:\n'+listing));if(!Number.isInteger(pick)||pick<1||pick>choices.length)return;const target=choices[pick-1];const root=source.source_question_id||source.id;const exists=await db.from('questions').select('id').eq('test_id',target.id).eq('source_question_id',root).maybeSingle();if(exists.error)return alert(exists.error.message);if(exists.data)return alert('This MCQ is already linked to that test.');const r=await db.from('questions').insert({test_id:target.id,question_text:source.question_text,options:source.options,correct_option:source.correct_option,explanation:source.explanation,marks:source.marks,negative_marks:source.negative_marks,position:(await db.from('questions').select('id',{count:'exact',head:true}).eq('test_id',target.id)).count||1,source_question_id:root});if(r.error)return alert(r.error.message);await loadQuestionBank();alert('MCQ reused in '+target.title+'. Existing test questions and submitted results were not changed.');}
+async function qbShowUsage(id){const x=questionBankRows.find(q=>q.id===id);if(!x)return;const root=x.source_question_id||x.id;const ids=[root,...questionBankRows.filter(q=>(q.source_question_id||q.id)===root).map(q=>q.id)];const rows=questionBankRows.filter(q=>ids.includes(q.id));$('qbEditor').innerHTML='<div class="panel"><h3>Question Usage · '+rows.length+' test(s)</h3>'+rows.map(q=>'<div class="content-item"><span><b>'+esc(q.test.title||'Untitled test')+'</b><small>'+esc(q.test.subject||'')+' · '+esc(q.test_id)+'</small></span></div>').join('')+'<button class="btn primary" onclick="qbReuseInTest(\''+root+'\')">Reuse in another test</button></div>';}
+function qbExport(type){const rows=questionBankRows.filter(x=>!x.meta.deleted_at);if(type==='xlsx'&&window.XLSX){const data=rows.map(x=>({Question:x.question_text,Subject:x.meta.subject||x.test.subject||'',Test:x.test.title||'',Option_A:x.options?.[0]||'',Option_B:x.options?.[1]||'',Option_C:x.options?.[2]||'',Option_D:x.options?.[3]||'',Correct_Option:x.key.correct_option??'',Explanation:x.key.explanation||'',Marks:x.marks,Negative_Marks:x.negative_marks}));const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Question Bank');XLSX.writeFile(wb,'SNA-Question-Bank.xlsx');return;}const w=window.open('','_blank');if(!w)return alert('Allow pop-ups to export PDF.');w.document.write('<html><head><title>SNA Question Bank</title></head><body><h1>Saathi Nursing Academy · Question Bank</h1>'+rows.map((x,i)=>'<section><b>'+(i+1)+'. '+x.question_text+'</b><ol>'+((x.options)||[]).map(o=>'<li>'+o+'</li>').join('')+'</ol><p>Answer: '+(x.key.correct_option??'Not set')+'</p><p>'+ (x.key.explanation||'')+'</p></section>').join('')+'</body></html>');w.document.close();w.print();}
+async function qbShowImages(){const r=await db.from('question_bank_images').select('*').order('created_at',{ascending:false});if(r.error)return alert(r.error.message);const urls=await Promise.all((r.data||[]).map(async x=>({x,url:(await db.storage.from('question-bank-images').createSignedUrl(x.storage_path,3600)).data?.signedUrl})));$('qbEditor').innerHTML='<div class="panel"><h3>Image Library</h3><input type="file" id="qbImageFile" accept="image/png,image/jpeg,image/webp"><input id="qbImageAlt" placeholder="Image description"><button class="btn primary" onclick="qbUploadImage()">Upload Image</button><div class="qb-list" style="margin-top:12px">'+urls.map(v=>'<div class="qb-item"><img src="'+esc(v.url||'')+'" alt="'+esc(v.x.alt_text||'')+'" style="max-width:140px;max-height:100px;object-fit:contain"><p>'+esc(v.x.file_name)+'</p><button class="btn" onclick="qbDeleteImage('+v.x.id+')">Delete</button></div>').join('')+'</div></div>';}
+async function qbUploadImage(){const f=$('qbImageFile')?.files?.[0];if(!f)return alert('Choose an image.');if(f.size>10*1024*1024)return alert('Image must be 10 MB or smaller.');const path=Date.now()+'-'+f.name.replace(/[^a-z0-9._-]/gi,'_');const up=await db.storage.from('question-bank-images').upload(path,f,{contentType:f.type});if(up.error)return alert(up.error.message);const r=await db.from('question_bank_images').insert({file_name:f.name,storage_path:path,alt_text:$('qbImageAlt').value.trim()||null});if(r.error)return alert(r.error.message);await qbShowImages();}
+async function qbDeleteImage(id){const r=await db.from('question_bank_images').select('storage_path').eq('id',id).maybeSingle();if(r.error||!r.data)return alert(r.error?.message||'Image not found');await db.storage.from('question-bank-images').remove([r.data.storage_path]);const d=await db.from('question_bank_images').delete().eq('id',id);if(d.error)return alert(d.error.message);await qbShowImages();}
+async function qbShowReports(){const r=await db.from('question_reports').select('id,question_id,user_id,test_id,attempt_id,reason,details,status,created_at').order('created_at',{ascending:false}).limit(300);if(r.error)return alert(r.error.message);const ts=await db.from('tests').select('id,title');const tm=new Map((ts.data||[]).map(t=>[t.id,t.title]));$('qbEditor').innerHTML='<div class="panel"><h3>Student Question Reports</h3>'+(r.data||[]).map(x=>'<div class="content-item"><div><b>'+esc(x.reason)+'</b><small>Test: '+esc(tm.get(x.test_id)||'Unknown')+' · Question ID: '+esc(x.question_id)+' · Student: '+esc(x.user_id)+'<br>'+esc(x.details||'No details')+' · '+esc(x.status)+' · '+esc(new Date(x.created_at).toLocaleString())+'</small></div><select onchange="qbReportStatus('+x.id+',this.value)"><option '+(x.status==='open'?'selected':'')+' value="open">Open</option><option '+(x.status==='reviewing'?'selected':'')+' value="reviewing">Reviewing</option><option '+(x.status==='resolved'?'selected':'')+' value="resolved">Resolved</option><option '+(x.status==='dismissed'?'selected':'')+' value="dismissed">Dismissed</option></select></div>').join('')+'</div>';}
+async function qbReportStatus(id,status){const r=await db.from('question_reports').update({status}).eq('id',id);if(r.error)alert(r.error.message);}
+async function qbShowVersions(id){const r=await db.from('question_bank_versions').select('*').eq('question_id',id).order('changed_at',{ascending:false}).limit(30);if(r.error)return alert(r.error.message);$('qbEditor').innerHTML='<div class="panel"><h3>Version History</h3>'+(r.data||[]).map(v=>'<div class="content-item"><span>'+esc(new Date(v.changed_at).toLocaleString())+'</span><button class="btn" onclick="qbRestoreVersion('+v.id+')">Restore</button></div>').join('')+'</div>';}
+async function qbRestoreVersion(id){const r=await db.from('question_bank_versions').select('*').eq('id',id).maybeSingle();if(r.error||!r.data)return alert(r.error?.message||'Version not found');const v=r.data.snapshot;const q=await db.from('questions').update({question_text:v.question_text,options:v.options,correct_option:v.correct_option,explanation:v.explanation,marks:v.marks,negative_marks:v.negative_marks,position:v.position}).eq('id',r.data.question_id);if(q.error)return alert(q.error.message);const m=v.meta||{};await db.from('question_bank_meta').upsert({question_id:r.data.question_id,subject:m.subject||null,topic:m.topic||null,difficulty:m.difficulty||'medium',is_bookmarked:!!m.is_bookmarked,deleted_at:m.deleted_at||null});await loadQuestionBank();}
+function qbFindDuplicates(){const m=new Map();for(const x of questionBankRows){const k=String(x.question_text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(x);}}const d=[...m.values()].filter(a=>a.length>1);$('qbEditor').innerHTML='<div class="notice">'+d.length+' duplicate group(s) found. Nothing was deleted automatically.</div>'+d.map(a=>'<p>'+esc(a[0].question_text.replace(/<[^>]*>/g,' ').slice(0,140))+' · '+a.length+' copies</p>').join('');}
+function qbHistory(){try{return JSON.parse(localStorage.getItem('sna_qb_import_history')||'[]')}catch(e){return []}}
+function qbToggleImport(){$('qbImportPanel').innerHTML='<div class="content-form"><h3 class="wide">Import MCQs</h3><select id="qbImportTest" class="wide"></select><input id="qbImportFile" class="wide" type="file" accept=".csv,.xlsx,.xls"><p class="wide">Required headers: question, option_1, option_2, option_3, option_4, answer. Optional: explanation, marks, negative_marks.</p><button class="btn primary" onclick="qbRunImport()">Import file</button><div id="qbImportStatus" class="wide"></div></div>';db.from('tests').select('id,title').order('created_at',{ascending:false}).then(r=>{if(!r.error)$('qbImportTest').innerHTML=(r.data||[]).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('')});}
+function qbCsvRows(t){const out=[];let row=[],v='',q=false;for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1];if(c==='"'&&q&&n==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&n==='\n')i++;row.push(v);if(row.some(x=>x.trim()))out.push(row);row=[];v=''}else v+=c}row.push(v);if(row.some(x=>x.trim()))out.push(row);return out;}
+async function qbRunImport(){const file=$('qbImportFile').files[0],testId=$('qbImportTest').value;if(!file||!testId)return alert('Select file and target test.');let rows=[];try{if(/\.csv$/i.test(file.name)){const all=qbCsvRows(await file.text()),headers=all.shift().map(x=>x.trim().toLowerCase());rows=all.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]||''])))}else if(window.XLSX){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''})}else throw Error('Excel import library unavailable.');let saved=0,errors=[];const seen=new Set(questionBankRows.map(x=>String(x.question_text).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().toLowerCase()));const batch=[];rows.forEach((r,i)=>{const get=(k)=>r[k]??r[k.toUpperCase()]??'';const text=String(get('question')||get('question_text')).trim(),options=[1,2,3,4].map(n=>String(get('option_'+n)||get('Option '+n)).trim()),ans=String(get('answer')).trim().toUpperCase(),correct=/^[A-D]$/.test(ans)?ans.charCodeAt(0)-65:/^[1-4]$/.test(ans)?Number(ans)-1:-1,key=text.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();if(!key||options.some(x=>!x)||correct<0){errors.push('Row '+(i+2)+': missing question/options/answer');return}if(seen.has(key)){errors.push('Row '+(i+2)+': duplicate question');return}seen.add(key);batch.push({test_id:testId,question_text:text,options,correct_option:correct,explanation:get('explanation')||null,marks:Number(get('marks')||1),negative_marks:Number(get('negative_marks')||0),position:questionBankRows.length+i+1})});for(let i=0;i<batch.length;i+=100){const r=await db.from('questions').insert(batch.slice(i,i+100));if(r.error)errors.push(r.error.message);else saved+=batch.slice(i,i+100).length}const h=qbHistory();h.unshift({file:file.name,saved,errors,at:new Date().toISOString()});localStorage.setItem('sna_qb_import_history',JSON.stringify(h.slice(0,60)));$('qbImportStatus').innerHTML='<div class="notice">'+saved+' saved; '+errors.length+' issue(s).'+errors.slice(0,20).map(esc).join('<br>')+'</div>';await loadQuestionBank()}catch(e){$('qbImportStatus').innerHTML='<div class="error">'+esc(e.message)+'</div>';}}
+function qbShowHistory(){const h=qbHistory();$('qbEditor').innerHTML='<div class="notice"><b>Import history · This browser</b><br>'+(h.length?h.map(x=>esc(new Date(x.at).toLocaleString())+' · '+x.file+' · '+x.saved+' saved · '+x.errors.length+' issue(s)'+(x.errors.length?'<br>'+x.errors.slice(0,10).map(esc).join('<br>'):'')).join('<hr>'):'No import history yet.')+'</div>';}
+
+
+let courseRows=[],courseStatusFilter="all",courseCategoryFilter="all",courseEditId=null,courseBannerObjectUrl=null;
+function slugifyCourse(value){return String(value||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70);}
+function safeFileName(value){return String(value||"file").toLowerCase().replace(/[^a-z0-9._-]+/g,"-").replace(/-+/g,"-").slice(-90);}
+
+async function loadCourses(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Course Management</h2><p>Add course details, banner image, chapters and all learning content in one place.</p></div><span class="welcome-tag">COURSE BUILDER</span></div><div class="grid course-stats" id="courseStats"><div class="loading">Loading course summary…</div></div><section class="panel"><div class="panel-head"><div><h2 id="courseFormHeading">Add New Course</h2><p class="panel-sub">Complete course details, upload its banner and build the content list below.</p></div><button class="btn" id="courseCancelBtn" style="display:none" onclick="resetCourseForm()">Cancel edit</button></div><div id="courseMessage"></div><form id="courseForm" class="course-form" onsubmit="event.preventDefault();saveCourse(false)"><div class="course-field"><label for="courseTitle">Course Name *</label><input id="courseTitle" oninput="updateStudentCoursePreview()" required maxlength="120" placeholder="e.g. NORCET Complete Course"></div><div class="course-field"><label for="courseCategory">Category *</label><input id="courseCategory" oninput="updateStudentCoursePreview()" required maxlength="80" list="courseCategories" placeholder="Choose or type category"><datalist id="courseCategories"><option value="NORCET"><option value="Nursing Officer"><option value="Rajasthan CHO"><option value="Bihar CHO"><option value="RRB Nursing"><option value="Revision"><option value="Free"></datalist></div><div class="course-field"><label for="coursePrice">Course Price (₹) *</label><input id="coursePrice" oninput="updateStudentCoursePreview()" type="number" min="0" step="1" required value="0" placeholder="0"></div><div class="course-field"><label for="courseOriginalPrice">Original Price (₹)</label><input id="courseOriginalPrice" oninput="updateStudentCoursePreview()" type="number" min="0" step="1" placeholder="Optional"></div><div class="course-field full"><label for="courseDescription">Course Description</label><textarea id="courseDescription" oninput="updateStudentCoursePreview()" maxlength="2000" placeholder="What will students learn in this course?"></textarea></div><div class="course-field full"><label for="courseBanner">Course Banner Image</label><input id="courseBanner" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewCourseBanner()"><div class="course-hint">JPG, PNG or WebP · Maximum 5 MB</div><div id="courseBannerPreviewWrap"></div></div><div class="course-field full"><label>Student Panel Preview</label><div id="studentCoursePreview" class="course-preview-card"><div class="course-preview-body"><b>Course title will appear here</b><p class="panel-sub">Banner, title, category and price will match the student course card.</p><strong style="color:#245bb0">₹0</strong></div></div><div class="course-hint">This preview uses the same banner-first card format students see in Test Series.</div></div><div class="course-field full"><div class="course-hint">Course URL slug is generated automatically. Save the course first, then add chapters, PDFs, videos, notes and tests in the Course Content section.</div></div><div class="course-form-actions"><button class="btn primary" type="submit">Save as Draft</button><button class="btn" type="button" onclick="saveCourse(true)">Save &amp; Publish</button><button class="btn" type="button" onclick="resetCourseForm()">Clear</button></div></form><div id="courseBuilder" class="course-builder" style="display:none"></div></section><section class="panel"><div class="panel-head"><div><h2>Course List</h2><p class="panel-sub">Search, filter, edit and change course visibility.</p></div><div class="course-toolbar"><input id="courseSearch" class="search" placeholder="Search courses…" oninput="renderCourses()"><select id="courseCategoryFilter" class="search" style="min-width:150px" onchange="renderCourses()"><option value="all">All categories</option></select><button class="course-filter active" data-course-status="all" onclick="setCourseStatus(&quot;all&quot;)">All</button><button class="course-filter" data-course-status="published" onclick="setCourseStatus(&quot;published&quot;)">Published</button><button class="course-filter" data-course-status="draft" onclick="setCourseStatus(&quot;draft&quot;)">Draft</button></div></div><div id="courseTable" class="loading">Loading courses…</div></section>';
+ const r=await db.from("courses").select("id,slug,title,description,category,price_inr,original_price_inr,discount_percent,is_published,banner_url,created_at").neq("slug","daily-live-test").order("created_at",{ascending:false}).limit(500);
+ if(r.error){$("courseStats").innerHTML='<div class="error">'+esc(r.error.message)+'</div>'; $("courseTable").innerHTML="";return;}
+ courseRows=r.data||[];
+ const ids=courseRows.map(x=>x.id);
+ if(ids.length){
+  const ch=await db.from("course_chapters").select("id,course_id").in("course_id",ids);
+  if(!ch.error){
+   const chapters=ch.data||[],chapterIds=chapters.map(x=>x.id),counts={};
+   chapters.forEach(x=>{counts[x.course_id]=counts[x.course_id]||{chapters:0,contents:0};counts[x.course_id].chapters++;});
+   if(chapterIds.length){
+    const cc=await db.from("course_contents").select("id,chapter_id").in("chapter_id",chapterIds);
+    if(!cc.error){const chapterCourse={};chapters.forEach(x=>chapterCourse[x.id]=x.course_id);(cc.data||[]).forEach(x=>{const cid=chapterCourse[x.chapter_id];if(cid&&counts[cid])counts[cid].contents++;});}
+   }
+   courseRows=courseRows.map(x=>({...x,chapter_count:counts[x.id]?.chapters||0,content_count:counts[x.id]?.contents||0}));
+  }
+ }
+ renderCourseStats();renderCourses();
+}
+function renderCourseStats(){
+ const published=courseRows.filter(x=>x.is_published).length,drafts=courseRows.length-published,free=courseRows.filter(x=>Number(x.price_inr)===0).length;
+ $("courseStats").innerHTML=statCard("Total Courses",courseRows.length,"▣","All course records")+statCard("Published",published,"✓","Visible to students")+statCard("Draft",drafts,"✎","Not visible to students")+statCard("Free Courses",free,"★","Price set to ₹0");
+ const categorySelect=$("courseCategoryFilter");if(categorySelect){const previous=categorySelect.value;categorySelect.innerHTML='<option value="all">All categories</option>'+[...new Set(courseRows.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");categorySelect.value=[...categorySelect.options].some(o=>o.value===previous)?previous:"all";}
+}
+function setCourseStatus(value){courseStatusFilter=value;document.querySelectorAll("[data-course-status]").forEach(b=>b.classList.toggle("active",b.dataset.courseStatus===value));renderCourses();}
+function renderCourses(){
+ if(!$("courseTable"))return;
+ const q=($("courseSearch")?.value||"").trim().toLowerCase(),selectedCategory=$("courseCategoryFilter")?.value||"all";
+ const rows=courseRows.filter(x=>(selectedCategory==="all"||x.category===selectedCategory)&&(courseStatusFilter==="all"||(courseStatusFilter==="published"&&x.is_published)||(courseStatusFilter==="draft"&&!x.is_published))&&[x.title,x.slug,x.category,x.description].join(" ").toLowerCase().includes(q));
+ if(!rows.length){$("courseTable").innerHTML='<div class="empty"><strong>No matching courses</strong>Try another search or add a new course above.</div>';return;}
+ $("courseTable").innerHTML='<div class="table-wrap"><table style="min-width:820px"><thead><tr><th>COURSE</th><th>CATEGORY</th><th>PRICE</th><th>ORIGINAL PRICE</th><th>STATUS</th><th>CONTENT</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.title)+'</b><div style="font-size:10px;color:#8491a4;margin-top:4px">'+esc(x.slug)+'</div></td><td>'+esc(x.category)+'</td><td>₹'+esc(x.price_inr)+'</td><td>'+(x.original_price_inr==null?"—":"₹"+esc(x.original_price_inr))+'</td><td><span class="pill '+(x.is_published?"live":"draft")+'">'+(x.is_published?"Published":"Draft")+'</span></td><td>'+(x.banner_url?'<span class="pill live">Banner ✓</span> ':'<span class="pill draft">No banner</span> ')+'<span class="pill neutral">'+(x.chapter_count||0)+' chapters · '+(x.content_count||0)+' items</span></td><td><div class="course-row-actions"><button onclick="editCourse(\''+esc(x.id)+'\')">Edit / Content</button><button onclick="toggleCoursePublish(\''+esc(x.id)+'\')">'+(x.is_published?"Unpublish":"Publish")+'</button><button class="danger" onclick="deleteCourse(\''+esc(x.id)+'\')">Delete</button></div></td></tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' of '+courseRows.length+' course(s).</div>';
+}
+function updateStudentCoursePreview(){
+ const box=$("studentCoursePreview");if(!box)return;
+ const title=$("courseTitle")?.value.trim()||"Course title",category=$("courseCategory")?.value.trim()||"Course category";
+ const price=Number($("coursePrice")?.value||0),original=Number($("courseOriginalPrice")?.value||0);
+ const description=$("courseDescription")?.value.trim()||"Course description will appear on the course details page.";
+ const current=courseEditId?courseRows.find(x=>x.id===courseEditId):null;
+ const banner=courseBannerObjectUrl||(current?.banner_url||"");
+ const priceHtml=price===0?'<span class="nor-final-price">FREE</span>':(original>price?'<span class="nor-old-price">₹'+original.toLocaleString("en-IN")+'</span>':"")+'<span class="nor-final-price">₹'+price.toLocaleString("en-IN")+'</span>';
+ box.innerHTML=(banner?'<img src="'+esc(banner)+'" alt="Student course banner">':'<div class="course-art"><h3>'+esc(title)+'</h3></div>')+'<div class="course-preview-body"><b>'+esc(title)+'</b><p class="panel-sub">'+esc(description)+'</p><div class="nor-price-panel"><div class="nor-validity">'+esc(category)+'</div><div class="nor-price-line">'+priceHtml+'</div></div><div style="display:flex;gap:8px;margin-top:10px"><span class="btn">Explore</span><span class="btn primary">Buy Now</span></div></div>';
+}
+function previewCourseBanner(){
+ const file=$("courseBanner")?.files?.[0],wrap=$("courseBannerPreviewWrap");if(!wrap)return;
+ if(courseBannerObjectUrl)URL.revokeObjectURL(courseBannerObjectUrl);
+ courseBannerObjectUrl=null;
+ if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){wrap.innerHTML='<div class="error">Choose JPG, PNG or WebP under 5 MB.</div>';$("courseBanner").value="";return;}courseBannerObjectUrl=URL.createObjectURL(file);wrap.innerHTML='<img class="banner-preview" src="'+courseBannerObjectUrl+'" alt="Selected course banner">';}
+ else wrap.innerHTML="";
+ updateStudentCoursePreview();
+}
+function resetCourseForm(){
+ courseEditId=null;$("courseForm").reset();$("coursePrice").value="0";$("courseFormHeading").textContent="Add New Course";$("courseCancelBtn").style.display="none";$("courseMessage").innerHTML="";$("courseBuilder").style.display="none";$("courseBuilder").innerHTML="";$("courseBannerPreviewWrap").innerHTML="";
+ if(courseBannerObjectUrl){URL.revokeObjectURL(courseBannerObjectUrl);courseBannerObjectUrl=null;}
+ updateStudentCoursePreview();
+}
+async function editCourse(id){
+ const x=courseRows.find(row=>row.id===id);if(!x)return;if(courseBannerObjectUrl){URL.revokeObjectURL(courseBannerObjectUrl);courseBannerObjectUrl=null;}courseEditId=id;
+ $("courseTitle").value=x.title||"";$("courseCategory").value=x.category||"";$("coursePrice").value=x.price_inr??0;$("courseOriginalPrice").value=x.original_price_inr??"";$("courseDescription").value=x.description||"";$("courseBanner").value="";
+ $("courseBannerPreviewWrap").innerHTML=x.banner_url?'<img class="banner-preview" src="'+esc(x.banner_url)+'" alt="Current course banner">':'<div class="course-hint">No banner uploaded yet.</div>';
+ $("courseFormHeading").textContent="Edit Course";$("courseCancelBtn").style.display="inline-flex";updateStudentCoursePreview();$("courseMessage").innerHTML='<div class="notice">Editing: '+esc(x.title)+'. Save changes above, then manage its chapters and content below.</div>';
+ $("courseForm").scrollIntoView({behavior:"smooth",block:"center"});await loadCourseBuilder(id);
+}
+async function saveCourse(publishNow){
+ const title=$("courseTitle").value.trim(),category=$("courseCategory").value.trim(),price=Number($("coursePrice").value),originalRaw=$("courseOriginalPrice").value.trim(),original=originalRaw===""?null:Number(originalRaw),description=$("courseDescription").value.trim(),bannerFile=$("courseBanner").files?.[0]||null;
+ if(!title||!category||!Number.isInteger(price)||price<0||(original!==null&&(!Number.isInteger(original)||original<0))){$("courseMessage").innerHTML='<div class="error">Please enter a valid course name, category and non-negative whole-number prices.</div>';return;}
+ if(bannerFile&&(!["image/jpeg","image/png","image/webp"].includes(bannerFile.type)||bannerFile.size>5*1024*1024)){$("courseMessage").innerHTML='<div class="error">Banner must be JPG, PNG or WebP under 5 MB.</div>';return;}
+ const existing=courseEditId?courseRows.find(x=>x.id===courseEditId):null;
+ const payload={title,category,price_inr:price,original_price_inr:original,discount_percent:original&&original>0?Math.max(0,Math.round((original-price)/original*100)):0,description:description||null,is_published:publishNow?true:(existing?existing.is_published:false)};
+ if(!existing){payload.slug=slugifyCourse(title);if(!payload.slug){$("courseMessage").innerHTML='<div class="error">Please use a course name with letters or numbers.</div>';return;}}
+ const buttons=$("courseForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("courseMessage").innerHTML='<div class="loading">Saving course securely…</div>';
+ let result=existing?await db.from("courses").update(payload).eq("id",existing.id).select("id").maybeSingle():await db.from("courses").insert(payload).select("id").maybeSingle();
+ if(result.error||!result.data){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">'+esc(result.error?.message||"No course was changed. Refresh and verify admin access.")+(result.error?.code==="23505"?" · This course URL slug already exists.":"")+'</div>';return;}
+ const savedId=result.data.id;
+ if(bannerFile){
+  const ext=bannerFile.name.split(".").pop().toLowerCase(),path=savedId+"/"+Date.now()+"."+safeFileName(ext);
+  const up=await db.storage.from("course-banners").upload(path,bannerFile,{contentType:bannerFile.type,upsert:false});
+  if(up.error){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">Course saved, but banner upload failed: '+esc(up.error.message)+'. Edit the course and retry the banner.</div>';return;}
+  const pub=db.storage.from("course-banners").getPublicUrl(path);
+  const upd=await db.from("courses").update({banner_url:pub.data.publicUrl}).eq("id",savedId).select("id").maybeSingle();
+  if(upd.error){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">Banner uploaded but course image link could not be saved: '+esc(upd.error.message)+'</div>';return;}
+ }
+ buttons.forEach(b=>b.disabled=false);await loadCourses();await editCourse(savedId);
+ $("courseMessage").innerHTML='<div class="notice">Course saved. Now add its chapters, PDFs, video links, notes and tests in the Course Content section.</div>';
+}
+async function loadCourseBuilder(courseId){
+ const builder=$("courseBuilder");if(!builder)return;builder.style.display="block";builder.innerHTML='<div class="loading">Loading chapters and content…</div>';
+ const cr=await db.from("course_chapters").select("id,title,description,sort_order,is_published").eq("course_id",courseId).order("sort_order",{ascending:true});
+ if(cr.error){builder.innerHTML='<div class="error">Could not load course chapters: '+esc(cr.error.message)+'</div>';return;}
+ const chapters=cr.data||[],ids=chapters.map(x=>x.id);let contents=[];
+ if(ids.length){const rr=await db.from("course_contents").select("id,chapter_id,title,content_type,file_path,external_url,sort_order,is_preview").in("chapter_id",ids).order("sort_order",{ascending:true});if(rr.error){builder.innerHTML='<div class="error">Could not load course content: '+esc(rr.error.message)+'</div>';return;}contents=rr.data||[];}
+ const course=courseRows.find(x=>x.id===courseId);
+ let html='<div class="course-builder-head"><div><h3>Course Content List</h3><p class="panel-sub">Add chapters and put PDFs, video links, notes or practice tests inside each chapter.</p></div><span class="pill live">'+chapters.length+' Chapters</span></div>';
+ html+='<div class="course-preview-card">'+(course?.banner_url?'<img src="'+esc(course.banner_url)+'" alt="Course banner">':'')+'<div class="course-preview-body"><b>'+esc(course?.title||"Course Preview")+'</b><p class="panel-sub">'+esc(course?.description||"No course description added yet.")+'</p><strong style="color:#245bb0">₹'+esc(course?.price_inr??0)+'</strong></div></div>';
+ html+='<div class="course-field"><label for="newChapterTitle">Add Chapter / Module</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newChapterTitle" maxlength="140" placeholder="e.g. Fundamentals of Nursing" style="flex:1;min-width:180px;border:1px solid #d9e1ed;border-radius:9px;padding:10px;font:inherit;font-size:12px"><button class="btn primary" type="button" onclick="addCourseChapter(\''+courseId+'\')">+ Add Chapter</button></div></div>';
+ if(!chapters.length)html+='<div class="empty"><strong>No chapters added yet</strong>Add the first chapter above. Course content will be arranged chapter-wise.</div>';
+ chapters.forEach((ch,index)=>{
+  const items=contents.filter(c=>c.chapter_id===ch.id);
+  html+='<div class="chapter-card"><div class="chapter-top"><div><div class="chapter-title">'+(index+1)+'. '+esc(ch.title)+'</div><div class="course-hint">'+items.length+' content item(s)</div></div><div class="course-row-actions"><button type="button" onclick="toggleContentForm(\''+ch.id+'\')">+ Add Content</button><button class="danger" type="button" onclick="deleteCourseChapter(\''+ch.id+'\',\''+courseId+'\')">Delete Chapter</button></div></div>';
+  if(items.length){items.forEach(it=>{const src=it.file_path?"Private file uploaded":it.external_url||"No source";html+='<div class="content-item"><div><b>'+esc(it.title)+'</b><small>'+esc(it.content_type.toUpperCase())+' · '+esc(src)+'</small></div><button class="course-filter" type="button" onclick="deleteCourseContent(\''+it.id+'\',\''+courseId+'\')">Remove</button></div>';});}
+  else html+='<div class="course-hint" style="margin-top:10px">No content in this chapter yet.</div>';
+  html+='<div id="contentForm-'+ch.id+'" class="content-form" style="display:none"><input id="contentTitle-'+ch.id+'" class="wide" maxlength="140" placeholder="Content title"><select id="contentType-'+ch.id+'" onchange="updateContentSource(\''+ch.id+'\')"><option value="pdf">PDF</option><option value="notes">Notes file</option><option value="video">Video link</option><option value="test">Practice test link</option></select><input id="contentFile-'+ch.id+'" type="file" accept=".pdf,.txt"><input id="contentUrl-'+ch.id+'" type="url" placeholder="Paste video / test URL" style="display:none"><label class="wide" style="display:flex;align-items:center;gap:7px;font-size:11px"><input id="contentPreview-'+ch.id+'" type="checkbox" style="width:auto"> Free preview item</label><div class="wide" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" onclick="saveChapterContent(\''+ch.id+'\',\''+courseId+'\')">Save Content</button><button class="btn" type="button" onclick="toggleContentForm(\''+ch.id+'\')">Cancel</button></div></div></div>';
+ });
+ builder.innerHTML=html;
+}
+function toggleContentForm(chapterId){const el=$("contentForm-"+chapterId);if(el)el.style.display=el.style.display==="none"?"grid":"none";}
+function updateContentSource(chapterId){const type=$("contentType-"+chapterId)?.value,file=$("contentFile-"+chapterId),url=$("contentUrl-"+chapterId);if(!file||!url)return;const isLink=type==="video"||type==="test";file.style.display=isLink?"none":"block";url.style.display=isLink?"block":"none";file.required=!isLink;url.required=isLink;}
+async function addCourseChapter(courseId){
+ const title=$("newChapterTitle")?.value.trim();if(!title){alert("Enter a chapter name first.");return;}
+ const count=await db.from("course_chapters").select("id",{count:"exact",head:true}).eq("course_id",courseId);
+ const r=await db.from("course_chapters").insert({course_id:courseId,title,sort_order:count.count||0}).select("id").maybeSingle();
+ if(r.error){alert("Could not add chapter: "+r.error.message);return;}await loadCourseBuilder(courseId);
+}
+async function saveChapterContent(chapterId,courseId){
+ const title=$("contentTitle-"+chapterId)?.value.trim(),type=$("contentType-"+chapterId)?.value,file=$("contentFile-"+chapterId)?.files?.[0]||null,url=$("contentUrl-"+chapterId)?.value.trim()||"",isLink=type==="video"||type==="test";
+ if(!title){alert("Enter a content title.");return;}if(isLink&&!url){alert("Paste the video or test link.");return;}if(!isLink&&!file){alert("Choose a PDF or notes file.");return;}
+ if(file&&file.size>50*1024*1024){alert("File size must be 50 MB or less.");return;}
+ if(!isLink){const validPdf=type==="pdf"&&file.type==="application/pdf",validNotes=type==="notes"&&["application/pdf","text/plain"].includes(file.type);if(!validPdf&&!validNotes){alert(type==="pdf"?"Please select a PDF file.":"Notes must be a PDF or plain text file.");return;}}
+ let filePath=null;
+ if(!isLink){const ext=file.name.split(".").pop().toLowerCase(),path=courseId+"/"+chapterId+"/"+Date.now()+"-"+safeFileName(file.name);const up=await db.storage.from("course-content").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(up.error){alert("File upload failed: "+up.error.message);return;}filePath=up.data.path;}
+ const r=await db.from("course_contents").insert({chapter_id:chapterId,title,content_type:type,file_path:filePath,external_url:isLink?url:null,sort_order:Date.now(),is_preview:$("contentPreview-"+chapterId).checked}).select("id").maybeSingle();
+ if(r.error){if(filePath)await db.storage.from("course-content").remove([filePath]);alert("Could not save content: "+r.error.message);return;}
+ await loadCourseBuilder(courseId);
+}
+async function deleteCourseContent(contentId,courseId){
+ if(!confirm("Remove this course content item?"))return;
+ const x=await db.from("course_contents").select("id,file_path").eq("id",contentId).maybeSingle();if(x.error){alert(x.error.message);return;}
+ const r=await db.from("course_contents").delete().eq("id",contentId);if(r.error){alert("Could not remove content: "+r.error.message);return;}
+ if(x.data?.file_path)await db.storage.from("course-content").remove([x.data.file_path]);
+ await loadCourseBuilder(courseId);
+}
+async function deleteCourseChapter(chapterId,courseId){
+ if(!confirm("Delete this chapter and all its content records? Uploaded files may need cleanup from Storage."))return;
+ const r=await db.from("course_chapters").delete().eq("id",chapterId);if(r.error){alert("Could not delete chapter: "+r.error.message);return;}await loadCourseBuilder(courseId);
+}
+async function toggleCoursePublish(id){
+ const x=courseRows.find(row=>row.id===id);if(!x)return;const next=!x.is_published;
+ if(!confirm((next?"Publish":"Unpublish")+" “"+x.title+"”?"))return;
+ const r=await db.from("courses").update({is_published:next}).eq("id",id).select("id").maybeSingle();
+ if(r.error){alert("Could not update course: "+r.error.message);return;}if(!r.data){alert("No course was changed. Refresh and verify admin access.");return;}await loadCourses();
+}
+async function deleteCourse(id){
+ const x=courseRows.find(row=>row.id===id);if(!x)return;
+ if(!confirm("Permanently delete “"+x.title+"”? This cannot be undone."))return;
+ const r=await db.from("courses").delete().eq("id",id).select("id").maybeSingle();
+ if(r.error){alert("Could not delete course: "+r.error.message);return;}if(!r.data){alert("No course was deleted. It may be linked to another record or access may have changed.");return;}
+ if(courseEditId===id)resetCourseForm();await loadCourses();
+}
+
+async function loadStudents(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Student Management</h2><p>Registered learner profiles, contact details and learning activity.</p></div><span class="welcome-tag">LIVE DATABASE</span></div><div class="grid student-stats" id="studentStats"><div class="loading">Loading student records…</div></div><section class="panel"><div class="panel-head"><div><h2>All Students</h2><p class="panel-sub">Search by name, state or WhatsApp number.</p></div><div class="student-tools"><input id="studentSearch" class="search" placeholder="Search students…" oninput="filterStudents()"><button class="filter-btn active" data-filter="all" onclick="setStudentFilter(\'all\')">All</button><button class="filter-btn" data-filter="whatsapp" onclick="setStudentFilter(\'whatsapp\')">Has WhatsApp</button><button class="filter-btn" data-filter="incomplete" onclick="setStudentFilter(\'incomplete\')">Profile incomplete</button><button class="filter-btn" onclick="toggleStudentSort()">↕ Newest</button></div></div><div id="studentTable" class="loading">Loading records…</div></section><div id="studentDetail"></div><div class="notice">Student contact and profile details are read from the existing profiles table. Email addresses and account block/activate controls are not exposed here because the current frontend has no secure Auth Admin service for those actions.</div>';
+ const r=await db.from("profiles").select("id,full_name,date_of_birth,state,whatsapp_number,nursing_qualification,created_at,updated_at").order("created_at",{ascending:false}).limit(500);
+ if(r.error){$("studentStats").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';$("studentTable").innerHTML="";return;}
+ studentRows=r.data||[];
+ const cutoff=Date.now()-7*24*60*60*1000;
+ const newCount=studentRows.filter(x=>x.created_at&&new Date(x.created_at).getTime()>=cutoff).length;
+ const waCount=studentRows.filter(x=>(x.whatsapp_number||"").trim()).length;
+ const incomplete=studentRows.filter(x=>!x.date_of_birth||!x.state||!x.nursing_qualification||!x.whatsapp_number).length;
+ $("studentStats").innerHTML=statCard("Total Students",studentRows.length,"♙","Registered profiles")+statCard("New · 7 Days",newCount,"✦","Recent registrations")+statCard("WhatsApp Available",waCount,"◉","Contact numbers saved")+statCard("Profile Incomplete",incomplete,"!","Missing one or more details");
+ renderStudents();
+}
+function setStudentFilter(value){studentFilter=value;document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===value));renderStudents();}
+function toggleStudentSort(){studentSort=studentSort==="newest"?"oldest":"newest";const b=document.querySelector(".student-tools button:last-child");if(b)b.textContent=studentSort==="newest"?"↕ Newest":"↕ Oldest";renderStudents();}
+function filterStudents(){renderStudents();}
+function renderStudents(){
+ const q=($("studentSearch")?.value||"").trim().toLowerCase();
+ let rows=studentRows.filter(x=>{
+  const hay=[x.full_name,x.state,x.whatsapp_number,x.nursing_qualification,x.id].join(" ").toLowerCase();
+  if(q&&!hay.includes(q))return false;
+  if(studentFilter==="whatsapp"&&!(x.whatsapp_number||"").trim())return false;
+  if(studentFilter==="incomplete"&&(x.date_of_birth&&x.state&&x.nursing_qualification&&x.whatsapp_number))return false;
+  return true;
+ });
+ rows.sort((a,b)=>studentSort==="newest"?new Date(b.created_at)-new Date(a.created_at):new Date(a.created_at)-new Date(b.created_at));
+ if(!rows.length){$("studentTable").innerHTML='<div class="empty"><strong>No matching students</strong>Try another search or filter.</div>';return;}
+ $("studentTable").innerHTML='<div class="table-wrap"><table style="min-width:720px"><thead><tr><th>STUDENT</th><th>WHATSAPP</th><th>STATE</th><th>QUALIFICATION</th><th>REGISTERED</th><th>ACTION</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><b>'+esc(x.full_name||"Unnamed student")+'</b><div style="font-size:10px;color:#8491a4;margin-top:4px">'+esc(x.id).slice(0,8)+'…</div></td><td>'+esc(x.whatsapp_number||"—")+'</td><td>'+esc(x.state||"—")+'</td><td>'+esc(x.nursing_qualification||"—")+'</td><td>'+esc(x.created_at?new Date(x.created_at).toLocaleDateString():"—")+'</td><td><div class="student-actions"><button onclick="viewStudent(\''+esc(x.id)+'\')">View Profile</button></div></td></tr>').join("")+'</tbody></table></div><div class="panel-sub" style="margin-top:12px">Showing '+rows.length+' of '+studentRows.length+' profile(s), maximum 500.</div>';
+}
+async function viewStudent(id){
+ const x=studentRows.find(p=>p.id===id);if(!x)return;
+ $("studentDetail").innerHTML='<section class="panel"><div class="loading">Loading student learning history…</div></section>';
+ const [enr,attempts]=await Promise.all([
+  db.from("enrollments").select("id,course_id,status,access_type,enrolled_at,validity_days,courses(title,category)").eq("user_id",id).order("enrolled_at",{ascending:false}).limit(50),
+  db.from("test_attempts").select("id,score,status,submitted_at,tests(title,subject)").eq("user_id",id).order("started_at",{ascending:false}).limit(50)
+ ]);
+ const courseIds=[...new Set((enr.data||[]).map(e=>e.course_id).filter(Boolean))];
+ let chapterRows=[],contentRows=[];
+ if(courseIds.length){
+  const cr=await db.from("course_chapters").select("id,course_id,title,is_published").in("course_id",courseIds).order("sort_order");
+  if(!cr.error){chapterRows=cr.data||[];const chapterIds=chapterRows.map(c=>c.id);if(chapterIds.length){const rr=await db.from("course_contents").select("id,chapter_id,title,content_type,is_preview").in("chapter_id",chapterIds).order("sort_order");if(!rr.error)contentRows=rr.data||[];}}
+ }
+ const detail=(label,value)=>'<div class="detail-item"><small>'+label+'</small><b>'+esc(value||"Not provided")+'</b></div>';
+ const courseRows=enr.error?'<tr><td colspan="4">Course history unavailable: '+esc(enr.error.message)+'</td></tr>':(enr.data||[]).map(a=>'<tr><td><b>'+esc(a.courses?.title||"Course")+'</b></td><td>'+esc(a.access_type||"—")+'</td><td>'+esc(a.status||"—")+'</td><td>'+(a.status==="active"?'<button class="filter-btn" onclick="cancelStudentEnrollment(&quot;'+a.id+'&quot;,&quot;'+id+'&quot;)">Revoke</button>':"—")+'</td></tr>').join("")||'<tr><td colspan="4">No course enrollments yet.</td></tr>';
+ const attemptRows=attempts.error?'<tr><td colspan="4">Test history unavailable: '+esc(attempts.error.message)+'</td></tr>':(attempts.data||[]).map(a=>'<tr><td><b>'+esc(a.tests?.title||"Test")+'</b></td><td>'+esc(a.score??"—")+'</td><td>'+esc(a.status||"—")+'</td><td>'+esc(a.submitted_at?new Date(a.submitted_at).toLocaleDateString():"Not submitted")+'</td></tr>').join("")||'<tr><td colspan="4">No test attempts yet.</td></tr>';
+ const learningRows=courseIds.map(cid=>{
+  const enrollment=(enr.data||[]).find(e=>e.course_id===cid);
+  const courseName=enrollment?.courses?.title||"Course";
+  const expiry=enrollment?new Date(new Date(enrollment.enrolled_at).getTime()+Number(enrollment.validity_days||0)*86400000):null;
+  const active=enrollment?.status==="active"&&expiry&&expiry>Date.now();
+  const chapters=chapterRows.filter(c=>c.course_id===cid);
+  const lines=chapters.map(ch=>{
+   const items=contentRows.filter(c=>c.chapter_id===ch.id);
+   return '<div style="margin:7px 0 7px 12px"><b>'+esc(ch.title)+'</b> '+(ch.is_published?'<span class="pill live">Published</span>':'<span class="pill draft">Hidden</span>')+'<div class="panel-sub">'+(items.length?items.map(it=>esc(it.title)+' ('+esc(it.content_type)+(it.is_preview?', preview':'')+')').join(' · '):'No content items')+'</div></div>';
+  }).join("");
+  return '<div style="padding:12px 0;border-bottom:1px solid #e7edf5"><b>'+esc(courseName)+'</b> · '+(active?'<span class="pill live">Access active</span>':'<span class="pill draft">No active access</span>')+'<div class="panel-sub">'+chapters.length+' chapters · '+chapters.reduce((n,ch)=>n+contentRows.filter(c=>c.chapter_id===ch.id).length,0)+' content items</div>'+lines+'</div>';
+ }).join("")||'<p class="panel-sub">No enrolled courses. Student will only see published course catalogue and free preview content.</p>';
+ $("studentDetail").innerHTML='<section class="panel" id="student-profile-detail"><div class="panel-head"><div><h2>Student Profile · '+esc(x.full_name||"Unnamed student")+'</h2><p class="panel-sub">Full profile and learning activity</p></div><button class="btn" onclick="$(\'studentDetail\').innerHTML=\'\'">Close</button></div><div class="detail-grid">'+detail("Full name",x.full_name)+detail("WhatsApp number",x.whatsapp_number)+detail("Date of birth",x.date_of_birth)+detail("State",x.state)+detail("Nursing qualification",x.nursing_qualification)+detail("Registration date",x.created_at?new Date(x.created_at).toLocaleString():"—")+detail("Profile ID",x.id)+'</div><div class="detail-section"><h3>Enrolled Courses</h3><button class="btn primary" style="margin:8px 0" onclick="showGrantCourseForm(&quot;'+id+'&quot;)">Grant Course Access</button><div class="table-wrap"><table style="min-width:420px"><thead><tr><th>COURSE</th><th>ACCESS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>'+courseRows+'</tbody></table></div></div><div class="detail-section"><h3>Test Performance</h3><div class="table-wrap"><table style="min-width:520px"><thead><tr><th>TEST</th><th>SCORE</th><th>STATUS</th><th>SUBMITTED</th></tr></thead><tbody>'+attemptRows+'</tbody></table></div></div><div class="detail-section"><h3>Course Content Visibility</h3><p class="panel-sub">Shows the modules and learning items assigned to this student, including preview-only items and active enrollment access.</p>'+learningRows+'</div></section>';
+ $("studentDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+
+let pendingEnrollmentStudentId=null;
+async function showGrantCourseForm(studentId){
+ pendingEnrollmentStudentId=studentId;
+ const r=await db.from("courses").select("id,title,category,price_inr").order("title");
+ if(r.error){alert("Courses load nahi hue: "+r.error.message);return;}
+ const options=(r.data||[]).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+' · '+esc(c.category||"")+' · ₹'+esc(c.price_inr)+'</option>').join("");
+ const old=document.getElementById("grantCourseForm");if(old){old.remove();return;}
+ $("studentDetail").insertAdjacentHTML("beforeend",'<section class="panel" id="grantCourseForm"><h3>Grant Course Access</h3><p class="panel-sub">Select course and validity. This makes course access available in the student app.</p><form onsubmit="event.preventDefault();saveStudentEnrollment()"><div class="course-field"><label>Course</label><select id="grantCourseId" required style="width:100%;padding:11px;border:1px solid #d9e1ed;border-radius:9px">'+options+'</select></div><div class="course-field"><label>Validity (days)</label><input id="grantValidity" type="number" min="1" max="730" value="90" required></div><div class="course-field"><label>Access Type</label><select id="grantAccessType"><option value="paid">Paid</option><option value="free">Free</option></select></div><button class="btn primary" type="submit">Confirm Access</button></form></section>');
+}
+async function saveStudentEnrollment(){
+ const studentId=pendingEnrollmentStudentId,courseId=$("grantCourseId")?.value,validity=Number($("grantValidity")?.value),accessType=$("grantAccessType")?.value;
+ if(!studentId||!courseId||!Number.isInteger(validity)||validity<1||validity>730){alert("Course aur valid days select karo.");return;}
+ const old=await db.from("enrollments").select("id").eq("user_id",studentId).eq("course_id",courseId).maybeSingle();
+ if(old.error){alert("Enrollment check failed: "+old.error.message);return;}
+ const payload={user_id:studentId,course_id:courseId,validity_days:validity,access_type:accessType,status:"active",enrolled_at:new Date().toISOString()};
+ const saved=old.data?await db.from("enrollments").update(payload).eq("id",old.data.id).select("id").maybeSingle():await db.from("enrollments").insert(payload).select("id").maybeSingle();
+ if(saved.error||!saved.data){alert("Access save nahi hua: "+(saved.error?.message||"No record updated"));return;}
+ alert("Course access student account me add ho gaya.");await viewStudent(studentId);
+}
+async function cancelStudentEnrollment(enrollmentId,studentId){
+ if(!confirm("Is student ka course access revoke karna hai?"))return;
+ const r=await db.from("enrollments").update({status:"cancelled"}).eq("id",enrollmentId).select("id").maybeSingle();
+ if(r.error||!r.data){alert("Access revoke nahi hua: "+(r.error?.message||"No record updated"));return;}
+ await viewStudent(studentId);
+}
+
+
+function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
+function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
+async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
+boot();
+</script>
+</body></html>
