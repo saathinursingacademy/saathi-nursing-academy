@@ -388,7 +388,7 @@ async function initializeAppAccess(){
  if(startupNavigationVersion!==snaNavigationVersion)return;
  if(session?.user){
   let saved='home';try{saved=localStorage.getItem('sna-last-page')||sessionStorage.getItem('sna-last-page')||'home';const raw=sessionStorage.getItem('sna-page-history');const prior=raw?JSON.parse(raw):[];if(Array.isArray(prior))pageHistory=prior.filter(x=>typeof x==='string'&&document.getElementById(x));}catch(e){}
-  if(!document.getElementById(saved))saved='home';if(!pageHistory.length)pageHistory=[saved];else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();
+  if(!document.getElementById(saved))saved='home';if(!pageHistory.length){const fallback=saved==='course'?'norcet':saved==='testcategory'?'course':saved==='testdetail'?'testcategory':'home';pageHistory=fallback===saved?[saved]:[fallback,saved];}else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();
   // An in-progress attempt is authoritative; resume it even if the browser lost the saved page key.
   const resumed=saved==='testdetail'?await resumeStudentTestAttempt():false;
   if(startupNavigationVersion!==snaNavigationVersion)return;
