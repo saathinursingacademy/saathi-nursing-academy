@@ -141,6 +141,18 @@
 #resultDetailPanel .qb-item{margin-top:10px}
 @media(max-width:650px){.result-tools .search{flex:1 1 100%}.result-table{min-width:1050px}}
 
+
+/* Mobile full-width admin layout safety fix */
+@media(max-width:650px){
+ html,body{width:100%;min-width:0;margin:0;overflow-x:hidden}
+ #app.admin-shell{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+ #app.admin-shell>.main{display:block;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+ #app .topbar{width:100%!important;max-width:100%!important;min-width:0!important}
+ #app .content{display:block;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+ #app #view{width:100%;max-width:100%;min-width:0}
+ #app .welcome,#app .grid,#app .panel{max-width:100%;min-width:0}
+}
+
 </style>
 </head>
 <body>
