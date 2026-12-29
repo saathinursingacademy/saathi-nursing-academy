@@ -107,7 +107,7 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <script>
 const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
-let db=null;try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}}catch(e){console.error("Supabase initialization failed:",e);}
+let db=null;try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"implicit"}});}}catch(e){console.error("Supabase initialization failed:",e);}
 let pageHistory=['home'];
 async function updateHomeWelcome(){const el=document.getElementById('homeWelcome');if(!el)return;try{const {data:{session}}=await db.auth.getSession();if(!session?.user){el.textContent='Welcome 👋';return;}let name=session.user.user_metadata?.full_name||session.user.user_metadata?.name||'';const {data:profile}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(profile?.full_name)name=profile.full_name;el.textContent='Welcome'+(name?', '+name:'')+' 👋';}catch(e){el.textContent='Welcome 👋';}}
 let snaNavigationVersion=0;
@@ -213,7 +213,7 @@ async function openCourseChapterTests(categoryId){
  if(!rows.length){go('notfound');return;}
  document.getElementById('testCategoryItems').innerHTML=rows.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span></button>').join('');
 }
-let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false;
+let activeTest=null,activeAttempt=null,activeQuestions=[],activeAnswers={},activeQuestionIndex=0,activeTimer=null,activeSubmitting=false,activeStartPending=false,activeAnswerSaveQueue=Promise.resolve();
 async function openPublishedTest(id){
  try{sessionStorage.setItem('sna-last-test-id',id);localStorage.setItem('sna-last-test-id',id);}catch(e){}
  const r=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',id).eq('course_id',currentCourseId).eq('is_published',true).maybeSingle();
@@ -238,13 +238,24 @@ function studentRichHtml(value){
 }
 function studentOptionText(v){if(v&&typeof v==='object')return String(v.text??v.option??v.value??'');return String(v??'');}
 async function startPublishedTest(){
- if(!activeTest||!activeQuestions.length)return;
- const {data:{user},error:ue}=await db.auth.getUser();
- if(ue||!user){showAuthMessage('Test start karne ke liye login karein.');go('profile');return;}
- const ins=await db.from('test_attempts').insert({user_id:user.id,test_id:activeTest.id,status:'in_progress'}).select('id,started_at').single();
- if(ins.error){showAuthMessage('Test start nahi hua: '+ins.error.message);return;}
- activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;
- renderActiveQuestion();go('testdetail');startTestClock();
+ if(!activeTest||!activeQuestions.length||activeStartPending||activeAttempt)return;
+ activeStartPending=true;
+ try{
+  const {data:{user},error:ue}=await db.auth.getUser();
+  if(ue||!user){showAuthMessage('Test start karne ke liye login karein.');go('profile');return;}
+  const existing=await db.from('test_attempts').select('id,started_at').eq('user_id',user.id).eq('test_id',activeTest.id).eq('status','in_progress').order('started_at',{ascending:false}).limit(1).maybeSingle();
+  if(existing.error){showAuthMessage('Existing test attempt check nahi ho saka: '+existing.error.message);return;}
+  const ins=existing.data?existing:await db.from('test_attempts').insert({user_id:user.id,test_id:activeTest.id,status:'in_progress'}).select('id,started_at').single();
+  if(ins.error||!ins.data){showAuthMessage('Test start nahi hua: '+(ins.error?.message||'Attempt create nahi hua.'));return;}
+  activeAttempt=ins.data;activeAnswers={};activeQuestionIndex=0;activeSubmitting=false;activeAnswerSaveQueue=Promise.resolve();
+  if(existing.data){
+   const saved=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',activeAttempt.id);
+   if(saved.error){activeAttempt=null;showAuthMessage('Saved answers load nahi hue: '+saved.error.message);return;}
+   (saved.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
+  }
+  renderActiveQuestion();go('testdetail');startTestClock();
+ }catch(e){showAuthMessage('Test start nahi hua: '+(e.message||'Please try again.'));}
+ finally{activeStartPending=false;}
 }
 async function resumeLatestSubmittedTestResult(expectedTestId){
  try{
@@ -254,17 +265,18 @@ async function resumeLatestSubmittedTestResult(expectedTestId){
   const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
   if(t.error||!t.data)return false;
   const review=await db.rpc('student_get_test_review',{p_attempt_id:r.data.id});
-  if(review.error||!Array.isArray(review.data)||!review.data.length)return false;
-  activeTest=t.data;activeAttempt=null;activeQuestions=review.data;activeAnswers={};
+  const reviewAvailable=!review.error&&Array.isArray(review.data)&&review.data.length>0;
+  activeTest=t.data;activeAttempt=null;activeQuestions=reviewAvailable?review.data:[];activeAnswers={};
   let positiveEarned=0,negativeDeducted=0,attempted=0,total=0;
   for(const q of activeQuestions){
    const selected=q.selected_option,has=selected!==null&&selected!==undefined,ok=has&&Number(selected)===Number(q.correct_option);
    const marks=Number(q.marks??activeTest.positive_marks??1),negative=Number(q.negative_marks||0)||Number(activeTest.negative_marks||0)||1/3;
    total+=marks;if(has){activeAnswers[q.id]=Number(selected);attempted++;if(ok)positiveEarned+=marks;else negativeDeducted+=negative;}
   }
+  if(!total)total=Number(activeTest.total_marks||0);
   const correct=Number(r.data.correct_count||0),wrong=Number(r.data.incorrect_count||0),unanswered=Number(r.data.unanswered_count||0);
   document.getElementById('testDetailTitle').textContent='Test Result';
-  renderTestResultSummary({correct,wrong,unanswered,score:Number(r.data.score||0),total,positiveEarned,negativeDeducted,attempted,auto:false});
+  renderTestResultSummary({correct,wrong,unanswered,score:Number(r.data.score||0),total,positiveEarned,negativeDeducted,attempted,auto:false,reviewAvailable,totalQuestions:Number(activeTest.total_questions||activeQuestions.length)});
   let view='summary';try{view=localStorage.getItem('sna-test-result-view')||'summary';}catch(e){}
   if(view==='analysis')renderDetailedAnalysis(analysisQuestionIndex||0);
   return true;
@@ -282,7 +294,7 @@ async function resumeStudentTestAttempt(expectedTestId){
   if(q.error||!q.data?.length)return false;
   const ans=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',r.data.id);
   if(ans.error)return false;
-  activeTest=t.data;activeAttempt=r.data;activeQuestions=q.data;activeAnswers={};(ans.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
+  activeTest=t.data;activeAttempt=r.data;activeQuestions=q.data;activeAnswers={};activeAnswerSaveQueue=Promise.resolve();(ans.data||[]).forEach(x=>{activeAnswers[x.question_id]=Number(x.selected_option);});
   activeQuestionIndex=0;activeSubmitting=false;
   document.getElementById('testDetailTitle').textContent=activeTest.title;
   renderActiveQuestion();return true;
@@ -305,11 +317,17 @@ function renderActiveQuestion(){
 async function chooseActiveAnswer(questionId,option){
  if(!activeAttempt||activeSubmitting)return;
  activeAnswers[questionId]=option;renderActiveQuestion();
- const old=await db.from('attempt_answers').select('id').eq('attempt_id',activeAttempt.id).eq('question_id',questionId).maybeSingle();
- let saved;
- if(old.data?.id)saved=await db.from('attempt_answers').update({selected_option:option}).eq('id',old.data.id);
- else saved=await db.from('attempt_answers').insert({attempt_id:activeAttempt.id,question_id:questionId,selected_option:option});
- if(saved.error)showAuthMessage('Answer save nahi hua: '+saved.error.message);
+ const attemptId=activeAttempt.id;
+ const saveTask=activeAnswerSaveQueue.catch(()=>{}).then(async()=>{
+  const saved=await db.from('attempt_answers').upsert(
+   {attempt_id:attemptId,question_id:questionId,selected_option:option},
+   {onConflict:'attempt_id,question_id'}
+  );
+  if(saved.error)throw saved.error;
+  return true;
+ });
+ activeAnswerSaveQueue=saveTask;
+ try{await saveTask;}catch(e){showAuthMessage('Answer save nahi hua. Submit karte waqt answer dobara sync hoga: '+(e.message||'Please try again.'));}
 }
 function moveActiveQuestion(delta){activeQuestionIndex=Math.max(0,Math.min(activeQuestions.length-1,activeQuestionIndex+delta));renderActiveQuestion();}
 function jumpActiveQuestion(i){activeQuestionIndex=i;renderActiveQuestion();}
@@ -318,18 +336,18 @@ async function submitActiveTest(auto){
  if(!activeAttempt||activeSubmitting)return;
  activeSubmitting=true;if(activeTimer)clearInterval(activeTimer);
  const attemptId=activeAttempt.id;
+ try{await activeAnswerSaveQueue;}catch(e){console.warn('An autosave failed; final answer payload will be synced by the grading RPC.',e);}
  const payload=Object.entries(activeAnswers).map(([question_id,selected_option])=>({question_id,selected_option:Number(selected_option)}));
  const graded=await db.rpc('student_submit_test_attempt',{p_attempt_id:attemptId,p_answers:payload});
  if(graded.error||!graded.data){
   activeSubmitting=false;
-  showAuthMessage('Result submit nahi hua: '+(graded.error?.message||'Backend returned no result.'));
+  showAuthMessage('Result submit nahi hua: '+(graded.error?.message||'Backend returned no result. Please retry submission.'));
   return;
  }
  const review=await db.rpc('student_get_test_review',{p_attempt_id:attemptId});
- let positiveEarned=0,negativeDeducted=0,total=0;
- if(!review.error&&Array.isArray(review.data)){
-  activeQuestions=review.data;
-  activeAnswers={};
+ let positiveEarned=0,negativeDeducted=0,total=0,reviewAvailable=false;
+ if(!review.error&&Array.isArray(review.data)&&review.data.length){
+  activeQuestions=review.data;activeAnswers={};reviewAvailable=true;
   for(const q of activeQuestions){
    const marks=Number(q.marks??activeTest.positive_marks??1);
    total+=marks;
@@ -344,7 +362,7 @@ async function submitActiveTest(auto){
   }
  }else{
   total=Number(activeTest.total_marks||0);
-  showAuthMessage('Result save ho gaya, lekin answer review load nahi hua. Aap result summary dekh sakte hain.');
+  showAuthMessage('Test result save ho gaya. Answer explanations abhi load nahi hui hain; refresh karke dobara khol sakte hain.');
  }
  const result=graded.data;
  document.getElementById('testDetailTitle').textContent='Test Result';
@@ -353,7 +371,8 @@ async function submitActiveTest(auto){
   correct:Number(result.correct||0),wrong:Number(result.wrong||0),
   unanswered:Number(result.unanswered||0),score:Number(result.score||0),
   total:total||Number(result.total||0),positiveEarned,negativeDeducted,
-  attempted:Number(result.attempted||0),auto
+  attempted:Number(result.attempted||0),auto,reviewAvailable,
+  totalQuestions:Number(result.total_questions||activeTest.total_questions||activeQuestions.length||0)
  });
  activeAttempt=null;activeSubmitting=false;
 }
@@ -364,7 +383,7 @@ function renderTestResultSummary(r){
  try{localStorage.setItem('sna-test-result-view','summary');}catch(e){}
  const host=document.getElementById('testDetailBody');if(!host)return;
  const pct=r.total>0?(r.score/r.total)*100:0;
- host.innerHTML='<div style="text-align:center;padding:8px 0 16px"><div style="font-size:13px;font-weight:800;letter-spacing:1.5px;color:#147d50">TEST SUBMITTED</div><h2 style="margin:8px 0">Your Result</h2><div style="font-size:38px;font-weight:850;color:#123b70">'+Number(r.score).toFixed(2)+' <span style="font-size:18px;color:#68778a">/ '+Number(r.total).toFixed(2)+'</span></div><div style="color:#536273;font-weight:600">Total Score · '+pct.toFixed(1)+'%</div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px"><div class="panel" style="text-align:center;border:1px solid #b8e3cb"><b style="font-size:26px;color:#087443">'+r.correct+'</b><div class="muted">Correct</div></div><div class="panel" style="text-align:center;border:1px solid #f0c2c2"><b style="font-size:26px;color:#c62828">'+r.wrong+'</b><div class="muted">Wrong</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+r.unanswered+'</b><div class="muted">Unanswered</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+activeQuestions.length+'</b><div class="muted">Total Questions</div></div></div><div class="notice" style="padding:12px;margin-bottom:14px">'+(r.auto?'Time ended. Your test was submitted automatically.':'Your test has been submitted successfully.')+'</div><button class="buy" style="width:100%" onclick="renderDetailedAnalysis(0)">View Answers &amp; Rationales →</button>';
+ host.innerHTML='<div style="text-align:center;padding:8px 0 16px"><div style="font-size:13px;font-weight:800;letter-spacing:1.5px;color:#147d50">TEST SUBMITTED</div><h2 style="margin:8px 0">Your Result</h2><div style="font-size:38px;font-weight:850;color:#123b70">'+Number(r.score).toFixed(2)+' <span style="font-size:18px;color:#68778a">/ '+Number(r.total).toFixed(2)+'</span></div><div style="color:#536273;font-weight:600">Total Score · '+pct.toFixed(1)+'%</div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px"><div class="panel" style="text-align:center;border:1px solid #b8e3cb"><b style="font-size:26px;color:#087443">'+r.correct+'</b><div class="muted">Correct</div></div><div class="panel" style="text-align:center;border:1px solid #f0c2c2"><b style="font-size:26px;color:#c62828">'+r.wrong+'</b><div class="muted">Wrong</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+r.unanswered+'</b><div class="muted">Unanswered</div></div><div class="panel" style="text-align:center"><b style="font-size:26px">'+(r.totalQuestions||activeQuestions.length)+'</b><div class="muted">Total Questions</div></div></div><div class="notice" style="padding:12px;margin-bottom:14px">'+(r.auto?'Time ended. Your test was submitted automatically.':'Your test has been submitted successfully.')+'</div>'+(r.reviewAvailable===false?'<p class="muted">Answer explanations are temporarily unavailable. Refresh this result to try loading them again.</p>':'<button class="buy" style="width:100%" onclick="renderDetailedAnalysis(0)">View Answers &amp; Rationales →</button>');
 }
 function renderDetailedAnalysis(index){
  try{localStorage.setItem('sna-test-result-view','analysis');}catch(e){}
@@ -420,12 +439,13 @@ async function saveProfile(user){
  const meta=user?.user_metadata||{};
  return await db.from('profiles').upsert({id:user.id,full_name:val('regName')||meta.full_name||'Student',date_of_birth:val('regDob')||meta.date_of_birth||null,state:val('regState')||meta.state||null,whatsapp_number:val('regWhatsapp').replace(/\D/g,'')||meta.whatsapp_number||null,nursing_qualification:val('regQualification')||meta.nursing_qualification||null},{onConflict:'id'});
 }
+let recoverySessionReady=false;
 async function resetStudentPassword(){
  if(!db?.auth)return showAuthMessage('Login service abhi load nahi hui. Page refresh karke dobara try karein.');
- const email=val('loginEmail');
+ const email=val('loginEmail').trim();
  if(!email)return showAuthMessage('Pehle Email Address bhariye.');
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://saathinursingacademy.github.io/saathi-nursing-academy/?reset=1'});
- showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Email link par click karein; yahin new password set karne ka page khulega.');
+ showAuthMessage(error?error.message:'Password reset email bhej diya gaya hai. Inbox aur Spam folder check karein.');
 }
 function showPasswordRecovery(){
  const profile=document.getElementById('profile');
@@ -447,22 +467,56 @@ async function saveNewStudentPassword(){
  const password=val('resetNewPassword'),confirm=val('resetConfirmPassword');
  if(password.length<8)return showAuthMessage('Password kam se kam 8 characters ka hona chahiye.');
  if(password!==confirm)return showAuthMessage('Dono password match nahi kar rahe.');
+ if(!recoverySessionReady)return showAuthMessage('Reset link verify nahi hua ya expire ho gaya. Forgot Password se naya link mangwayein.');
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session?.user)return showAuthMessage('Password reset session expire ho gaya. Naya reset link mangwayein.');
  const {error}=await db.auth.updateUser({password});
  if(error)return showAuthMessage(error.message);
+ recoverySessionReady=false;
+ try{sessionStorage.removeItem('sna-password-recovery-ready');}catch(e){}
+ const email=session.user.email||'';
+ await db.auth.signOut({scope:'local'});
  document.getElementById('authResetPassword').classList.add('auth-hidden');
  document.getElementById('authSwitch').classList.remove('auth-hidden');
  authMode('login');
- document.getElementById('loginEmail').value=(await db.auth.getUser()).data.user?.email||'';
+ document.getElementById('loginEmail').value=email;
  document.getElementById('loginPassword').value='';
  showAuthMessage('Password successfully update ho gaya. Ab naye password se login karein.');
 }
 
 
-if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();return;}if(event==='SIGNED_OUT'){try{localStorage.removeItem('sna-last-page');sessionStorage.removeItem('sna-last-page');}catch(e){}renderPage('profile');}});}
-function detectPasswordRecovery(){try{const params=new URLSearchParams(window.location.search);const hashText=window.location.hash.replace(/^#/,'');const hashParams=new URLSearchParams(hashText);const shouldRecover=params.get('reset')==='1'||hashParams.get('type')==='recovery'||params.get('type')==='recovery'||hashText.includes('access_token=')||hashText.includes('error=');if(shouldRecover){showPasswordRecovery();requestAnimationFrame(showPasswordRecovery);}}catch(e){console.error('Recovery detection failed:',e);}}
-detectPasswordRecovery();
-window.addEventListener('DOMContentLoaded',detectPasswordRecovery);
-window.addEventListener('hashchange',detectPasswordRecovery);
+if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(event==='PASSWORD_RECOVERY'){recoverySessionReady=!!session?.user;try{if(recoverySessionReady)sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}showPasswordRecovery();return;}if(event==='SIGNED_OUT'){recoverySessionReady=false;try{sessionStorage.removeItem('sna-password-recovery-ready');localStorage.removeItem('sna-last-page');sessionStorage.removeItem('sna-last-page');}catch(e){}renderPage('profile');}});}
+async function handlePasswordRecoveryRedirect(){
+ if(!db?.auth)return;
+ const url=new URL(window.location.href),hashParams=new URLSearchParams(url.hash.replace(/^#/,'')),type=url.searchParams.get('type')||hashParams.get('type');
+ const hasRecoveryIntent=url.searchParams.get('reset')==='1'||type==='recovery'||hashParams.has('access_token')||url.searchParams.has('code')||url.searchParams.has('token_hash');
+ if(!hasRecoveryIntent)return;
+ const previouslyVerifiedRecovery=recoverySessionReady;
+ showPasswordRecovery();
+ try{
+  let result=null;
+  if(url.searchParams.get('code')) result=await db.auth.exchangeCodeForSession(url.searchParams.get('code'));
+  else if(hashParams.get('access_token')&&hashParams.get('refresh_token')) result=await db.auth.setSession({access_token:hashParams.get('access_token'),refresh_token:hashParams.get('refresh_token')});
+  else if(url.searchParams.get('token_hash')&&type==='recovery') result=await db.auth.verifyOtp({token_hash:url.searchParams.get('token_hash'),type:'recovery'});
+  else if(hashParams.get('token_hash')&&type==='recovery') result=await db.auth.verifyOtp({token_hash:hashParams.get('token_hash'),type:'recovery'});
+  else if(url.searchParams.get('error_description')||hashParams.get('error_description')){
+   const desc=url.searchParams.get('error_description')||hashParams.get('error_description');
+   showAuthMessage(decodeURIComponent(desc.replace(/\\+/g,' ')));return;
+  }
+  if(result?.error){showAuthMessage(result.error.message);return;}
+  if(!result&&!previouslyVerifiedRecovery){showAuthMessage('Reset link mein valid recovery token nahi mila. Forgot Password se naya link mangwayein.');return;}
+  const {data:{session},error}=await db.auth.getSession();
+  if(error||!session?.user){showAuthMessage('Reset link verify nahi ho saka ya expire ho gaya. Forgot Password se naya link mangwayein.');return;}
+  recoverySessionReady=true;
+  try{sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}
+  history.replaceState({},document.title,url.pathname+'?reset=1');
+  showPasswordRecovery();
+  showAuthMessage('Email verify ho gaya. Ab apna new password set karein.');
+ }catch(e){showAuthMessage(e.message||'Reset link verify nahi ho saka. Naya reset link mangwayein.');}
+}
+try{recoverySessionReady=sessionStorage.getItem('sna-password-recovery-ready')==='1';}catch(e){}
+handlePasswordRecoveryRedirect();
+window.addEventListener('DOMContentLoaded',handlePasswordRecoveryRedirect);
 async function loadStudentProfileName(){try{const {data:{session}}=await db.auth.getSession();const el=document.getElementById('studentWelcome');if(!el||!session?.user)return;let name=session.user.user_metadata?.full_name||'Student';const {data:p}=await db.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();if(p?.full_name)name=p.full_name;el.textContent=name;}catch(e){}}
 async function initializeAppAccess(){
  const startupNavigationVersion=snaNavigationVersion;
@@ -495,80 +549,6 @@ async function initializeAppAccess(){
 }
 initializeAppAccess();
 updateHomeWelcome();
-</script><script>
-(function(){
- function forceRecoveryView(){
-  try{
-   const p=new URLSearchParams(location.search);
-   const h=new URLSearchParams(location.hash.replace(/^#/,''));
-   if(p.get('reset')!=='1' && p.get('type')!=='recovery' && h.get('type')!=='recovery' && !location.hash.includes('access_token='))return;
-   const profile=document.getElementById('profile');
-   const form=document.getElementById('authResetPassword');
-   if(!profile||!form)return;
-   document.querySelectorAll('.page').forEach(el=>{el.classList.add('hidden');el.style.setProperty('display','none','important');});
-   profile.classList.remove('hidden');
-   profile.style.setProperty('display','block','important');
-   document.querySelectorAll('#authSwitch,#authLogin,#authRegister,#authAdmin').forEach(el=>{el.classList.add('auth-hidden');el.style.setProperty('display','none','important');});
-   form.classList.remove('auth-hidden');
-   form.style.setProperty('display','block','important');
-   document.querySelector('.top')?.classList.add('hidden');
-   document.querySelector('.nav')?.classList.add('hidden');
-   const back=document.getElementById('backbar');if(back)back.style.display='none';
-  }catch(e){console.error('Recovery view error',e);}
- }
- forceRecoveryView();
- document.addEventListener('DOMContentLoaded',forceRecoveryView);
- window.addEventListener('load',forceRecoveryView);
-})();
 </script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
-<style>
-#recoveryStandalone{display:none;position:fixed;inset:0;z-index:99999;overflow:auto;background:#f4f7fc;padding:24px 16px;box-sizing:border-box}
-#recoveryStandalone .recovery-card{max-width:420px;margin:8vh auto 0;background:#fff;border:1px solid #e2e9f3;border-radius:20px;padding:26px 22px;box-shadow:0 14px 40px #102b5920;font-family:Arial,sans-serif}
-#recoveryStandalone h1{color:#102b59;font-size:23px;margin:0 0 8px}
-#recoveryStandalone p{color:#66758d;font-size:13px;line-height:1.5}
-#recoveryStandalone label{display:block;color:#31435f;font-size:12px;font-weight:700;margin:15px 0 6px}
-#recoveryStandalone input{width:100%;height:46px;box-sizing:border-box;border:1px solid #cbd6e5;border-radius:10px;padding:0 12px;font-size:15px}
-#recoveryStandalone button{width:100%;height:48px;margin-top:18px;border:0;border-radius:10px;background:#102b59;color:white;font-weight:800;font-size:14px}
-#recoveryStandalone #recoveryMessage{min-height:18px;color:#a32626}
-</style>
-<section id="recoveryStandalone" aria-label="Set new password">
- <div class="recovery-card">
-  <h1>Set New Password</h1>
-  <p>Create a new password for your Saathi Nursing Academy account.</p>
-  <label for="recoveryNewPassword">New Password</label>
-  <input id="recoveryNewPassword" type="password" autocomplete="new-password" placeholder="Enter new password">
-  <label for="recoveryConfirmPassword">Confirm New Password</label>
-  <input id="recoveryConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password">
-  <button type="button" onclick="submitStandaloneRecovery()">UPDATE PASSWORD</button>
-  <p id="recoveryMessage" role="status"></p>
- </div>
-</section>
-<script>
-(function(){
- const page=document.getElementById('recoveryStandalone');
- function show(){
-  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,'')); 
-  const wanted=q.get('reset')==='1'||q.get('type')==='recovery'||h.get('type')==='recovery'||location.hash.includes('access_token=')||location.hash.includes('error=');
-  if(!wanted)return;
-  document.querySelectorAll('.page,.top,.nav,#backbar').forEach(el=>{el.style.setProperty('display','none','important');});
-  document.querySelector('main.wrap')?.style.setProperty('display','none','important');
-  page.style.display='block';
-  if(h.get('error_description'))document.getElementById('recoveryMessage').textContent=decodeURIComponent(h.get('error_description').replace(/\+/g,' '));
- }
- window.submitStandaloneRecovery=async function(){
-  const msg=document.getElementById('recoveryMessage'),a=document.getElementById('recoveryNewPassword').value,b=document.getElementById('recoveryConfirmPassword').value;
-  msg.textContent='';
-  if(a.length<8){msg.textContent='Password kam se kam 8 characters ka hona chahiye.';return;}
-  if(a!==b){msg.textContent='Dono password match nahi kar rahe.';return;}
-  if(!window.supabase||typeof db==='undefined'||!db?.auth){msg.textContent='Login service load nahi hui. Page refresh karke dobara try karein.';return;}
-  const {data,error}=await db.auth.updateUser({password:a});
-  if(error){msg.textContent=error.message;return;}
-  msg.style.color='#16733b';msg.textContent='Password successfully update ho gaya. Ab naye password se login karein.';
-  document.getElementById('recoveryNewPassword').value='';document.getElementById('recoveryConfirmPassword').value='';
-  setTimeout(()=>{location.href='https://saathinursingacademy.github.io/saathi-nursing-academy/';},1800);
- };
- show();document.addEventListener('DOMContentLoaded',show);window.addEventListener('load',show);window.addEventListener('hashchange',show);
- if(typeof db!=='undefined'&&db?.auth)db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')show();});
-})();
-</script>
+
 </body></html>
