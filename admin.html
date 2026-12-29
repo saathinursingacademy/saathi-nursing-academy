@@ -199,7 +199,7 @@ function showView(view){
  $("sidebar").classList.remove("open");
  const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
  $("pageTitle").textContent=titles[view]||"Admin Panel";
- if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else loadList(view);
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else loadList(view);
 }
 
 let boxRows=[],boxEditId=null,boxImageFile=null;
@@ -760,6 +760,47 @@ async function loadList(view){
  currentRows=r.data||[];renderRows(view,cfg,currentRows);
 }
 
+
+let enrollmentRows=[],enrollmentStudents=[],enrollmentCourses=[];
+function enrollmentExpiry(x){const d=new Date(x.enrolled_at);if(!Number.isFinite(d.getTime())||!x.validity_days)return null;d.setDate(d.getDate()+Number(x.validity_days));return d;}
+function enrollmentState(x){if(x.status!=="active")return x.status||"unknown";const e=enrollmentExpiry(x);return e&&e.getTime()<Date.now()?"expired":"active";}
+function enrollmentDate(d){return d?new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";}
+async function loadEnrollments(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Enrollments</h2><p>Manage student course access, validity and enrollment status.</p></div><span class="welcome-tag">STUDENT ACCESS</span></div><div class="grid" id="enrollmentStats"><div class="loading">Loading enrollment summary…</div></div><section class="panel"><div class="panel-head"><div><h2>Course Enrollments</h2><p class="panel-sub">Manual access, expiry and status management</p></div><button class="btn" onclick="loadEnrollments()">↻ Refresh</button></div><div class="course-toolbar"><input id="enrollmentSearch" class="search" placeholder="Search student or course…" oninput="renderEnrollments()"><select id="enrollmentFilter" class="search" onchange="renderEnrollments()"><option value="all">All statuses</option><option value="active">Active</option><option value="expired">Expired</option><option value="cancelled">Cancelled</option></select><button class="btn primary" onclick="openEnrollmentForm()">+ Manual Enrollment</button></div><div id="enrollmentForm"></div><div id="enrollmentTable" class="loading">Loading records…</div></section>';
+ const [er,sr,cr]=await Promise.all([db.from("enrollments").select("id,user_id,course_id,status,access_type,enrolled_at,validity_days,payment_reference,created_at").order("enrolled_at",{ascending:false}).limit(1000),db.from("profiles").select("id,full_name,whatsapp_number,state,nursing_qualification").order("full_name").limit(2000),db.from("courses").select("id,title,category,price_inr,is_published").order("title").limit(1000)]);
+ if(er.error||sr.error||cr.error){$("enrollmentTable").innerHTML='<div class="error">'+esc(er.error?.message||sr.error?.message||cr.error?.message)+'</div>';return;}
+ enrollmentRows=er.data||[];enrollmentStudents=sr.data||[];enrollmentCourses=cr.data||[];
+ const active=enrollmentRows.filter(x=>enrollmentState(x)==="active").length,expired=enrollmentRows.filter(x=>enrollmentState(x)==="expired").length,cancelled=enrollmentRows.filter(x=>enrollmentState(x)==="cancelled").length;
+ $("enrollmentStats").innerHTML=statCard("TOTAL ENROLLMENTS",enrollmentRows.length,"🎓","All access records")+statCard("ACTIVE",active,"✓","Currently valid")+statCard("EXPIRED",expired,"⌛","Validity ended")+statCard("CANCELLED",cancelled,"⊘","Access revoked");
+ renderEnrollments();
+}
+function renderEnrollments(){
+ const q=($("enrollmentSearch")?.value||"").trim().toLowerCase(),filter=$("enrollmentFilter")?.value||"all",students=new Map(enrollmentStudents.map(x=>[x.id,x])),courses=new Map(enrollmentCourses.map(x=>[x.id,x]));
+ const rows=enrollmentRows.filter(x=>{const s=students.get(x.user_id)||{},c=courses.get(x.course_id)||{},st=enrollmentState(x);return(filter==="all"||st===filter)&&(!q||[s.full_name,s.whatsapp_number,s.state,c.title,c.category,x.user_id].join(" ").toLowerCase().includes(q));});
+ if(!rows.length){$("enrollmentTable").innerHTML='<div class="empty">No matching enrollments. Use Manual Enrollment to grant course access.</div>';return;}
+ $("enrollmentTable").innerHTML='<div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>COURSE</th><th>ENROLLED</th><th>VALIDITY</th><th>EXPIRES</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(x=>{const s=students.get(x.user_id)||{},c=courses.get(x.course_id)||{},st=enrollmentState(x),expiry=enrollmentExpiry(x);return '<tr><td><b>'+esc(s.full_name||"Student")+'</b><small>'+esc(s.whatsapp_number||x.user_id)+'</small></td><td><b>'+esc(c.title||"Course unavailable")+'</b><small>'+esc(c.category||"")+'</small></td><td>'+enrollmentDate(x.enrolled_at)+'</td><td>'+esc(x.validity_days)+' days</td><td>'+enrollmentDate(expiry)+'</td><td><span class="pill '+(st==="active"?"live":st==="expired"?"draft":"")+'">'+esc(st.toUpperCase())+'</span></td><td><button class="btn" onclick="extendEnrollment(\''+x.id+'\')">Extend</button> <button class="btn" onclick="toggleEnrollment(\''+x.id+'\',\''+st+'\')">'+(st==="cancelled"?"Restore":"Revoke")+'</button></td></tr>';}).join("")+'</tbody></table></div><p class="panel-sub">'+rows.length+' enrollment record(s)</p>';
+}
+function openEnrollmentForm(){
+ $("enrollmentForm").innerHTML='<div class="content-form"><h3 class="wide">Grant Course Access</h3><div class="course-field full"><label>Student *</label><select id="enrollStudent" required><option value="">Select student</option>'+enrollmentStudents.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+' · '+esc(s.whatsapp_number||"No phone")+'</option>').join("")+'</select></div><div class="course-field full"><label>Course *</label><select id="enrollCourse" required><option value="">Select course</option>'+enrollmentCourses.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+' · ₹'+esc(c.price_inr)+'</option>').join("")+'</select></div><div class="course-field"><label>Validity (days) *</label><input id="enrollDays" type="number" min="1" max="3650" value="120"></div><div class="course-field"><label>Access type</label><select id="enrollType"><option value="manual">Manual / Complimentary</option><option value="paid">Paid</option><option value="free">Free</option></select></div><div class="course-field full"><label>Payment reference (optional)</label><input id="enrollReference" maxlength="160" placeholder="Transaction/reference ID"></div><div class="course-field full"><button class="btn primary" onclick="saveManualEnrollment()">Grant Access</button> <button class="btn" onclick="$('enrollmentForm').innerHTML=''">Cancel</button></div></div>';
+}
+async function saveManualEnrollment(){
+ const user_id=$("enrollStudent").value,course_id=$("enrollCourse").value,validity_days=Number($("enrollDays").value),access_type=$("enrollType").value,payment_reference=$("enrollReference").value.trim()||null;
+ if(!user_id||!course_id||!Number.isInteger(validity_days)||validity_days<1||validity_days>3650)return alert("Select a student and course, and enter validity from 1 to 3650 days.");
+ const duplicate=enrollmentRows.find(x=>x.user_id===user_id&&x.course_id===course_id&&enrollmentState(x)==="active");if(duplicate)return alert("This student already has active access to this course. Use Extend instead.");
+ const r=await db.from("enrollments").insert({user_id,course_id,validity_days,access_type,status:"active",payment_reference}).select("id").maybeSingle();
+ if(r.error)return alert("Enrollment could not be saved: "+r.error.message);
+ $("enrollmentForm").innerHTML="";await loadEnrollments();alert("Course access granted successfully.");
+}
+async function extendEnrollment(id){
+ const x=enrollmentRows.find(z=>z.id===id);if(!x)return;const add=Number(prompt("How many additional validity days?","30"));if(!Number.isInteger(add)||add<1||add>3650)return;
+ const expiry=enrollmentExpiry(x)||new Date(),base=expiry.getTime()>Date.now()?expiry:new Date();base.setDate(base.getDate()+add);const start=new Date(x.enrolled_at),days=Math.max(1,Math.ceil((base-start)/86400000));
+ const r=await db.from("enrollments").update({validity_days:days,status:"active"}).eq("id",id);if(r.error)return alert(r.error.message);await loadEnrollments();
+}
+async function toggleEnrollment(id,state){
+ const next=state==="cancelled"?"active":"cancelled";if(!confirm(next==="cancelled"?"Revoke this student's course access?":"Restore this enrollment?"))return;
+ const r=await db.from("enrollments").update({status:next}).eq("id",id);if(r.error)return alert(r.error.message);await loadEnrollments();
+}
+
 let questionBankRows=[],questionBankPage=1,questionBankPageSize=40,questionBankSubject="all";
 async function loadQuestionBank(){
  $("view").innerHTML='<div class="welcome"><div><h2>Question Bank</h2><p>All MCQs saved with your tests, in one searchable library.</p></div><span class="welcome-tag">MCQ LIBRARY</span></div><section class="qb-total-card"><div><span class="qb-total-label">TOTAL MCQs IN THE APP</span><strong id="qbTotalCount">0</strong><small>Across all tests · Published and draft</small></div><span class="qb-total-icon">☷</span></section><section class="panel"><div class="panel-head"><div><h2>Question Library</h2><p class="panel-sub" id="qbCount">Loading MCQs…</p></div><button class="btn" onclick="loadQuestionBank()">↻ Refresh</button></div><div class="qb-toolbar"><input id="qbSearch" class="search" placeholder="Search question text…" oninput="renderQuestionBank()"><select id="qbSubject" class="search" onchange="questionBankSubject=this.value;renderQuestionBank()"><option value="all">All subjects</option></select><select id="qbVerification" class="search" onchange="renderQuestionBank()"><option value="all">All answer status</option><option value="verified">Answer key available</option><option value="missing">Answer key missing</option></select></div><div class="qb-actions"><button class="btn primary" onclick="qbOpenAdd()">+ Add MCQ</button><button class="btn" onclick="qbToggleImport()">Import CSV / Excel</button><button class="btn" onclick="qbShowHistory()">Import history</button><button class="btn" onclick="qbFindDuplicates()">Find duplicates</button><button class="btn" id="qbBulkDelete" disabled onclick="qbBulkDelete()">Move selected to Trash</button><button class="btn" id="qbBulkEdit" disabled onclick="qbBulkEdit()">Bulk Edit</button><button class="btn" id="qbBulkSubject" disabled onclick="qbBulkSubject()">Bulk Subject Assign</button><button class="btn" onclick="qbShowTrash()">Trash / Restore</button><button class="btn" onclick="qbShowImages()">Image Library</button><button class="btn" onclick="qbShowReports()">Question Reports</button><button class="btn" onclick="qbExport(&quot;xlsx&quot;)">Export Excel</button><button class="btn" onclick="qbExport(&quot;pdf&quot;)">Export PDF</button><div id="qbImportPanel"></div><div id="qbEditor"></div><div id="qbTable" class="loading">Loading question records…</div></section><div class="notice">MCQs uploaded through Test Series are saved in this same Question Bank automatically. Draft test questions are included for admin review; students only receive questions through the published test access rules.</div>';
@@ -1069,7 +1110,7 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 
 
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
-function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else loadList(currentView);}
+function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="enrollments")loadEnrollments();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
 boot();
