@@ -179,15 +179,10 @@ body.dark-mode{--bg:#101827;--white:#182437;--ink:#e8eef8;--muted:#a9b6c9;color:
 <section id="course" class="page hidden"><div id="courseDetailBanner" class="course-detail-banner" aria-label="Course banner"></div><div id="courseDetailPrice"></div><div class="panel"><div class="eyebrow">SAATHI NURSING ACADEMY • OUR COURSES</div><h1 id="courseTitle">Course</h1><div class="tabs"><button id="descTab" class="active" onclick="tab('description')">Description</button><button id="contentTab" onclick="tab('content')">Content</button></div><div id="description"></div><div id="content" class="hidden"></div></div></section>
 <section id="payment" class="page hidden">
  <div class="payment-shell">
-  <div class="payment-banner"><img id="payCourseBannerImage" src="./file_00000000830c921199abbcc1ca959bab.png" alt="Saathi Nursing Academy course banner" onerror="this.style.display='none'"><div class="payment-banner-shade"><span>SAATHI NURSING ACADEMY</span><b>YOUR NURSING SUCCESS PARTNER</b></div></div>
-  <div class="payment-heading"><span class="payment-kicker">SECURE CHECKOUT</span><h1>Complete Your Enrolment</h1><p>One step closer to your nursing exam success.</p></div>
-  <div class="payment-course-row"><div class="payment-course-icon">✚</div><div class="payment-course-copy"><b id="payCourse">NORCET</b><span id="payCourseValidity">Course access · 120 days</span></div><span class="payment-lock">🔒 Secure</span></div>
-  <div class="payment-total"><div><span>Course fee</span><small>One-time payment</small></div><strong id="payCoursePrice">₹699</strong></div>
-  <div id="payCourseNotice" class="payment-status info" role="status" aria-live="polite"><span class="payment-status-icon">✓</span><span>Your course access will be activated after Razorpay confirms the payment.</span></div>
-  <button id="payNowButton" class="payment-pay-button" type="button" onclick="startCoursePayment()"><span>Pay ₹699 Securely</span><span>→</span></button>
-  <div class="payment-methods"><b>PAYMENT OPTIONS</b><span>UPI</span><span>Cards</span><span>Net Banking</span><span>Wallets</span></div>
-  <div class="payment-trust"><span>🔐</span><div><b>Payments protected by Razorpay</b><small>Your payment details are processed securely by Razorpay. Saathi Nursing Academy does not store your card or UPI credentials.</small></div></div>
-  <p class="payment-footnote">Course access starts only after payment is verified. If money is deducted but access is not activated, contact academy support with your payment ID.</p>
+  <div class="payment-banner"><img id="payCourseBannerImage" src="./file_00000000830c921199abbcc1ca959bab.png" alt="Course banner" onerror="this.style.display='none'"></div>
+  <div class="payment-course-row"><div class="payment-course-copy"><b id="payCourse">NORCET</b><span id="payCourseValidity">120 days</span></div></div>
+  <div class="payment-total"><strong id="payCoursePrice">₹699</strong></div>
+  <button id="payNowButton" class="payment-pay-button" type="button" onclick="startCoursePayment()"><span>Pay ₹699</span><span>→</span></button>
  </div>
 </section>
 <section id="quickNotFound" class="page hidden"><div style="padding:18px 4px;font-size:20px;font-weight:800;color:#102b59">Not Found</div></section>
