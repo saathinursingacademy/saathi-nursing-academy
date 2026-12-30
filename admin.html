@@ -1475,7 +1475,29 @@ async function loadNotificationHistoryOnly(){
 async function sendSnaNotification(){
  const title=$("snaNotifTitle").value.trim(),body=$("snaNotifBody").value.trim(),status=$("snaNotifStatus"),button=$("snaNotifSend");
  if(!title||!body){status.textContent="Enter title and message.";return;}button.disabled=true;status.textContent="Sending…";
- try{const {data,error}=await db.functions.invoke("send-push-notification",{body:{title,body}});if(error)throw error;status.textContent=data&&data.pushConfigured===false?"Saved in app inbox; phone push setup is pending.":"Sent: "+(data.sent||0)+" phones; failed: "+(data.failed||0);$("snaNotifTitle").value="";$("snaNotifBody").value="";await loadNotificationHistoryOnly();}
+ try{
+  const {data,error}=await db.functions.invoke("send-push-notification",{body:{title,body}});
+  if(error)throw error;
+  if(data&&data.pushConfigured===false){
+   status.innerHTML='<div class="notice">'+esc(data.message||"Saved in app inbox; phone push setup is pending.")+'</div>';
+  }else{
+   const sent=Number(data?.sent||0),failed=Number(data?.failed||0);
+   let detail='<div class="'+(failed?"error":"notice")+'"><b>Push result:</b> Sent '+sent+'; failed '+failed+'.</div>';
+   if(Array.isArray(data?.results)&&data.results.length){
+    detail+='<details open style="margin-top:8px"><summary>Firebase delivery errors ('+data.results.length+')</summary><div style="padding:8px 0">';
+    detail+=data.results.map((item,index)=>{
+     const payload=item?.result||{},err=payload.error||payload;
+     const code=err.status||item.status||"Unknown status";
+     const message=err.message||payload.message||JSON.stringify(payload);
+     return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>Device '+(index+1)+' · '+esc(String(code))+'</b><p style="margin:4px 0;overflow-wrap:anywhere">'+esc(String(message))+'</p></div>';
+    }).join("");
+    detail+='</div></details>';
+   }
+   status.innerHTML=detail;
+  }
+  $("snaNotifTitle").value="";$("snaNotifBody").value="";
+  await loadNotificationHistoryOnly();
+ }
  catch(e){status.textContent=e.message||"Send failed.";}finally{button.disabled=false;}
 }
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
