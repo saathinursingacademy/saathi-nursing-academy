@@ -337,7 +337,8 @@ let snaPushSetupUser=null;
 async function registerSnaPushNotifications(user){
  if(!user||!snaIsNativeApp())return;
  if(snaPushSetupUser===user.id)return;snaPushSetupUser=user.id;
- const Push=window.Capacitor?.Plugins?.PushNotifications||window.Capacitor?.registerPlugin?.("PushNotifications");\n if(!Push){snaPushSetupUser=null;console.warn("Capacitor PushNotifications plugin is unavailable in this APK build.");return;}
+ const Push=window.Capacitor?.Plugins?.PushNotifications||window.Capacitor?.registerPlugin?.("PushNotifications");
+ if(!Push){snaPushSetupUser=null;console.warn("Capacitor PushNotifications plugin is unavailable in this APK build.");return;}
  try{
   Push.addListener("registration",async token=>{try{await db.from("sna_push_tokens").upsert({token:token.value,user_id:user.id,platform:"android",updated_at:new Date().toISOString()},{onConflict:"token"});}catch(e){console.warn("Push token save failed",e);}});
   Push.addListener("registrationError",e=>console.warn("Push registration error",e));
