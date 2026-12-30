@@ -555,10 +555,10 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
     const ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
     const path="test-series-images/"+testId+"/q"+position+"-"+crypto.randomUUID()+"."+ext;
-    const up=await db.storage.from("course-content").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
+    const up=await db.storage.from("test-series-images").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
     if(up.error)throw new Error("Question "+position+" image upload failed: "+up.error.message);
     uploadedPaths.push(up.data.path);
-    img.setAttribute("src",db.storage.from("course-content").getPublicUrl(up.data.path).data.publicUrl);
+    img.setAttribute("src",db.storage.from("test-series-images").getPublicUrl(up.data.path).data.publicUrl);
    }
   }
   question[field]=tsSafeQuestionHtml(doc.body.innerHTML);
@@ -572,10 +572,10 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
    if(match){
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0)),ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
     const path="test-series-images/"+testId+"/q"+position+"-opt"+(i+1)+"-"+crypto.randomUUID()+"."+ext;
-    const up=await db.storage.from("course-content").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
+    const up=await db.storage.from("test-series-images").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
     if(up.error)throw new Error("Question "+position+" option image upload failed: "+up.error.message);
     uploadedPaths.push(up.data.path);
-    img.setAttribute("src",db.storage.from("course-content").getPublicUrl(up.data.path).data.publicUrl);
+    img.setAttribute("src",db.storage.from("test-series-images").getPublicUrl(up.data.path).data.publicUrl);
    }
   }
   question.options[i]=tsSafeQuestionHtml(doc.body.innerHTML);
@@ -780,7 +780,7 @@ async function tsSavePendingUploads(){
    const titleInput=document.querySelector('.tsPendingTitle[data-index="'+tsPendingUploads.indexOf(item)+'"]');
    const title=(titleInput?.value||item.title).trim();if(!title)throw new Error("Test title blank hai.");
    const safeName=safeFileName(item.file.name),path="test-series/"+item.courseId+"/"+item.categoryId+"/"+(item.folderId||"root")+"/"+Date.now()+"-"+safeName;
-   const up=await db.storage.from("course-content").upload(path,item.file,{contentType:item.file.type||(item.file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"text/html"),upsert:false});
+   const up=await db.storage.from("test-series-images").upload(path,item.file,{contentType:item.file.type||(item.file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"text/html"),upsert:false});
    if(up.error)throw new Error("Source file upload failed: "+up.error.message);
    uploadedPath=up.data.path;
    const durationSeconds=item.questions.length*item.seconds,durationMinutes=Math.max(1,Math.ceil(durationSeconds/60));
@@ -799,14 +799,14 @@ async function tsSavePendingUploads(){
      const ins=await db.from("questions").insert(batch);if(ins.error)throw new Error("Question save failed: "+ins.error.message);
     }
    }catch(imageOrQuestionError){
-    if(uploadedImagePaths.length){const cleanup=await db.storage.from("course-content").remove(uploadedImagePaths);if(cleanup.error)imageOrQuestionError.message+="; image cleanup failed: "+cleanup.error.message;}
+    if(uploadedImagePaths.length){const cleanup=await db.storage.from("test-series-images").remove(uploadedImagePaths);if(cleanup.error)imageOrQuestionError.message+="; image cleanup failed: "+cleanup.error.message;}
     throw imageOrQuestionError;
    }
    done++;
   }catch(e){
    errors.push(item.file.name+": "+e.message);
    if(testId)await db.from("tests").delete().eq("id",testId);
-   if(uploadedPath)await db.storage.from("course-content").remove([uploadedPath]);
+   if(uploadedPath)await db.storage.from("test-series-images").remove([uploadedPath]);
   }
  }
  tsPendingUploads=[];
@@ -933,7 +933,7 @@ async function tsDeleteTest(id){
  const q=await db.from("questions").delete().eq("test_id",id);if(q.error)return alert("Questions delete nahi hue: "+q.error.message);
  const r=await db.from("tests").delete().eq("id",id).select("id").maybeSingle();
  if(r.error||!r.data)return alert("Test delete nahi hua: "+(r.error?.message||"No row deleted."));
- if(x.source_file_path)await db.storage.from("course-content").remove([x.source_file_path]);
+ if(x.source_file_path)await db.storage.from("test-series-images").remove([x.source_file_path]);
  await tsLoadTests();
 }
 
@@ -1259,16 +1259,16 @@ async function saveChapterContent(chapterId,courseId){
  if(file&&file.size>50*1024*1024){alert("File size must be 50 MB or less.");return;}
  if(!isLink){const validPdf=type==="pdf"&&file.type==="application/pdf",validNotes=type==="notes"&&["application/pdf","text/plain"].includes(file.type);if(!validPdf&&!validNotes){alert(type==="pdf"?"Please select a PDF file.":"Notes must be a PDF or plain text file.");return;}}
  let filePath=null;
- if(!isLink){const ext=file.name.split(".").pop().toLowerCase(),path=courseId+"/"+chapterId+"/"+Date.now()+"-"+safeFileName(file.name);const up=await db.storage.from("course-content").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(up.error){alert("File upload failed: "+up.error.message);return;}filePath=up.data.path;}
+ if(!isLink){const ext=file.name.split(".").pop().toLowerCase(),path=courseId+"/"+chapterId+"/"+Date.now()+"-"+safeFileName(file.name);const up=await db.storage.from("test-series-images").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(up.error){alert("File upload failed: "+up.error.message);return;}filePath=up.data.path;}
  const r=await db.from("course_contents").insert({chapter_id:chapterId,title,content_type:type,file_path:filePath,external_url:isLink?url:null,sort_order:Date.now(),is_preview:$("contentPreview-"+chapterId).checked}).select("id").maybeSingle();
- if(r.error){if(filePath)await db.storage.from("course-content").remove([filePath]);alert("Could not save content: "+r.error.message);return;}
+ if(r.error){if(filePath)await db.storage.from("test-series-images").remove([filePath]);alert("Could not save content: "+r.error.message);return;}
  await loadCourseBuilder(courseId);
 }
 async function deleteCourseContent(contentId,courseId){
  if(!confirm("Remove this course content item?"))return;
  const x=await db.from("course_contents").select("id,file_path").eq("id",contentId).maybeSingle();if(x.error){alert(x.error.message);return;}
  const r=await db.from("course_contents").delete().eq("id",contentId);if(r.error){alert("Could not remove content: "+r.error.message);return;}
- if(x.data?.file_path)await db.storage.from("course-content").remove([x.data.file_path]);
+ if(x.data?.file_path)await db.storage.from("test-series-images").remove([x.data.file_path]);
  await loadCourseBuilder(courseId);
 }
 async function deleteCourseChapter(chapterId,courseId){
