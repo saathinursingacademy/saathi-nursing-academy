@@ -1,6 +1,9 @@
 package com.saathinursingacademy.app;
 
 import android.os.Bundle;
+import android.provider.Settings;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
@@ -11,6 +14,10 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if (bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().addJavascriptInterface(new SNAAndroidBridge(), "SNAAndroid");
+        }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -31,5 +38,12 @@ public class MainActivity extends BridgeActivity {
                 );
             }
         });
+    }
+
+    private final class SNAAndroidBridge {
+        @JavascriptInterface
+        public String getDeviceId() {
+            return Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+        }
     }
 }
