@@ -795,11 +795,12 @@ async function tsSavePendingUploads(){
      for(let j=0;j<Math.min(25,item.questions.length-i);j++){
       const q=await tsUploadInlineImages({...item.questions[i+j]},testId,i+j+1,uploadedImagePaths);
       batch.push({...q,test_id:testId,position:i+j+1});
+      status.innerHTML='<div class="loading">Saving draft… uploaded '+uploadedImagePaths.length+' image(s); processed '+Math.min(i+j+1,item.questions.length)+' / '+item.questions.length+' questions.</div>';
      }
      const ins=await db.from("questions").insert(batch);if(ins.error)throw new Error("Question save failed: "+ins.error.message);
     }
    }catch(imageOrQuestionError){
-    if(uploadedImagePaths.length){const cleanup=await db.storage.from("course-content").remove(uploadedImagePaths);if(cleanup.error)imageOrQuestionError.message+="; image cleanup failed: "+cleanup.error.message;}
+    if(uploadedImagePaths.length){const cleanup=await db.storage.from("test-series-images").remove(uploadedImagePaths);if(cleanup.error)imageOrQuestionError.message+="; image cleanup failed: "+cleanup.error.message;}
     throw imageOrQuestionError;
    }
    done++;
