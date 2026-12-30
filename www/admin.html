@@ -793,10 +793,17 @@ async function tsSavePendingUploads(){
    try{
     for(let i=0;i<item.questions.length;i+=25){
      const batch=[];
-     for(let j=0;j<Math.min(25,item.questions.length-i);j++){
-      const q=await tsUploadInlineImages({...item.questions[i+j]},testId,i+j+1,uploadedImagePaths);
-      batch.push({...q,test_id:testId,position:i+j+1});
-      status.innerHTML='<div class="loading">Saving draft… uploaded '+uploadedImagePaths.length+' image(s); processed '+Math.min(i+j+1,item.questions.length)+' / '+item.questions.length+' questions.</div>';
+     const chunk=item.questions.slice(i,i+25);
+     for(let j=0;j<chunk.length;j+=5){
+      const group=chunk.slice(j,j+5);
+      const completed=await Promise.all(group.map(async(q0,k)=>{
+       const position=i+j+k+1;
+       const q=await tsUploadInlineImages({...q0},testId,position,uploadedImagePaths);
+       return {...q,test_id:testId,position};
+      }));
+      batch.push(...completed);
+      const processed=Math.min(i+j+completed.length,item.questions.length);
+      status.innerHTML='<div class="loading">Saving draft… uploaded '+uploadedImagePaths.length+' image(s); processed '+processed+' / '+item.questions.length+' questions. (Up to 5 questions uploading together)</div>';
      }
      const parent=await db.from("tests").select("id").eq("id",testId).maybeSingle();
      if(parent.error||!parent.data?.id)throw new Error("Test parent record missing before MCQ save (ID "+testId+"): "+(parent.error?.message||"No matching tests.id row visible."));
