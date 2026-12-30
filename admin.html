@@ -533,7 +533,7 @@ function tsSafeQuestionHtml(value){
   if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return;}
   if(el.tagName==="IMG"){
    const src=String(el.getAttribute("src")||"").trim();
-   if(!/^https?:\\/\\//i.test(src)&&!/^data:image\\/(?:png|jpe?g|gif|webp);base64,/i.test(src)){el.remove();return;}
+   if(!/^https?:\/\//i.test(src)&&!/^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(src)){el.remove();return;}
    const alt=String(el.getAttribute("alt")||"Question image").slice(0,160);
    el.removeAttribute("srcset");el.removeAttribute("style");
    [...el.attributes].forEach(attr=>{if(!["src","alt","width","height","title"].includes(attr.name.toLowerCase()))el.removeAttribute(attr.name);});
@@ -549,8 +549,8 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
   const doc=new DOMParser().parseFromString(question[field],"text/html");
   for(const img of [...doc.querySelectorAll("img")]){
    const src=String(img.getAttribute("src")||"").trim();
-   if(/^data:image\\/(png|jpe?g|gif|webp);base64,/i.test(src)){
-    const match=src.match(/^data:(image\\/(?:png|jpe?g|gif|webp));base64,([\\s\\S]+)$/i);
+   if(/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src)){
+    const match=src.match(/^data:(image\/(?:png|jpe?g|gif|webp));base64,([\s\S]+)$/i);
     if(!match)throw new Error("Question "+position+" image format invalid hai.");
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
     const ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
@@ -568,7 +568,7 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
   if(typeof option!=="string"||!option.includes("<img"))continue;
   const doc=new DOMParser().parseFromString(option,"text/html");
   for(const img of [...doc.querySelectorAll("img")]){
-   const src=String(img.getAttribute("src")||"").trim(),match=src.match(/^data:(image\\/(?:png|jpe?g|gif|webp));base64,([\\s\\S]+)$/i);
+   const src=String(img.getAttribute("src")||"").trim(),match=src.match(/^data:(image\/(?:png|jpe?g|gif|webp));base64,([\s\S]+)$/i);
    if(match){
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0)),ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
     const path="test-series-images/"+testId+"/q"+position+"-opt"+(i+1)+"-"+crypto.randomUUID()+"."+ext;
