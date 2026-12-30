@@ -186,6 +186,7 @@
   <button data-view="questions" onclick="showView('questions')"><span class="ico">☷</span>Question Bank</button>
   <button data-view="results" onclick="showView('results')"><span class="ico">🏆</span>Results</button>
   <button data-view="enrollments" onclick="showView('enrollments')"><span class="ico">🎓</span>Enrollments</button>
+  <button data-view="deviceRequests" onclick="showView('deviceRequests')"><span class="ico">📱</span>Device Requests</button>
  </nav>
  <div class="sidebar-foot"><div class="admin-mini"><div class="avatar">SNA</div><div><b id="adminName">Academy Admin</b><small id="adminEmail">Authorized account</small></div></div><button class="student-panel-link" type="button" onclick="window.location.href='index.html?fromAdmin=1'">⌂ &nbsp; Student Panel</button><button class="logout" onclick="logout()">↪ &nbsp; Sign out</button></div>
 </aside>
@@ -229,7 +230,7 @@ async function boot(){
   $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
-  const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments"]);
+  const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments","deviceRequests"]);
   const requestedView=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
   const initialView=allowedViews.has(requestedView)?requestedView:"overview";
   showView(initialView,{replaceHistory:true});
@@ -237,16 +238,16 @@ async function boot(){
 }
 function toggleSidebar(){$("sidebar").classList.toggle("open")}
 function showView(view,options={}){
- const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments"]);
+ const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments","deviceRequests"]);
  if(!allowedViews.has(view))view="overview";
  currentView=view;
  if(options.replaceHistory)window.history.replaceState({adminView:view},"","#"+view);
  else if(!options.fromHistory)window.history.pushState({adminView:view},"","#"+view);
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("sidebar").classList.remove("open");
- const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",homepage:"Homepage Manager",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
+ const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",homepage:"Homepage Manager",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments",deviceRequests:"Device Approval Requests"};
  $("pageTitle").textContent=titles[view];
- if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="homepage")loadHomepageManager();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="homepage")loadHomepageManager();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else if(view==="deviceRequests")loadDeviceRequests();else loadList(view);
 }
 window.addEventListener("popstate",()=>{
  const view=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
@@ -1390,7 +1391,7 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 }
 
 
-function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
+async function loadDeviceRequests(){const h=$("view");h.innerHTML='<section class="panel"><h2>Device Approval Requests</h2><div id="deviceRequestRows" class="loading">Loading…</div></section>';const host=$("deviceRequestRows");const r=await db.from("student_device_bindings").select("user_id,pending_requested_at").not("pending_device_hash","is",null).order("pending_requested_at",{ascending:false});if(r.error){host.textContent=r.error.message;return;}const rows=r.data||[];if(!rows.length){host.textContent="No pending requests.";return;}const p=await db.from("profiles").select("id,full_name,whatsapp_number").in("id",rows.map(x=>x.user_id));const m=new Map((p.data||[]).map(x=>[x.id,x]));host.innerHTML=rows.map(x=>{const s=m.get(x.user_id)||{};return '<div class="panel"><b>'+adminText(s.full_name||"Student")+'</b><p>'+adminText(s.whatsapp_number||x.user_id)+'</p><button class="btn primary" onclick="approveStudentDevice(&quot;'+x.user_id+'&quot;)">Approve new phone</button> <button class="btn" onclick="rejectStudentDevice(&quot;'+x.user_id+'&quot;)">Reject</button></div>';}).join("");}async function approveStudentDevice(id){if(!confirm("Approve this phone? Previous phone will stop working."))return;const q=await db.from("student_device_bindings").select("pending_device_hash").eq("user_id",id).maybeSingle();if(q.error||!q.data?.pending_device_hash)return alert("No pending request.");const r=await db.from("student_device_bindings").update({approved_device_hash:q.data.pending_device_hash,pending_device_hash:null,pending_requested_at:null,updated_at:new Date().toISOString()}).eq("user_id",id).select("user_id").maybeSingle();if(r.error||!r.data)return alert(r.error?.message||"Approval failed");await loadDeviceRequests();}async function rejectStudentDevice(id){if(!confirm("Reject this phone request?"))return;const r=await db.from("student_device_bindings").update({pending_device_hash:null,pending_requested_at:null,updated_at:new Date().toISOString()}).eq("user_id",id).select("user_id").maybeSingle();if(r.error||!r.data)return alert(r.error?.message||"Reject failed");await loadDeviceRequests();}function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
 function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="homepage")loadHomepageManager();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
