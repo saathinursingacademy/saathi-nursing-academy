@@ -238,7 +238,7 @@ async function boot(){
 }
 function toggleSidebar(){$("sidebar").classList.toggle("open")}
 function showView(view,options={}){
- const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments"]);
+ const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments","notifications"]);
  if(!allowedViews.has(view))view="overview";
  currentView=view;
  if(options.replaceHistory)window.history.replaceState({adminView:view},"","#"+view);
@@ -1463,7 +1463,7 @@ async function rejectStudentDevice(id){
 }
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
 function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="homepage")loadHomepageManager();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
-async async function loadNotificationManager(){
+async function loadNotificationManager(){
  $("view").innerHTML = '<section class="panel"><h2>Send Notification</h2><p class="panel-sub">Send to all students and registered Android phones.</p><label>Title<input id="snaNotifTitle" maxlength="120" style="display:block;width:100%;padding:12px;margin:8px 0"></label><label>Message<textarea id="snaNotifBody" maxlength="1000" rows="4" style="display:block;width:100%;padding:12px;margin:8px 0"></textarea></label><button class="primary" id="snaNotifSend" onclick="sendSnaNotification()">Send Notification</button> <span id="snaNotifStatus"></span></section><section class="panel"><h2>Notification History</h2><div id="snaNotifHistory">Loading…</div></section>';
  await loadNotificationHistoryOnly();
 }
@@ -1478,7 +1478,7 @@ async function sendSnaNotification(){
  try{const {data,error}=await db.functions.invoke("send-push-notification",{body:{title,body}});if(error)throw error;status.textContent=data&&data.pushConfigured===false?"Saved in app inbox; phone push setup is pending.":"Sent: "+(data.sent||0)+" phones; failed: "+(data.failed||0);$("snaNotifTitle").value="";$("snaNotifBody").value="";await loadNotificationHistoryOnly();}
  catch(e){status.textContent=e.message||"Send failed.";}finally{button.disabled=false;}
 }
-function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
+async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
 window.SNA_HANDLE_ANDROID_BACK=function(){if(typeof currentView!=='undefined'&&currentView!=='overview'){showView('overview');return true;}window.location.replace('index.html?fromAdmin=1');return true;};
 boot();
