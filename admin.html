@@ -97,6 +97,8 @@
 .ts-note{font-size:11px;color:#73839a;line-height:1.5}
 @media(max-width:650px){#tsCategoryManager .content-item,#tsFolderManager .content-item{align-items:flex-start;flex-direction:column}.course-row-actions{width:100%}}
 
+
+.hp-course-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;background:#f3f7fd;border:1px solid #dfe8f4;border-radius:11px;margin-bottom:10px}.hp-course-summary b,.hp-course-summary small{display:block}.hp-course-summary b{font-size:12px;color:#193b68}.hp-course-summary small{font-size:10px;color:#72829a;margin-top:4px}.hp-course-list{display:grid;gap:9px}.hp-course-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e2e9f2;border-radius:11px;background:#fff}.hp-course-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.hp-course-main input{width:18px;height:18px;flex:0 0 18px}.hp-course-name{min-width:0}.hp-course-name b,.hp-course-name small{display:block}.hp-course-name b{font-size:12px;color:#1a3c67}.hp-course-name small{font-size:10px;color:#73839a;margin-top:4px}.hp-course-controls{display:flex;align-items:center;gap:10px}.hp-order-label{display:flex;align-items:center;gap:5px;font-size:10px;color:#73839a;font-weight:750}.hp-order-label input{width:65px;padding:8px;border:1px solid #d9e1ed;border-radius:7px;font:inherit;color:#244875}.hp-course-row input:disabled{opacity:.45}@media(max-width:560px){.hp-course-row{align-items:flex-start;flex-direction:column}.hp-course-controls{width:100%;justify-content:space-between;padding-left:28px}.hp-course-summary{align-items:flex-start;flex-direction:column}}
 .hp-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 15px}
 .hp-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:12px 14px;border:1px solid #dce5f1;border-radius:12px;background:#fff;color:#385575;font-size:13px;font-weight:800;box-shadow:0 3px 12px #102b5908}
 .hp-tab.active{background:linear-gradient(120deg,#102b59,#245bb0);border-color:#173f78;color:#fff;box-shadow:0 6px 16px #102b5922}
@@ -282,15 +284,34 @@ async function editHomepageBanner(id){const r=await db.from("homepage_banners").
 async function toggleHomepageBanner(id,visible){const r=await db.from("homepage_banners").update({is_published:visible,updated_at:new Date().toISOString()}).eq("id",id);if(r.error)alert(r.error.message);else renderHomepageBanners();}
 async function deleteHomepageBanner(id){if(!confirm("Delete this homepage banner?"))return;const r=await db.from("homepage_banners").delete().eq("id",id);if(r.error)alert(r.error.message);else renderHomepageBanners();}
 async function renderHomepageCourses(){
- const host=$("hpCourseList");const [c,p]=await Promise.all([db.from("courses").select("id,title,price_inr,validity_days,is_published").eq("is_published",true).order("title"),db.from("homepage_popular_courses").select("course_id,sort_order,is_visible")]);
- if(c.error||p.error){host.textContent="Courses could not be loaded.";return;}const chosen=new Map((p.data||[]).map(x=>[x.course_id,x]));
- host.innerHTML=(c.data||[]).map(x=>{const v=chosen.get(x.id);return '<label style="display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line)"><input type="checkbox" class="hp-course-check" value="'+x.id+'" '+(v?'checked':'')+'><span style="flex:1"><b>'+adminText(x.title)+'</b><small style="display:block">₹'+Number(x.price_inr||0)+' · '+(x.validity_days||'—')+' days validity</small></span><input class="hp-course-order" data-course="'+x.id+'" type="number" value="'+(v?.sort_order??0)+'" style="width:75px" aria-label="Display order"></label>';}).join('')||'<p>No published courses.</p>';
+ const host=$("hpCourseList");host.innerHTML='<div class="loading">Loading courses and saved homepage settings…</div>';
+ const [c,p]=await Promise.all([
+  db.from("courses").select("id,title,price_inr,validity_days,is_published").order("title"),
+  db.from("homepage_popular_courses").select("course_id,sort_order,is_visible")
+ ]);
+ if(c.error||p.error){host.innerHTML='<div class="error">Courses could not be loaded: '+adminText(c.error?.message||p.error?.message||"Unknown error")+'</div>';return;}
+ const saved=new Map((p.data||[]).map(x=>[x.course_id,x]));
+ const rows=c.data||[];
+ if(!rows.length){host.innerHTML='<div class="empty"><strong>No courses found</strong>Add a course in Courses first.</div>';return;}
+ const active=rows.filter(x=>x.is_published);
+ host.innerHTML='<div class="hp-course-summary"><div><b>'+active.length+' published course(s)</b><small>Tick the courses you want to show on the homepage.</small></div><span class="pill live">'+rows.filter(x=>saved.get(x.id)?.is_visible).length+' currently visible</span></div><div class="hp-course-list">'+rows.map(x=>{
+  const v=saved.get(x.id),visible=!!v?.is_visible&&!!x.is_published;
+  return '<div class="hp-course-row"><label class="hp-course-main"><input type="checkbox" class="hp-course-check" value="'+adminText(x.id)+'" '+(visible?'checked':'')+' '+(!x.is_published?'disabled':'')+'><span class="hp-course-name"><b>'+adminText(x.title)+'</b><small>₹'+Number(x.price_inr||0)+' · '+(x.validity_days||'—')+' days validity</small></span></label><div class="hp-course-controls"><span class="pill '+(x.is_published?'live':'neutral')+'">'+(x.is_published?'Published':'Unpublished')+'</span><label class="hp-order-label">Order <input class="hp-course-order" data-course="'+adminText(x.id)+'" type="number" min="0" step="1" value="'+(v?.sort_order??(rows.indexOf(x)+1)*10)+'" '+(!visible?'disabled':'')+'></label></div></div>';
+ }).join('')+'</div><p class="course-hint">Price aur validity yahan edit nahi hoti. Ye details Courses section se automatically aati hain. Unpublished courses homepage par show nahi ho sakte.</p>';
+ host.querySelectorAll(".hp-course-check").forEach(box=>box.addEventListener("change",()=>{const order=host.querySelector('[data-course="'+box.value+'"]');if(order)order.disabled=!box.checked;}));
 }
 async function saveHomepagePopular(){
- const selected=[...document.querySelectorAll(".hp-course-check:checked")];const ids=selected.map(x=>x.value);
- const del=await db.from("homepage_popular_courses").delete().neq("course_id","00000000-0000-0000-0000-000000000000");if(del.error){$("hpCourseMsg").textContent=del.error.message;return;}
- if(ids.length){const rows=ids.map(id=>({course_id:id,sort_order:Number(document.querySelector('[data-course="'+id+'"]').value||0),is_visible:true}));const r=await db.from("homepage_popular_courses").insert(rows);if(r.error){$("hpCourseMsg").textContent=r.error.message;return;}}
- $("hpCourseMsg").textContent="Popular Courses saved."; 
+ const host=$("hpCourseList"),msg=$("hpCourseMsg"),checks=[...host.querySelectorAll(".hp-course-check")];
+ if(!checks.length){msg.innerHTML='<div class="error">Course list load nahi hui. Refresh karke dobara try karo.</div>';return;}
+ const rows=checks.map(box=>({course_id:box.value,is_visible:box.checked,sort_order:Math.max(0,Number(host.querySelector('[data-course="'+box.value+'"]')?.value)||0),updated_at:new Date().toISOString()}));
+ const button=document.querySelector('#hpCoursesPanel button[onclick="saveHomepagePopular()"]');
+ if(button){button.disabled=true;button.textContent="Saving…";}
+ msg.textContent="Saving homepage course settings…";
+ const r=await db.from("homepage_popular_courses").upsert(rows,{onConflict:"course_id"});
+ if(button){button.disabled=false;button.textContent="Save Popular Courses";}
+ if(r.error){msg.innerHTML='<div class="error">Save nahi hua: '+adminText(r.error.message)+'</div>';return;}
+ msg.innerHTML='<div class="notice" style="margin-top:12px">Popular Courses settings saved. Homepage par changes dekhne ke liye page refresh karo.</div>';
+ await renderHomepageCourses();
 }
 
 let boxRows=[],boxEditId=null,boxImageFile=null;
