@@ -1333,9 +1333,39 @@ function renderStudents(){
 async function viewStudent(id){
  const x=studentRows.find(p=>p.id===id);if(!x)return;
  $("studentDetail").innerHTML='<section class="panel"><div class="loading">Loading student learning history…</div></section>';
- const deviceResult=await db.from("student_device_bindings").select("approved_device_hash,pending_device_hash,pending_requested_at").eq("user_id",id).maybeSingle();
+ const deviceResult=await db.from("student_device_bindings").select("approved_device_hash,approved_device_label,approved_platform,approved_first_seen_at,approved_last_seen_at,pending_device_hash,pending_device_label,pending_platform,pending_requested_at").eq("user_id",id).maybeSingle();
  const device=deviceResult.data||null;
- const deviceSection=deviceResult.error?'<div class="notice">Device status unavailable: '+esc(deviceResult.error.message)+'</div>':(device?.pending_device_hash?'<section class="detail-section"><h3>📱 Phone Change Approval</h3><div class="notice">This student has requested access from another phone. Approving will replace the currently approved phone.</div><p class="panel-sub">Request time: '+esc(device.pending_requested_at?new Date(device.pending_requested_at).toLocaleString():"—")+'</p><button class="btn primary" onclick="approveStudentDevice(&quot;'+id+'&quot;)">Approve new phone</button> <button class="btn" onclick="rejectStudentDevice(&quot;'+id+'&quot;)">Reject request</button></section>':'<section class="detail-section"><h3>📱 Device Binding</h3><p class="panel-sub">'+(device?.approved_device_hash?"A phone is currently approved for this student. No pending phone-change request.":"No phone is currently bound to this student.")+'</p></section>');
+ const deviceEventsResult=await db.from("student_device_events").select("device_label,platform,event_type,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(8);
+ const deviceEvents=deviceEventsResult.data||[];
+ const deviceDate=value=>value?new Date(value).toLocaleString():"—";
+ const deviceHistoryLabels={first_approved:"First phone approved",login_allowed:"Login from approved phone",change_requested:"New phone login blocked · approval requested",change_rejected:"New phone request rejected",change_approved:"New phone approved by admin"};
+ const deviceHistory=deviceEvents.map(ev=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e8edf5"><div><b>'+esc(deviceHistoryLabels[ev.event_type]||ev.event_type)+'</b><div class="panel-sub">'+esc(ev.device_label||"Android device")+' · '+esc(ev.platform||"Android")+'</div></div><small class="panel-sub">'+esc(deviceDate(ev.created_at))+'</small></div>').join("")||'<p class="panel-sub">No device activity recorded yet.</p>';
+ const deviceSection=deviceResult.error?'<div class="notice">Device status unavailable: '+esc(deviceResult.error.message)+'</div>':`
+ <section class="detail-section" id="student-device-binding">
+  <h3>📱 Device Binding & Login Alerts</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0">
+   <div style="background:#f0f8f3;border:1px solid #cde8d6;border-radius:12px;padding:13px">
+    <div style="font-size:11px;color:#287447;font-weight:800">APPROVED PHONE</div>
+    <b style="display:block;font-size:16px;margin:6px 0">${esc(device?.approved_device_label|| (device?.approved_device_hash?"Android device":"No phone bound"))}</b>
+    <div class="panel-sub">${esc(device?.approved_platform||"—")}</div>
+    <div class="panel-sub">Device ID: ${device?.approved_device_hash?"••••"+esc(device.approved_device_hash.slice(-6)):"—"}</div>
+    <div class="panel-sub">First approved: ${esc(deviceDate(device?.approved_first_seen_at))}</div>
+    <div class="panel-sub">Last login: ${esc(deviceDate(device?.approved_last_seen_at))}</div>
+   </div>
+   ${device?.pending_device_hash?`<div style="background:#fff8e8;border:1px solid #f0cf83;border-radius:12px;padding:13px">
+    <div style="font-size:11px;color:#9a6500;font-weight:800">⚠ NEW PHONE LOGIN ALERT</div>
+    <b style="display:block;font-size:16px;margin:6px 0">${esc(device.pending_device_label||"New Android phone")}</b>
+    <div class="panel-sub">${esc(device.pending_platform||"Android")}</div>
+    <div class="panel-sub">Request time: ${esc(deviceDate(device.pending_requested_at))}</div>
+    <div class="panel-sub">Device ID: ••••${esc(device.pending_device_hash.slice(-6))}</div>
+    <p style="font-size:12px;color:#8a5a00;line-height:1.5">Login is blocked until you approve this phone. Approving replaces the currently approved phone.</p>
+    <button class="btn primary" onclick="approveStudentDevice(&quot;${id}&quot;)">✓ Approve new phone</button>
+    <button class="btn" onclick="rejectStudentDevice(&quot;${id}&quot;)">✕ Reject request</button>
+   </div>`:'<div style="background:#f5f7fb;border:1px solid #e1e7f0;border-radius:12px;padding:13px"><b>✓ No pending phone-change request</b><p class="panel-sub">Only the approved phone can access the APK account.</p></div>'}
+  </div>
+  <h4 style="margin:14px 0 5px">Recent device activity</h4>
+  ${deviceHistory}
+ </section>`;
  const [enr,attempts]=await Promise.all([
   db.from("enrollments").select("id,course_id,status,access_type,enrolled_at,validity_days,courses(title,category)").eq("user_id",id).order("enrolled_at",{ascending:false}).limit(50),
   db.from("test_attempts").select("id,score,status,submitted_at,tests(title,subject)").eq("user_id",id).order("started_at",{ascending:false}).limit(50)
@@ -1393,7 +1423,34 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 }
 
 
-async function approveStudentDevice(id){if(!confirm("Approve this phone? Previous phone will stop working."))return;const q=await db.from("student_device_bindings").select("pending_device_hash").eq("user_id",id).maybeSingle();if(q.error||!q.data?.pending_device_hash)return alert("No pending request.");const r=await db.from("student_device_bindings").update({approved_device_hash:q.data.pending_device_hash,pending_device_hash:null,pending_requested_at:null,updated_at:new Date().toISOString()}).eq("user_id",id).select("user_id").maybeSingle();if(r.error||!r.data)return alert(r.error?.message||"Approval failed");await viewStudent(id);}async function rejectStudentDevice(id){if(!confirm("Reject this phone request?"))return;const r=await db.from("student_device_bindings").update({pending_device_hash:null,pending_requested_at:null,updated_at:new Date().toISOString()}).eq("user_id",id).select("user_id").maybeSingle();if(r.error||!r.data)return alert(r.error?.message||"Reject failed");await viewStudent(id);}
+async function approveStudentDevice(id){
+ if(!confirm("Approve this phone? Previous phone will stop working."))return;
+ const q=await db.from("student_device_bindings").select("pending_device_hash,pending_device_label,pending_platform").eq("user_id",id).maybeSingle();
+ if(q.error||!q.data?.pending_device_hash)return alert("No pending request.");
+ const now=new Date().toISOString();
+ const r=await db.from("student_device_bindings").update({
+  approved_device_hash:q.data.pending_device_hash,
+  approved_device_label:q.data.pending_device_label||"Android device",
+  approved_platform:q.data.pending_platform||"Android",
+  approved_first_seen_at:now,
+  approved_last_seen_at:now,
+  pending_device_hash:null,pending_device_label:null,pending_platform:null,pending_requested_at:null,updated_at:now
+ }).eq("user_id",id).select("user_id").maybeSingle();
+ if(r.error||!r.data)return alert(r.error?.message||"Approval failed");
+ await db.from("student_device_events").insert({user_id:id,device_hash:q.data.pending_device_hash,device_label:q.data.pending_device_label||"Android device",platform:q.data.pending_platform||"Android",event_type:"change_approved"});
+ await viewStudent(id);
+}
+async function rejectStudentDevice(id){
+ if(!confirm("Reject this phone request?"))return;
+ const q=await db.from("student_device_bindings").select("pending_device_hash,pending_device_label,pending_platform").eq("user_id",id).maybeSingle();
+ if(q.error||!q.data?.pending_device_hash)return alert("No pending request.");
+ const r=await db.from("student_device_bindings").update({
+  pending_device_hash:null,pending_device_label:null,pending_platform:null,pending_requested_at:null,updated_at:new Date().toISOString()
+ }).eq("user_id",id).select("user_id").maybeSingle();
+ if(r.error||!r.data)return alert(r.error?.message||"Reject failed");
+ await db.from("student_device_events").insert({user_id:id,device_hash:q.data.pending_device_hash,device_label:q.data.pending_device_label||"Android device",platform:q.data.pending_platform||"Android",event_type:"change_rejected"});
+ await viewStudent(id);
+}
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
 function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="homepage")loadHomepageManager();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
