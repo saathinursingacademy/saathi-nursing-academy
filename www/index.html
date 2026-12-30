@@ -333,7 +333,32 @@ function menuGo(id){closeMenu();go(id);}
 function toggleDarkMode(){document.body.classList.toggle('dark-mode');const on=document.body.classList.contains('dark-mode');try{localStorage.setItem('sna-dark-mode',on?'1':'0')}catch(e){}const sw=document.getElementById('darkModeToggle');if(sw)sw.classList.toggle('on',on);}
 function menuSettings(){closeMenu();alert('Settings: Dark Mode can be changed from the menu. Profile and account details are available under My Profile.');}
 function signOutStudent(){if(db?.auth)db.auth.signOut().then(()=>{location.reload()});}
-function showNotifications(){alert("You are all caught up! No new notifications.");}
+let snaPushSetupUser=null;
+async function registerSnaPushNotifications(user){
+ if(!user||!snaIsNativeApp()||!window.Capacitor?.Plugins?.PushNotifications)return;
+ if(snaPushSetupUser===user.id)return;snaPushSetupUser=user.id;
+ const Push=window.Capacitor.Plugins.PushNotifications;
+ try{
+  Push.addListener("registration",async token=>{try{await db.from("sna_push_tokens").upsert({token:token.value,user_id:user.id,platform:"android",updated_at:new Date().toISOString()},{onConflict:"token"});}catch(e){console.warn("Push token save failed",e);}});
+  Push.addListener("registrationError",e=>console.warn("Push registration error",e));
+  Push.addListener("pushNotificationActionPerformed",action=>{const data=action?.notification?.data||{};if(data.page&&document.getElementById(data.page))go(data.page);else go("home");});
+  let permission=await Push.checkPermissions();if(permission.receive!=="granted")permission=await Push.requestPermissions();
+  if(permission.receive==="granted")await Push.register();
+ }catch(e){console.warn("Push notification setup failed",e);snaPushSetupUser=null;}
+}
+async function showNotifications(){
+ if(!db){alert("Please sign in to view notifications.");return;}
+ let overlay=document.getElementById("sna-notification-overlay");if(overlay)overlay.remove();
+ overlay=document.createElement("div");overlay.id="sna-notification-overlay";overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#08172dcc;display:flex;align-items:flex-start;justify-content:center;padding:7vh 14px 20px;overflow:auto";
+ overlay.innerHTML='<section style="width:min(560px,100%);background:#f8fafc;color:#172b4d;border-radius:20px;padding:18px;box-shadow:0 18px 60px #0006"><header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b style="font-size:19px">🔔 Notifications</b><button id="snaNotifClose" style="border:0;background:#e8edf5;border-radius:50%;width:36px;height:36px;font-size:20px">×</button></header><div id="snaNotifItems">Loading notifications…</div></section>';
+ overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);document.getElementById("snaNotifClose").onclick=()=>overlay.remove();
+ const {data,error}=await db.from("sna_notifications").select("id,title,body,created_at").order("created_at",{ascending:false}).limit(30);
+ const list=document.getElementById("snaNotifItems");if(!list)return;
+ if(error){list.textContent="Notifications load nahi ho paayi. Internet check karke retry karein.";return;}
+ list.innerHTML=data&&data.length?data.map(n=>'<article data-notif="1" style="background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:15px;margin:10px 0;cursor:pointer"><div style="display:flex;gap:10px;align-items:center"><div style="background:#102b59;color:#f4d477;border-radius:12px;padding:9px;font-weight:900">SNA</div><div style="flex:1"><b>Saathi Nursing Academy</b><small style="display:block;color:#64748b">'+new Date(n.created_at).toLocaleString()+'</small></div></div><h3 style="margin:12px 0 5px">'+escapeHtml(n.title)+'</h3><p style="margin:0;color:#334155;line-height:1.5">'+escapeHtml(n.body)+'</p></article>').join(""):'<div style="text-align:center;padding:30px;color:#64748b">You are all caught up! No new notifications.</div>';
+ list.querySelectorAll("[data-notif]").forEach(card=>card.addEventListener("click",()=>{overlay.remove();go("home");}));
+}
+function escapeHtml(value){return String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function backPage(){if(pageHistory.length>1)pageHistory.pop();const target=pageHistory[pageHistory.length-1]||'home';try{sessionStorage.setItem('sna-last-page',target);localStorage.setItem('sna-last-page',target);}catch(e){}saveStudentPageHistory();if(target==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){openCourse(cid);return;}}if(target==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;openCourseChapterTests(cat);return;}}renderPage(target)}
 window.SNA_HANDLE_ANDROID_BACK=function(){const drawer=document.getElementById('home-menu');if(drawer){closeMenu();return true;}const active=document.querySelector('.page:not(.hidden)')?.id||'home';if(active!=='home'){if(pageHistory.length>1)backPage();else go('home');return true;}return false;};
 
@@ -861,6 +886,7 @@ async function initializeAppAccess(){
  const {data:{session}}=await db.auth.getSession();
  if(startupNavigationVersion!==snaNavigationVersion)return;
  if(session?.user){
+  registerSnaPushNotifications(session.user);
   const returningFromAdmin=new URLSearchParams(location.search).get('fromAdmin')==='1';let saved='home',lastTestId='';try{if(returningFromAdmin){saved='home';pageHistory=['home'];sessionStorage.setItem('sna-last-page','home');localStorage.setItem('sna-last-page','home');sessionStorage.setItem('sna-page-history','[\"home\"]');history.replaceState({},document.title,location.pathname);}else{saved=sessionStorage.getItem('sna-last-page')||localStorage.getItem('sna-last-page')||'home';lastTestId=sessionStorage.getItem('sna-last-test-id')||localStorage.getItem('sna-last-test-id')||'';const raw=sessionStorage.getItem('sna-page-history');const prior=raw?JSON.parse(raw):[];if(Array.isArray(prior))pageHistory=prior.filter(x=>typeof x==='string'&&document.getElementById(x));}}catch(e){}
   if(!document.getElementById(saved))saved='home';if(!pageHistory.length){const fallback=saved==='course'?'norcet':saved==='testcategory'?'course':saved==='testdetail'?'testcategory':'home';pageHistory=fallback===saved?[saved]:[fallback,saved];}else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();
   if(saved==='testdetail'){
