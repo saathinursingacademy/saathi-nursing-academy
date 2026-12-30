@@ -170,6 +170,7 @@
   <button data-view="students" onclick="showView('students')"><span class="ico">♙</span>Students</button>
   <button data-view="courses" onclick="showView('courses')"><span class="ico">▣</span>Courses</button>
   <button data-view="boxes" onclick="showView('boxes')"><span class="ico">▦</span>Manage Boxes</button>
+  <button data-view="homepage" onclick="showView('homepage')"><span class="ico">🖼</span>Homepage Manager</button>
   <button data-view="tests" onclick="showView('tests')"><span class="ico">▤</span>Test Series</button>
   <button data-view="questions" onclick="showView('questions')"><span class="ico">☷</span>Question Bank</button>
   <button data-view="results" onclick="showView('results')"><span class="ico">🏆</span>Results</button>
@@ -216,7 +217,7 @@ async function boot(){
   $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
-  const allowedViews=new Set(["overview","students","courses","boxes","tests","questions","results","enrollments"]);
+  const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments"]);
   const requestedView=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
   const initialView=allowedViews.has(requestedView)?requestedView:"overview";
   showView(initialView,{replaceHistory:true});
@@ -231,14 +232,49 @@ function showView(view,options={}){
  else if(!options.fromHistory)window.history.pushState({adminView:view},"","#"+view);
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("sidebar").classList.remove("open");
- const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
+ const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",homepage:"Homepage Manager",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
  $("pageTitle").textContent=titles[view];
- if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="homepage")loadHomepageManager();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
 }
 window.addEventListener("popstate",()=>{
  const view=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
  showView(view,{fromHistory:true});
 });
+
+
+let homepageBannerFile=null;
+async function loadHomepageManager(){
+ $("view").innerHTML='<div class="welcome"><div><h2>Homepage Manager</h2><p>Manage homepage banners and choose existing courses for Popular Courses.</p></div><span class="welcome-tag">HOMEPAGE CONTENT</span></div><section class="panel"><div class="panel-head"><div><h2>Add Homepage Banner</h2><p class="panel-sub">Image, title, subtitle and display duration.</p></div></div><form id="hpBannerForm" class="box-form"><div><label>Banner title</label><input id="hpTitle" maxlength="140"></div><div><label>Display time (seconds)</label><input id="hpSeconds" type="number" min="2" max="30" value="5" required></div><div class="wide"><label>Subtitle</label><textarea id="hpSubtitle" rows="2"></textarea></div><div class="wide"><label>Banner image *</label><input id="hpImage" type="file" accept="image/png,image/jpeg,image/webp" required></div><div class="wide box-flags"><label><input id="hpShowTitle" type="checkbox" checked> Show title</label><label><input id="hpShowSubtitle" type="checkbox" checked> Show subtitle</label><label><input id="hpPublished" type="checkbox" checked> Publish</label></div><div class="wide"><button class="btn primary" type="submit">Upload & Save Banner</button></div></form><div id="hpBannerList"></div></section><section class="panel"><div class="panel-head"><div><h2>Popular Courses</h2><p class="panel-sub">Select existing published courses. Prices and validity remain linked to Courses.</p></div></div><div id="hpCourseList">Loading courses…</div><button class="btn primary" onclick="saveHomepagePopular()">Save Popular Courses</button><div id="hpCourseMsg"></div></section>';
+ $("hpBannerForm").onsubmit=saveHomepageBanner;
+ await Promise.all([renderHomepageBanners(),renderHomepageCourses()]);
+}
+async function renderHomepageBanners(){
+ const host=$("hpBannerList");const r=await db.from("homepage_banners").select("*").order("sort_order");
+ if(r.error){host.textContent="Could not load banners: "+r.error.message;return;}
+ host.innerHTML=(r.data||[]).map(b=>'<div class="table-wrap" style="margin-top:12px"><table><tr><td><b>'+adminText(b.title)+'</b><br><small>'+adminText(b.subtitle)+'</small></td><td>'+Number(b.display_seconds)+' sec</td><td>'+(b.is_published?'Published':'Hidden')+'</td><td><button class="btn" onclick="toggleHomepageBanner(\''+b.id+'\','+(b.is_published?'false':'true')+')">'+(b.is_published?'Hide':'Publish')+'</button> <button class="btn danger" onclick="deleteHomepageBanner(\''+b.id+'\')">Delete</button></td></tr></table></div>').join('')||'<p>No banners uploaded yet.</p>';
+}
+function adminText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function saveHomepageBanner(e){
+ e.preventDefault();const file=$("hpImage").files[0];if(!file)return;if(file.size>8*1024*1024){alert("Image must be 8 MB or smaller.");return;}
+ const path="homepage/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const up=await db.storage.from("course-banners").upload(path,file,{upsert:false,contentType:file.type});if(up.error){alert("Image upload failed: "+up.error.message);return;}
+ const image_url=db.storage.from("course-banners").getPublicUrl(path).data.publicUrl;
+ const r=await db.from("homepage_banners").insert({title:$("hpTitle").value,subtitle:$("hpSubtitle").value,image_url,show_title:$("hpShowTitle").checked,show_subtitle:$("hpShowSubtitle").checked,display_seconds:Number($("hpSeconds").value),is_published:$("hpPublished").checked,sort_order:Date.now()});
+ if(r.error){alert("Banner save failed: "+r.error.message);return;}e.target.reset();$("hpSeconds").value=5;await renderHomepageBanners();
+}
+async function toggleHomepageBanner(id,visible){const r=await db.from("homepage_banners").update({is_published:visible,updated_at:new Date().toISOString()}).eq("id",id);if(r.error)alert(r.error.message);else renderHomepageBanners();}
+async function deleteHomepageBanner(id){if(!confirm("Delete this homepage banner?"))return;const r=await db.from("homepage_banners").delete().eq("id",id);if(r.error)alert(r.error.message);else renderHomepageBanners();}
+async function renderHomepageCourses(){
+ const host=$("hpCourseList");const [c,p]=await Promise.all([db.from("courses").select("id,title,price_inr,validity_days,is_published").eq("is_published",true).order("title"),db.from("homepage_popular_courses").select("course_id,sort_order,is_visible")]);
+ if(c.error||p.error){host.textContent="Courses could not be loaded.";return;}const chosen=new Map((p.data||[]).map(x=>[x.course_id,x]));
+ host.innerHTML=(c.data||[]).map(x=>{const v=chosen.get(x.id);return '<label style="display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line)"><input type="checkbox" class="hp-course-check" value="'+x.id+'" '+(v?'checked':'')+'><span style="flex:1"><b>'+adminText(x.title)+'</b><small style="display:block">₹'+Number(x.price_inr||0)+' · '+(x.validity_days||'—')+' days validity</small></span><input class="hp-course-order" data-course="'+x.id+'" type="number" value="'+(v?.sort_order??0)+'" style="width:75px" aria-label="Display order"></label>';}).join('')||'<p>No published courses.</p>';
+}
+async function saveHomepagePopular(){
+ const selected=[...document.querySelectorAll(".hp-course-check:checked")];const ids=selected.map(x=>x.value);
+ const del=await db.from("homepage_popular_courses").delete().neq("course_id","00000000-0000-0000-0000-000000000000");if(del.error){$("hpCourseMsg").textContent=del.error.message;return;}
+ if(ids.length){const rows=ids.map(id=>({course_id:id,sort_order:Number(document.querySelector('[data-course="'+id+'"]').value||0),is_visible:true}));const r=await db.from("homepage_popular_courses").insert(rows);if(r.error){$("hpCourseMsg").textContent=r.error.message;return;}}
+ $("hpCourseMsg").textContent="Popular Courses saved."; 
+}
 
 let boxRows=[],boxEditId=null,boxImageFile=null;
 async function loadBoxes(){
@@ -1198,7 +1234,7 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 
 
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
-function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
+function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="homepage")loadHomepageManager();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
 boot();
