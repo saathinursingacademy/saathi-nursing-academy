@@ -189,7 +189,7 @@
  <div class="sidebar-foot"><div class="admin-mini"><div class="avatar">SNA</div><div><b id="adminName">Academy Admin</b><small id="adminEmail">Authorized account</small></div></div><button class="logout" onclick="logout()">↪ &nbsp; Sign out</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="top-actions mobile-menu" onclick="toggleSidebar()">☰</button><div><h1 id="pageTitle">Dashboard Overview</h1><p>Saathi Nursing Academy · Admin workspace</p></div></div><div class="top-actions"><button class="primary" onclick="window.location.href='index.html'">⌂ Student Panel</button><button onclick="refreshCurrent()">↻ Refresh</button><button onclick="showView('courses')">Manage Courses</button></div></header>
+ <header class="topbar"><div style="display:flex;align-items:center;gap:11px"><button class="top-actions mobile-menu" onclick="toggleSidebar()">☰</button><div><h1 id="pageTitle">Dashboard Overview</h1><p>Saathi Nursing Academy · Admin workspace</p></div></div><div class="top-actions"><button class="primary" onclick="window.location.href='index.html?fromAdmin=1'">⌂ Student Panel</button><button onclick="refreshCurrent()">↻ Refresh</button><button onclick="showView('courses')">Manage Courses</button></div></header>
  <div class="content" id="view">
   <div class="welcome"><div><h2>Welcome to Saathi Nursing Academy</h2><p>Your academy operations, students and learning content — all in one place.</p></div><span class="welcome-tag">● SECURE ADMIN AREA</span></div>
   <div class="grid" id="stats"><div class="loading">Loading academy data…</div></div>
@@ -1393,6 +1393,7 @@ function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=cu
 function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="homepage")loadHomepageManager();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
+window.SNA_HANDLE_ANDROID_BACK=function(){if(typeof currentView!=='undefined'&&currentView!=='overview'){showView('overview');return true;}window.location.replace('index.html?fromAdmin=1');return true;};
 boot();
 </script>
 </body></html>
