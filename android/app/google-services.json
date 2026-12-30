@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "4958405709",
+    "project_id": "saathi-nursing-academy",
+    "storage_bucket": "saathi-nursing-academy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:4958405709:android:75f7f99123dd49120dc804",
+        "android_client_info": {
+          "package_name": "com.saathinursingacademy.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBupa9TwXvsqyx_pdZAVG0EHbsBNtkddcM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
