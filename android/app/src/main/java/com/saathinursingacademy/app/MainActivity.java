@@ -1,6 +1,7 @@
 package com.saathinursingacademy.app;
 
 import android.os.Bundle;
+import android.os.Build;
 import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -42,8 +43,26 @@ public class MainActivity extends BridgeActivity {
 
     private final class SNAAndroidBridge {
         @JavascriptInterface
+        public boolean isNativeApp() {
+            return true;
+        }
+
+        @JavascriptInterface
         public String getDeviceId() {
-            return Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+            String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+            return id == null ? "" : id;
+        }
+
+        @JavascriptInterface
+        public String getDeviceLabel() {
+            String manufacturer = Build.MANUFACTURER == null ? "Android" : Build.MANUFACTURER;
+            String model = Build.MODEL == null ? "Phone" : Build.MODEL;
+            return (manufacturer + " " + model).trim();
+        }
+
+        @JavascriptInterface
+        public String getPlatform() {
+            return "Android " + Build.VERSION.RELEASE;
         }
     }
 }
