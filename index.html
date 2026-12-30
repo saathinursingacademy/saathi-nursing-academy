@@ -454,7 +454,7 @@ async function openPublishedTest(id){
  if(r.error||!r.data){go('notfound');return;}
  if(isLive&&r.data.course_id){currentCourseId=r.data.course_id;try{sessionStorage.setItem('sna-last-course-id',currentCourseId);localStorage.setItem('sna-last-course-id',currentCourseId);}catch(e){}}
  activeTest=r.data;activeAttempt=null;activeQuestions=[];activeAnswers={};activeQuestionIndex=0;
- const q=await db.from('questions').select('id,question_text,image_url,options,marks,negative_marks,position').eq('test_id',id).order('position',{ascending:true});
+ const q=await db.rpc('student_get_test_questions',{p_test_id:id});
  if(q.error){showAuthMessage('MCQs load nahi hue: '+q.error.message);return;}
  if(!q.data?.length){showAuthMessage('Is test mein abhi MCQs available nahi hain.');return;}
  activeQuestions=q.data;
@@ -526,7 +526,7 @@ async function resumeStudentTestAttempt(expectedTestId){
   if(r.error||!r.data)return false;
   const t=await db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions').eq('id',r.data.test_id).maybeSingle();
   if(t.error||!t.data)return false;
-  const q=await db.from('questions').select('id,question_text,options,marks,negative_marks,position').eq('test_id',r.data.test_id).order('position',{ascending:true});
+  const q=await db.rpc('student_get_test_questions',{p_test_id:r.data.test_id});
   if(q.error||!q.data?.length)return false;
   const ans=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',r.data.id);
   if(ans.error)return false;
