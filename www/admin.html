@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b59"><title>Admin Panel | Saathi Nursing Academy</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--navy:#102b59;--blue:#245bb0;--gold:#e6bd59;--ink:#172b4d;--muted:#687891;--bg:#f3f6fb;--line:#e3e9f2;--white:#fff;--green:#16835d;--red:#bd3d48}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink)}button,input{font:inherit}button{cursor:pointer}
 .admin-shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
-.sidebar{background:linear-gradient(180deg,#0b2148,#12386e);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.sidebar{background:linear-gradient(180deg,#0b2148,#12386e);color:#fff;padding:22px 15px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:11px;padding:0 7px 18px;border-bottom:1px solid #ffffff22}.brand-mark{width:44px;height:44px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:13px;box-shadow:inset 0 0 0 3px #ffffff18}.brand strong{font-size:13px;letter-spacing:.3px}.brand small{display:block;color:#e8cc82;font-size:9px;margin-top:4px;letter-spacing:.7px}
 .menu-label{font-size:10px;color:#9fb5d5;font-weight:800;letter-spacing:1.4px;padding:0 10px}
-.nav{display:grid;gap:5px}.nav button{width:100%;border:0;background:transparent;color:#dbe7f7;text-align:left;padding:12px 13px;border-radius:10px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:13px;white-space:nowrap;min-height:44px}.nav button:hover,.nav button.active{background:#ffffff18;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;text-align:center;font-size:16px;border-radius:7px;background:#ffffff12}
+.nav{display:grid;gap:5px;flex:0 0 auto}.nav button{width:100%;border:0;background:transparent;color:#dbe7f7;text-align:left;padding:12px 13px;border-radius:10px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:13px;white-space:nowrap;min-height:44px}.nav button:hover,.nav button.active{background:#ffffff18;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;text-align:center;font-size:16px;border-radius:7px;background:#ffffff12}
 .sidebar-foot{margin-top:auto;border-top:1px solid #ffffff22;padding:15px 7px 0}.admin-mini{display:flex;align-items:center;gap:10px;margin-bottom:14px}.avatar{width:35px;height:35px;border-radius:50%;background:#e7c46c;color:#102b59;display:grid;place-items:center;font-weight:900}.admin-mini b{display:block;font-size:12px}.admin-mini small{display:block;color:#b8cbe4;font-size:10px;margin-top:3px}.logout{width:100%;border:1px solid #ffffff35;background:#ffffff10;color:#fff;border-radius:9px;padding:10px;font-weight:700}
 .main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:3}.topbar h1{font-size:18px;margin:0;color:#122e55}.topbar p{font-size:11px;color:var(--muted);margin:5px 0 0}.top-actions{display:flex;align-items:center;gap:9px}.top-actions button,.btn{border:1px solid #d7e0ec;background:#fff;color:#244875;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:750}.top-actions button.primary,.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.content{padding:27px 30px 50px;width:100%;max-width:none;margin:0}.welcome{background:linear-gradient(115deg,#102b59 0%,#1c4b89 60%,#2864b3 100%);border-radius:18px;padding:26px 28px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:21px;overflow:hidden;position:relative}.welcome:after{content:"";width:190px;height:190px;border:25px solid #ffffff13;border-radius:50%;position:absolute;right:8%;top:-95px}.welcome h2{font-size:21px;margin:0 0 7px;position:relative;z-index:1}.welcome p{font-size:12px;color:#dbe8fa;margin:0;position:relative;z-index:1}.welcome .welcome-tag{background:#ffffff19;border:1px solid #ffffff3b;color:#f3d98d;border-radius:30px;padding:8px 12px;font-size:10px;font-weight:800;position:relative;z-index:1}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 7px 22px #102b5909;transition:transform .18s,box-shadow .18s}.stat:hover{transform:translateY(-2px);box-shadow:0 12px 26px #102b5912}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:10px;background:#edf3fc;color:#255ca3;display:grid;place-items:center;font-size:17px}.stat strong{display:block;font-size:27px;color:#163b70;margin:12px 0 4px}.stat small{font-size:10px;color:#8a97aa}
@@ -20,7 +20,8 @@
 .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:590px}th{text-align:left;background:#f7f9fc;color:#718097;font-size:10px;letter-spacing:.5px;padding:11px 12px;font-weight:800}td{padding:12px;border-top:1px solid #edf0f5;font-size:12px;color:#314967}td b{color:#18385f}.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}.pill.draft{background:#fff5dc;color:#966a10}.pill.live{background:#e5f6ef;color:#13744f}.pill.neutral{background:#eef2f7;color:#5c6c81}
 .student-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.student-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.filter-btn{border:1px solid #d9e1ed;background:#fff;color:#50627b;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:750}.filter-btn.active{background:#eaf1fb;border-color:#b9cce6;color:#19477f}.student-actions{display:flex;gap:7px;align-items:center}.student-actions button{border:1px solid #d8e2ef;background:#fff;color:#24528b;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:800}.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.detail-item{background:#f7f9fc;border:1px solid #e8edf4;border-radius:10px;padding:12px}.detail-item small{display:block;color:#78879b;font-size:10px;margin-bottom:6px}.detail-item b{font-size:12px;overflow-wrap:anywhere}.detail-section{margin-top:18px}.detail-section h3{font-size:13px;margin:0 0 10px}.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}.empty strong{display:block;color:#314967;margin-bottom:6px}.notice{background:#fff8e8;border:1px solid #f0dfb4;color:#775b1b;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.5;margin-top:15px}.error{background:#fff0f0;color:#a32d38;border:1px solid #f2caca;padding:12px;border-radius:10px;font-size:12px;margin-bottom:12px}.loading{color:var(--muted);font-size:12px;padding:18px}.mobile-menu{display:none}
 @media(min-width:651px){.content{width:100%;max-width:none}.main{width:100%;min-width:0}}
-@media(max-width:1000px){.admin-shell{grid-template-columns:220px minmax(0,1fr)}.content{padding:22px 20px}.topbar{padding:0 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#app.admin-shell[style*="display:none"]{display:none!important}
+ @media(max-width:1000px){.admin-shell{grid-template-columns:220px minmax(0,1fr)}.content{padding:22px 20px}.topbar{padding:0 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
  .admin-shell{display:block;width:100%;min-height:100vh}
  .sidebar{position:fixed;z-index:8;left:-270px;top:0;width:250px;height:100vh;min-height:100vh;padding:18px 13px;gap:18px;transition:left .2s;overflow-y:auto}
@@ -97,6 +98,15 @@
 .ts-note{font-size:11px;color:#73839a;line-height:1.5}
 @media(max-width:650px){#tsCategoryManager .content-item,#tsFolderManager .content-item{align-items:flex-start;flex-direction:column}.course-row-actions{width:100%}}
 
+
+.hp-course-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;background:#f3f7fd;border:1px solid #dfe8f4;border-radius:11px;margin-bottom:10px}.hp-course-summary b,.hp-course-summary small{display:block}.hp-course-summary b{font-size:12px;color:#193b68}.hp-course-summary small{font-size:10px;color:#72829a;margin-top:4px}.hp-course-list{display:grid;gap:9px}.hp-course-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e2e9f2;border-radius:11px;background:#fff}.hp-course-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.hp-course-main input{width:18px;height:18px;flex:0 0 18px}.hp-course-name{min-width:0}.hp-course-name b,.hp-course-name small{display:block}.hp-course-name b{font-size:12px;color:#1a3c67}.hp-course-name small{font-size:10px;color:#73839a;margin-top:4px}.hp-course-controls{display:flex;align-items:center;gap:10px}.hp-order-label{display:flex;align-items:center;gap:5px;font-size:10px;color:#73839a;font-weight:750}.hp-order-label input{width:65px;padding:8px;border:1px solid #d9e1ed;border-radius:7px;font:inherit;color:#244875}.hp-course-row input:disabled{opacity:.45}@media(max-width:560px){.hp-course-row{align-items:flex-start;flex-direction:column}.hp-course-controls{width:100%;justify-content:space-between;padding-left:28px}.hp-course-summary{align-items:flex-start;flex-direction:column}}
+.hp-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 15px}
+.hp-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:12px 14px;border:1px solid #dce5f1;border-radius:12px;background:#fff;color:#385575;font-size:13px;font-weight:800;box-shadow:0 3px 12px #102b5908}
+.hp-tab.active{background:linear-gradient(120deg,#102b59,#245bb0);border-color:#173f78;color:#fff;box-shadow:0 6px 16px #102b5922}
+.hp-tab-panel{margin-top:0}
+@media(max-width:480px){.hp-tabs{gap:7px}.hp-tab{min-height:50px;padding:10px 7px;font-size:11px;line-height:1.3;text-align:center}}
+
+
 /* Question Bank responsive layout refinement */
 #view .qb-total-card{min-height:112px}
 #view .panel:has(.qb-toolbar){min-width:0;overflow:hidden}
@@ -153,11 +163,6 @@
  #app .welcome,#app .grid,#app .panel{max-width:100%;min-width:0}
 }
 
-
-/* Clean UI: remove decorative golden separator lines */
-.brand-mark{border-color:#ffffff55!important}
-.nav button.active,.nav button.active:hover{box-shadow:none!important}
-
 /* Global cleanup: remove gold-colored line accents */
 .brand-mark{border-color:#ffffff55!important;box-shadow:none!important}
 .nav button.active,.nav button.active:hover{box-shadow:none!important;border-left:0!important}
@@ -175,6 +180,7 @@
   <button data-view="students" onclick="showView('students')"><span class="ico">♙</span>Students</button>
   <button data-view="courses" onclick="showView('courses')"><span class="ico">▣</span>Courses</button>
   <button data-view="boxes" onclick="showView('boxes')"><span class="ico">▦</span>Manage Boxes</button>
+  <button data-view="homepage" onclick="showView('homepage')"><span class="ico">🖼</span>Homepage Manager</button>
   <button data-view="tests" onclick="showView('tests')"><span class="ico">▤</span>Test Series</button>
   <button data-view="questions" onclick="showView('questions')"><span class="ico">☷</span>Question Bank</button>
   <button data-view="results" onclick="showView('results')"><span class="ico">🏆</span>Results</button>
@@ -195,6 +201,7 @@
 <script>
 const SUPABASE_URL="https://fejbejbzbbspxchvbfgg.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_gnu8ZaNrdHPb0HScJUKNbw_19QdyDR7";
+if(!window.supabase?.createClient){document.getElementById("access").textContent="Secure admin service could not load. Check internet connection and reload.";throw new Error("Supabase JavaScript library failed to load from both CDNs.");}
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:"sb-fejbejbzbbspxchvbfgg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let currentView="overview",currentRows=[],activeConfig=null,studentFilter="all",studentSort="newest",studentRows=[];
 const $=id=>document.getElementById(id);
@@ -221,7 +228,7 @@ async function boot(){
   $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
-  const allowedViews=new Set(["overview","students","courses","boxes","tests","questions","results","enrollments"]);
+  const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments"]);
   const requestedView=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
   const initialView=allowedViews.has(requestedView)?requestedView:"overview";
   showView(initialView,{replaceHistory:true});
@@ -229,21 +236,112 @@ async function boot(){
 }
 function toggleSidebar(){$("sidebar").classList.toggle("open")}
 function showView(view,options={}){
- const allowedViews=new Set(["overview","students","courses","boxes","tests","questions","results","enrollments"]);
+ const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments"]);
  if(!allowedViews.has(view))view="overview";
  currentView=view;
  if(options.replaceHistory)window.history.replaceState({adminView:view},"","#"+view);
  else if(!options.fromHistory)window.history.pushState({adminView:view},"","#"+view);
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("sidebar").classList.remove("open");
- const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
+ const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",homepage:"Homepage Manager",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
  $("pageTitle").textContent=titles[view];
- if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="homepage")loadHomepageManager();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
 }
 window.addEventListener("popstate",()=>{
  const view=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
  showView(view,{fromHistory:true});
 });
+
+
+let homepageBannerFile=null;
+async function loadHomepageManager(){
+  $("view").innerHTML='<div class="welcome"><div><h2>Homepage Manager</h2><p>Manage homepage banners here. Popular Test Series is managed from Course Management.</p></div><span class="welcome-tag">HOMEPAGE CONTENT</span></div><section class="panel hp-tab-panel" id="hpBannerPanel"><div class="panel-head"><div><h2>Add Homepage Banner</h2><p class="panel-sub">Image, title, subtitle and display duration.</p></div></div><form id="hpBannerForm" class="box-form"><div><label>Banner title</label><input id="hpTitle" maxlength="140"></div><div><label>Display time (seconds)</label><input id="hpSeconds" type="number" min="2" max="30" value="2" required></div><div class="wide"><label>Subtitle</label><textarea id="hpSubtitle" rows="2"></textarea></div><div class="wide"><label>Banner image *</label><input id="hpImage" type="file" accept="image/png,image/jpeg,image/webp" multiple required><small>Select multiple images. Each banner will display for 2 seconds.</small></div><div class="wide box-flags"><label><input id="hpShowTitle" type="checkbox" checked> Show title</label><label><input id="hpShowSubtitle" type="checkbox" checked> Show subtitle</label><label><input id="hpPublished" type="checkbox" checked> Publish</label></div><div class="wide"><button class="btn primary" type="submit">Upload & Save Banners</button></div></form><div id="hpBannerList"></div></section>';
+ $("hpBannerForm").onsubmit=saveHomepageBanner;
+  await renderHomepageBanners();
+ }
+
+async function renderHomepageBanners(){
+ const host=$("hpBannerList");const r=await db.from("homepage_banners").select("*").order("sort_order");
+ if(r.error){host.textContent="Could not load banners: "+r.error.message;return;}
+ host.innerHTML=(r.data||[]).map(b=>`<div class="table-wrap" style="margin-top:12px;padding:10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img src="${adminText(b.image_url)}" alt="Banner preview" loading="lazy" style="width:120px;height:68px;object-fit:cover;border-radius:8px;border:1px solid #ddd"><div style="flex:1;min-width:140px"><b>${adminText(b.title)}</b><br><small>${Number(b.display_seconds)} sec · ${b.is_published?'Published':'Hidden'}</small></div><div><button class="btn" onclick="editHomepageBanner(&quot;${b.id}&quot;)">Edit</button> <button class="btn" onclick="toggleHomepageBanner(&quot;${b.id}&quot;,${b.is_published?'false':'true'})">${b.is_published?'Hide':'Publish'}</button> <button class="btn danger" onclick="deleteHomepageBanner(&quot;${b.id}&quot;)">Delete</button></div></div></div>`).join("")||"<p>No banners uploaded yet.</p>";
+}
+function adminText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function saveHomepageBanner(e){
+ e.preventDefault();const files=Array.from($("hpImage").files||[]);if(!files.length){alert("Please select at least one banner image.");return;}
+ const oversized=files.filter(file=>file.size>8*1024*1024);if(oversized.length){alert("These images are larger than 8 MB: "+oversized.map(x=>x.name).join(", "));return;}
+ const orderResult=await db.from("homepage_banners").select("sort_order").order("sort_order",{ascending:false}).limit(1);
+ if(orderResult.error){alert("Could not prepare banner order: "+orderResult.error.message);return;}
+ let nextOrder=Number(orderResult.data?.[0]?.sort_order||0)+1;let saved=0;const failed=[];
+ const button=e.target.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent="Starting upload…";}
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ try{
+  for(let index=0;index<files.length;index++){
+   const file=files[index];let storagePath=null;let uploaded=false;
+   try{
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    for(let attempt=1;attempt<=4;attempt++){
+     storagePath="homepage/"+Date.now()+"-"+nextOrder+"-"+attempt+"-"+safeName;
+     if(button)button.textContent="Uploading "+(index+1)+"/"+files.length+" · attempt "+attempt+"/4";
+     const up=await db.storage.from("course-banners").upload(storagePath,file,{upsert:false,contentType:file.type||"image/jpeg",cacheControl:"3600"});
+     if(!up.error){uploaded=true;break;}
+     if(attempt<4)await wait(1500*attempt);
+     else throw new Error("Storage upload failed after 4 attempts: "+up.error.message);
+    }
+    const image_url=db.storage.from("course-banners").getPublicUrl(storagePath).data.publicUrl;
+    const title=file.name.replace(/\\.[^.]+$/,"");
+    if(button)button.textContent="Saving "+(index+1)+"/"+files.length+"…";
+    const insertResult=await db.from("homepage_banners").insert({title,subtitle:"",image_url,show_title:false,show_subtitle:false,display_seconds:2,is_published:$("hpPublished").checked,sort_order:nextOrder}).select("id").single();
+    if(insertResult.error||!insertResult.data?.id)throw new Error("Image uploaded but database save was not confirmed: "+(insertResult.error?.message||"No banner ID returned"));
+    const verify=await db.from("homepage_banners").select("id").eq("id",insertResult.data.id).maybeSingle();
+    if(verify.error||!verify.data?.id)throw new Error("Database verification failed: "+(verify.error?.message||"Saved row not found"));
+    saved++;nextOrder++;await renderHomepageBanners();
+   }catch(fileError){
+    if(uploaded&&storagePath){const cleanup=await db.storage.from("course-banners").remove([storagePath]);if(cleanup.error)fileError.message+="; temporary image cleanup failed: "+cleanup.error.message;}
+    failed.push(file.name+" ("+fileError.message+")");
+   }
+   if(button)button.textContent="Completed "+(index+1)+"/"+files.length+" · saved "+saved;
+  }
+  e.target.reset();$("hpSeconds").value=2;await renderHomepageBanners();
+  let message=saved+" banner(s) uploaded and database-verified.";
+  if(failed.length)message+="\n\nSkipped "+failed.length+" failed banner(s):\n"+failed.join("\n");
+  else message+=" All selected banners uploaded successfully.";
+  alert(message);
+ }catch(err){alert("Bulk upload process error: "+err.message);await renderHomepageBanners();}
+ finally{if(button){button.disabled=false;button.textContent="Upload & Save Banners";}}
+}
+async function editHomepageBanner(id){const r=await db.from("homepage_banners").select("*").eq("id",id).single();if(r.error){alert(r.error.message);return;}const b=r.data,title=prompt("Banner title",b.title);if(title===null)return;const subtitle=prompt("Banner subtitle",b.subtitle);if(subtitle===null)return;const seconds=Number(prompt("Display time in seconds (2-30)",b.display_seconds));if(!Number.isInteger(seconds)||seconds<2||seconds>30){alert("Enter 2 to 30 seconds.");return;}const order=Number(prompt("Display order",b.sort_order));if(!Number.isFinite(order)){alert("Invalid display order.");return;}const u=await db.from("homepage_banners").update({title,subtitle,display_seconds:seconds,sort_order:order,updated_at:new Date().toISOString()}).eq("id",id);if(u.error)alert(u.error.message);else renderHomepageBanners();}
+async function toggleHomepageBanner(id,visible){const r=await db.from("homepage_banners").update({is_published:visible,updated_at:new Date().toISOString()}).eq("id",id);if(r.error)alert(r.error.message);else renderHomepageBanners();}
+async function deleteHomepageBanner(id){if(!confirm("Delete this homepage banner?"))return;const r=await db.from("homepage_banners").delete().eq("id",id);if(r.error)alert(r.error.message);else renderHomepageBanners();}
+async function renderHomepageCourses(){
+ const host=$("hpCourseList");host.innerHTML='<div class="loading">Loading courses and saved homepage settings…</div>';
+ const [c,p]=await Promise.all([
+  db.from("courses").select("id,title,price_inr,validity_days,is_published").order("title"),
+  db.from("homepage_popular_courses").select("course_id,sort_order,is_visible")
+ ]);
+ if(c.error||p.error){host.innerHTML='<div class="error">Courses could not be loaded: '+adminText(c.error?.message||p.error?.message||"Unknown error")+'</div>';return;}
+ const saved=new Map((p.data||[]).map(x=>[x.course_id,x]));
+ const rows=c.data||[];
+ if(!rows.length){host.innerHTML='<div class="empty"><strong>No courses found</strong>Add a course in Courses first.</div>';return;}
+ const active=rows.filter(x=>x.is_published);
+ host.innerHTML='<div class="hp-course-summary"><div><b>'+active.length+' published course(s)</b><small>Tick the courses you want to show on the homepage.</small></div><span class="pill live">'+rows.filter(x=>saved.get(x.id)?.is_visible).length+' currently visible</span></div><div class="hp-course-list">'+rows.map(x=>{
+  const v=saved.get(x.id),visible=!!v?.is_visible&&!!x.is_published;
+  return '<div class="hp-course-row"><label class="hp-course-main"><input type="checkbox" class="hp-course-check" value="'+adminText(x.id)+'" '+(visible?'checked':'')+' '+(!x.is_published?'disabled':'')+'><span class="hp-course-name"><b>'+adminText(x.title)+'</b><small>₹'+Number(x.price_inr||0)+' · '+(x.validity_days||'—')+' days validity</small></span></label><div class="hp-course-controls"><span class="pill '+(x.is_published?'live':'neutral')+'">'+(x.is_published?'Published':'Unpublished')+'</span><label class="hp-order-label">Order <input class="hp-course-order" data-course="'+adminText(x.id)+'" type="number" min="0" step="1" value="'+(v?.sort_order??(rows.indexOf(x)+1)*10)+'" '+(!visible?'disabled':'')+'></label></div></div>';
+ }).join('')+'</div><p class="course-hint">Price aur validity yahan edit nahi hoti. Ye details Courses section se automatically aati hain. Unpublished courses homepage par show nahi ho sakte.</p>';
+ host.querySelectorAll(".hp-course-check").forEach(box=>box.addEventListener("change",()=>{const order=host.querySelector('[data-course="'+box.value+'"]');if(order)order.disabled=!box.checked;}));
+}
+async function saveHomepagePopular(){
+ const host=$("hpCourseList"),msg=$("hpCourseMsg"),checks=[...host.querySelectorAll(".hp-course-check")];
+ if(!checks.length){msg.innerHTML='<div class="error">Course list load nahi hui. Refresh karke dobara try karo.</div>';return;}
+ const rows=checks.map(box=>({course_id:box.value,is_visible:box.checked,sort_order:Math.max(0,Number(host.querySelector('[data-course="'+box.value+'"]')?.value)||0),updated_at:new Date().toISOString()}));
+ const button=document.querySelector('#hpCoursesPanel button[onclick="saveHomepagePopular()"]');
+ if(button){button.disabled=true;button.textContent="Saving…";}
+ msg.textContent="Saving homepage course settings…";
+ const r=await db.from("homepage_popular_courses").upsert(rows,{onConflict:"course_id"});
+ if(button){button.disabled=false;button.textContent="Save Popular Courses";}
+ if(r.error){msg.innerHTML='<div class="error">Save nahi hua: '+adminText(r.error.message)+'</div>';return;}
+ msg.innerHTML='<div class="notice" style="margin-top:12px">Popular Courses settings saved. Homepage par changes dekhne ke liye page refresh karo.</div>';
+ await renderHomepageCourses();
+}
 
 let boxRows=[],boxEditId=null,boxImageFile=null;
 async function loadBoxes(){
@@ -966,7 +1064,7 @@ function slugifyCourse(value){return String(value||"").toLowerCase().trim().repl
 function safeFileName(value){return String(value||"file").toLowerCase().replace(/[^a-z0-9._-]+/g,"-").replace(/-+/g,"-").slice(-90);}
 
 async function loadCourses(){
- $("view").innerHTML='<div class="welcome"><div><h2>Course Management</h2><p>Add course details, banner image, chapters and all learning content in one place.</p></div><span class="welcome-tag">COURSE BUILDER</span></div><div class="grid course-stats" id="courseStats"><div class="loading">Loading course summary…</div></div><section class="panel"><div class="panel-head"><div><h2 id="courseFormHeading">Add New Course</h2><p class="panel-sub">Complete course details, upload its banner and build the content list below.</p></div><button class="btn" id="courseCancelBtn" style="display:none" onclick="resetCourseForm()">Cancel edit</button></div><div id="courseMessage"></div><form id="courseForm" class="course-form" onsubmit="event.preventDefault();saveCourse(false)"><div class="course-field"><label for="courseTitle">Course Name *</label><input id="courseTitle" oninput="updateStudentCoursePreview()" required maxlength="120" placeholder="e.g. NORCET Complete Course"></div><div class="course-field"><label for="courseCategory">Category *</label><input id="courseCategory" oninput="updateStudentCoursePreview()" required maxlength="80" list="courseCategories" placeholder="Choose or type category"><datalist id="courseCategories"><option value="NORCET"><option value="Nursing Officer"><option value="Rajasthan CHO"><option value="Bihar CHO"><option value="RRB Nursing"><option value="Revision"><option value="Free"></datalist></div><div class="course-field"><label for="coursePrice">Course Price (₹) *</label><input id="coursePrice" oninput="updateStudentCoursePreview()" type="number" min="0" step="1" required value="0" placeholder="0"></div><div class="course-field"><label for="courseOriginalPrice">Original Price (₹)</label><input id="courseOriginalPrice" oninput="updateStudentCoursePreview()" type="number" min="0" step="1" placeholder="Optional"></div><div class="course-field"><label for="courseValidityDays">Course Validity (Days) *</label><input id="courseValidityDays" type="number" min="1" max="3650" step="1" required value="120" placeholder="e.g. 120"><div class="course-hint">Set this course access duration separately. Existing enrollments are not changed.</div></div><div class="course-field full"><label for="courseDescription">Course Description</label><textarea id="courseDescription" oninput="updateStudentCoursePreview()" maxlength="2000" placeholder="What will students learn in this course?"></textarea></div><div class="course-field full"><label for="courseBanner">Course Banner Image</label><input id="courseBanner" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewCourseBanner()"><div class="course-hint">JPG, PNG or WebP · Maximum 5 MB</div><div id="courseBannerPreviewWrap"></div></div><div class="course-field full"><label>Student Panel Preview</label><div id="studentCoursePreview" class="course-preview-card"><div class="course-preview-body"><b>Course title will appear here</b><p class="panel-sub">Banner, title, category and price will match the student course card.</p><strong style="color:#245bb0">₹0</strong></div></div><div class="course-hint">This preview uses the same banner-first card format students see in Test Series.</div></div><div class="course-field full"><div class="course-hint">Course URL slug is generated automatically. Save the course first, then add chapters, PDFs, videos, notes and tests in the Course Content section.</div></div><div class="course-form-actions"><button class="btn primary" type="submit">Save as Draft</button><button class="btn" type="button" onclick="saveCourse(true)">Save &amp; Publish</button><button class="btn" type="button" onclick="resetCourseForm()">Clear</button></div></form><div id="courseBuilder" class="course-builder" style="display:none"></div></section><section class="panel"><div class="panel-head"><div><h2>Course List</h2><p class="panel-sub">Search, filter, edit and change course visibility.</p></div><div class="course-toolbar"><input id="courseSearch" class="search" placeholder="Search courses…" oninput="renderCourses()"><select id="courseCategoryFilter" class="search" style="min-width:150px" onchange="renderCourses()"><option value="all">All categories</option></select><button class="course-filter active" data-course-status="all" onclick="setCourseStatus(&quot;all&quot;)">All</button><button class="course-filter" data-course-status="published" onclick="setCourseStatus(&quot;published&quot;)">Published</button><button class="course-filter" data-course-status="draft" onclick="setCourseStatus(&quot;draft&quot;)">Draft</button></div></div><div id="courseTable" class="loading">Loading courses…</div></section>';
+ $("view").innerHTML='<div class="welcome"><div><h2>Course Management</h2><p>Add course details, banner image, chapters and all learning content in one place.</p></div><span class="welcome-tag">COURSE BUILDER</span></div><div class="grid course-stats" id="courseStats"><div class="loading">Loading course summary…</div></div><section class="panel"><div class="panel-head"><div><h2 id="courseFormHeading">Add New Course</h2><p class="panel-sub">Complete course details, upload its banner and build the content list below.</p></div><button class="btn" id="courseCancelBtn" style="display:none" onclick="resetCourseForm()">Cancel edit</button></div><div id="courseMessage"></div><form id="courseForm" class="course-form" onsubmit="event.preventDefault();saveCourse(false)"><div class="course-field"><label for="courseTitle">Course Name *</label><input id="courseTitle" oninput="updateStudentCoursePreview()" required maxlength="120" placeholder="e.g. NORCET Complete Course"></div><div class="course-field"><label for="courseCategory">Category *</label><input id="courseCategory" oninput="updateStudentCoursePreview()" required maxlength="80" list="courseCategories" placeholder="Choose or type category"><datalist id="courseCategories"><option value="NORCET"><option value="Nursing Officer"><option value="Rajasthan CHO"><option value="Bihar CHO"><option value="RRB Nursing"><option value="Revision"><option value="Free"></datalist></div><div class="course-field"><label for="coursePrice">Course Price (₹) *</label><input id="coursePrice" oninput="updateStudentCoursePreview()" type="number" min="0" step="1" required value="0" placeholder="0"></div><div class="course-field"><label for="courseOriginalPrice">Original Price (₹)</label><input id="courseOriginalPrice" oninput="updateStudentCoursePreview()" type="number" min="0" step="1" placeholder="Optional"></div><div class="course-field"><label for="courseValidityDays">Course Validity (Days) *</label><input id="courseValidityDays" type="number" min="1" max="3650" step="1" required value="120" placeholder="e.g. 120"><div class="course-hint">Set this course access duration separately. Existing enrollments are not changed.</div></div><div class="course-field full"><label for="courseDescription">Course Description</label><textarea id="courseDescription" oninput="updateStudentCoursePreview()" maxlength="2000" placeholder="What will students learn in this course?"></textarea></div><div class="course-field full"><label for="courseBanner">Course Banner Image</label><input id="courseBanner" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewCourseBanner()"><div class="course-hint">JPG, PNG or WebP · Maximum 5 MB</div><div id="courseBannerPreviewWrap"></div></div><div class="course-field full"><label>Student Panel Preview</label><div id="studentCoursePreview" class="course-preview-card"><div class="course-preview-body"><b>Course title will appear here</b><p class="panel-sub">Banner, title, category and price will match the student course card.</p><strong style="color:#245bb0">₹0</strong></div></div><div class="course-hint">This preview uses the same banner-first card format students see in Test Series.</div></div><div class="course-field full"><div class="course-hint">Course URL slug is generated automatically. Save the course first, then add chapters, PDFs, videos, notes and tests in the Course Content section.</div></div><div class="course-form-actions"><button class="btn primary" type="submit">Save as Draft</button><button class="btn" type="button" onclick="saveCourse(true)">Save &amp; Publish</button><button class="btn" type="button" onclick="resetCourseForm()">Clear</button></div></form><div id="courseBuilder" class="course-builder" style="display:none"></div></section><section class="panel"><div class="panel-head"><div><h2>Course List</h2><p class="panel-sub">Search, filter, edit and change course visibility.</p></div><div class="course-toolbar"><input id="courseSearch" class="search" placeholder="Search courses…" oninput="renderCourses()"><select id="courseCategoryFilter" class="search" style="min-width:150px" onchange="renderCourses()"><option value="all">All categories</option></select><button class="course-filter active" data-course-status="all" onclick="setCourseStatus(&quot;all&quot;)">All</button><button class="course-filter" data-course-status="published" onclick="setCourseStatus(&quot;published&quot;)">Published</button><button class="course-filter" data-course-status="draft" onclick="setCourseStatus(&quot;draft&quot;)">Draft</button></div></div><div id="courseTable" class="loading">Loading courses…</div></section><section class="panel"><div class="panel-head"><div><h2>Popular Test Series</h2><p class="panel-sub">Select published courses for the existing Popular Test Series design. Banner, price and validity come from Courses.</p></div></div><div id="popularTestSeriesManager">Loading…</div><button class="btn primary" type="button" onclick="savePopularTestSeries()">Save Popular Test Series</button><div id="popularTestSeriesMessage"></div></section>';
  const r=await db.from("courses").select("id,slug,title,description,category,price_inr,original_price_inr,discount_percent,validity_days,is_published,banner_url,created_at").neq("slug","daily-live-test").order("created_at",{ascending:false}).limit(500);
  if(r.error){$("courseStats").innerHTML='<div class="error">'+esc(r.error.message)+'</div>'; $("courseTable").innerHTML="";return;}
  courseRows=r.data||[];
@@ -983,13 +1081,33 @@ async function loadCourses(){
    courseRows=courseRows.map(x=>({...x,chapter_count:counts[x.id]?.chapters||0,content_count:counts[x.id]?.contents||0}));
   }
  }
- renderCourseStats();renderCourses();
+ renderCourseStats();renderCourses();await renderPopularTestSeriesManager();
 }
 function renderCourseStats(){
  const published=courseRows.filter(x=>x.is_published).length,drafts=courseRows.length-published,free=courseRows.filter(x=>Number(x.price_inr)===0).length;
  $("courseStats").innerHTML=statCard("Total Courses",courseRows.length,"▣","All course records")+statCard("Published",published,"✓","Visible to students")+statCard("Draft",drafts,"✎","Not visible to students")+statCard("Free Courses",free,"★","Price set to ₹0");
  const categorySelect=$("courseCategoryFilter");if(categorySelect){const previous=categorySelect.value;categorySelect.innerHTML='<option value="all">All categories</option>'+[...new Set(courseRows.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");categorySelect.value=[...categorySelect.options].some(o=>o.value===previous)?previous:"all";}
 }
+async function renderPopularTestSeriesManager(){
+ const host=$("popularTestSeriesManager");if(!host)return;
+ const [p,c]=await Promise.all([db.from("homepage_popular_test_series").select("course_id,is_visible,sort_order,is_live"),db.from("courses").select("id,title,is_published,banner_url,price_inr,validity_days").order("title")]);
+ if(p.error||c.error){host.innerHTML='<div class="error">Could not load settings: '+adminText(p.error?.message||c.error?.message||"Unknown error")+'</div>';return;}
+ const saved=new Map((p.data||[]).map(x=>[x.course_id,x]));
+ const rows=(c.data||[]).filter(x=>x.is_published);
+ host.innerHTML=rows.length?'<div class="hp-course-list">'+rows.map((x,i)=>{const v=saved.get(x.id),on=!!v?.is_visible;return '<div class="hp-course-row"><label class="hp-course-main"><input type="checkbox" class="pts-check" value="'+adminText(x.id)+'" '+(on?'checked':'')+'><span class="hp-course-name"><b>'+adminText(x.title)+'</b><small>₹'+Number(x.price_inr||0)+' · '+(x.validity_days||'—')+' days'+(x.banner_url?' · Banner available':' · No banner')+'</small></span></label><div class="hp-course-controls"><label class="hp-order-label">Order <input class="pts-order" data-course="'+adminText(x.id)+'" type="number" min="0" value="'+(v?.sort_order??(i+1)*10)+'" '+(!on?'disabled':'')+'></label><label class="hp-order-label"><input type="checkbox" class="pts-live" data-course="'+adminText(x.id)+'" '+(v?.is_live!==false?'checked':'')+' '+(!on?'disabled':'')+'> LIVE badge</label></div></div>';}).join('')+'</div>':'<div class="empty">No published courses available. Publish a course first.';
+ host.querySelectorAll(".pts-check").forEach(box=>box.addEventListener("change",()=>{const order=host.querySelector('.pts-order[data-course="'+box.value+'"]');const live=host.querySelector('.pts-live[data-course="'+box.value+'"]');if(order)order.disabled=!box.checked;if(live)live.disabled=!box.checked;}));
+}
+async function savePopularTestSeries(){
+ const host=$("popularTestSeriesManager"),msg=$("popularTestSeriesMessage"),checks=[...host.querySelectorAll(".pts-check")];
+ if(!checks.length){msg.textContent="Published course list load nahi hui.";return;}
+ const rows=checks.map(box=>({course_id:box.value,is_visible:box.checked,sort_order:Math.max(0,Number(host.querySelector('.pts-order[data-course="'+box.value+'"]')?.value)||0),is_live:!!host.querySelector('.pts-live[data-course="'+box.value+'"]')?.checked,updated_at:new Date().toISOString()}));
+ const button=document.querySelector('button[onclick="savePopularTestSeries()"]');if(button){button.disabled=true;button.textContent="Saving…";}
+ const result=await db.from("homepage_popular_test_series").upsert(rows,{onConflict:"course_id"});
+ if(button){button.disabled=false;button.textContent="Save Popular Test Series";}
+ if(result.error){msg.textContent="Save failed: "+result.error.message;return;}
+ msg.textContent="Popular Test Series saved. Refresh student homepage to see changes.";await renderPopularTestSeriesManager();
+}
+
 function setCourseStatus(value){courseStatusFilter=value;document.querySelectorAll("[data-course-status]").forEach(b=>b.classList.toggle("active",b.dataset.courseStatus===value));renderCourses();}
 function renderCourses(){
  if(!$("courseTable"))return;
@@ -1203,7 +1321,7 @@ async function cancelStudentEnrollment(enrollmentId,studentId){
 
 
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
-function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
+function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="homepage")loadHomepageManager();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
 async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
 boot();
