@@ -253,7 +253,7 @@ window.addEventListener("popstate",()=>{
 
 let homepageBannerFile=null;
 async function loadHomepageManager(){
-  $("view").innerHTML='<div class="welcome"><div><h2>Homepage Manager</h2><p>Manage homepage banners here. Popular Test Series is managed from Course Management.</p></div><span class="welcome-tag">HOMEPAGE CONTENT</span></div><section class="panel hp-tab-panel" id="hpBannerPanel"><div class="panel-head"><div><h2>Add Homepage Banner</h2><p class="panel-sub">Image, title, subtitle and display duration.</p></div></div><form id="hpBannerForm" class="box-form"><div><label>Banner title</label><input id="hpTitle" maxlength="140"></div><div><label>Display time (seconds)</label><input id="hpSeconds" type="number" min="2" max="30" value="5" required></div><div class="wide"><label>Subtitle</label><textarea id="hpSubtitle" rows="2"></textarea></div><div class="wide"><label>Banner image *</label><input id="hpImage" type="file" accept="image/png,image/jpeg,image/webp" required></div><div class="wide box-flags"><label><input id="hpShowTitle" type="checkbox" checked> Show title</label><label><input id="hpShowSubtitle" type="checkbox" checked> Show subtitle</label><label><input id="hpPublished" type="checkbox" checked> Publish</label></div><div class="wide"><button class="btn primary" type="submit">Upload & Save Banner</button></div></form><div id="hpBannerList"></div></section>';
+  $("view").innerHTML='<div class="welcome"><div><h2>Homepage Manager</h2><p>Manage homepage banners here. Popular Test Series is managed from Course Management.</p></div><span class="welcome-tag">HOMEPAGE CONTENT</span></div><section class="panel hp-tab-panel" id="hpBannerPanel"><div class="panel-head"><div><h2>Add Homepage Banner</h2><p class="panel-sub">Image, title, subtitle and display duration.</p></div></div><form id="hpBannerForm" class="box-form"><div><label>Banner title</label><input id="hpTitle" maxlength="140"></div><div><label>Display time (seconds)</label><input id="hpSeconds" type="number" min="2" max="30" value="2" required></div><div class="wide"><label>Subtitle</label><textarea id="hpSubtitle" rows="2"></textarea></div><div class="wide"><label>Banner image *</label><input id="hpImage" type="file" accept="image/png,image/jpeg,image/webp" multiple required><small>Select multiple images. Each banner will display for 2 seconds.</small></div><div class="wide box-flags"><label><input id="hpShowTitle" type="checkbox" checked> Show title</label><label><input id="hpShowSubtitle" type="checkbox" checked> Show subtitle</label><label><input id="hpPublished" type="checkbox" checked> Publish</label></div><div class="wide"><button class="btn primary" type="submit">Upload & Save Banners</button></div></form><div id="hpBannerList"></div></section>';
  $("hpBannerForm").onsubmit=saveHomepageBanner;
   await renderHomepageBanners();
  }
@@ -265,15 +265,28 @@ async function renderHomepageBanners(){
 }
 function adminText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function saveHomepageBanner(e){
- e.preventDefault();const file=$("hpImage").files[0];if(!file)return;if(file.size>8*1024*1024){alert("Image must be 8 MB or smaller.");return;}
+ e.preventDefault();const files=Array.from($("hpImage").files||[]);if(!files.length){alert("Please select at least one banner image.");return;}
+ const oversized=files.find(file=>file.size>8*1024*1024);if(oversized){alert(oversized.name+" is larger than 8 MB.");return;}
  const orderResult=await db.from("homepage_banners").select("sort_order").order("sort_order",{ascending:false}).limit(1);
  if(orderResult.error){alert("Could not prepare banner order: "+orderResult.error.message);return;}
- const nextOrder=Number(orderResult.data?.[0]?.sort_order||0)+1;
- const path="homepage/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const up=await db.storage.from("course-banners").upload(path,file,{upsert:false,contentType:file.type});if(up.error){alert("Image upload failed: "+up.error.message);return;}
- const image_url=db.storage.from("course-banners").getPublicUrl(path).data.publicUrl;
- const r=await db.from("homepage_banners").insert({title:$("hpTitle").value,subtitle:$("hpSubtitle").value,image_url,show_title:$("hpShowTitle").checked,show_subtitle:$("hpShowSubtitle").checked,display_seconds:Number($("hpSeconds").value),is_published:$("hpPublished").checked,sort_order:nextOrder});
- if(r.error){alert("Banner save failed: "+r.error.message);return;}e.target.reset();$("hpSeconds").value=5;await renderHomepageBanners();
+ let nextOrder=Number(orderResult.data?.[0]?.sort_order||0)+1;let saved=0;
+ const button=e.target.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent="Uploading 0/"+files.length+"…";}
+ try{
+  for(const file of files){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path="homepage/"+Date.now()+"-"+nextOrder+"-"+safeName;
+   const up=await db.storage.from("course-banners").upload(path,file,{upsert:false,contentType:file.type});
+   if(up.error)throw new Error(file.name+": "+up.error.message);
+   const image_url=db.storage.from("course-banners").getPublicUrl(path).data.publicUrl;
+   const title=file.name.replace(/\\.[^.]+$/,"");
+   const r=await db.from("homepage_banners").insert({title,subtitle:"",image_url,show_title:false,show_subtitle:false,display_seconds:2,is_published:$("hpPublished").checked,sort_order:nextOrder});
+   if(r.error)throw new Error(file.name+": "+r.error.message);
+   saved++;nextOrder++;
+   if(button)button.textContent="Uploading "+saved+"/"+files.length+"…";
+  }
+  e.target.reset();$("hpSeconds").value=2;await renderHomepageBanners();alert(saved+" banner(s) uploaded successfully. Each will display for 2 seconds.");
+ }catch(err){await renderHomepageBanners();alert(saved+" banner(s) uploaded. Upload stopped: "+err.message);}
+ finally{if(button){button.disabled=false;button.textContent="Upload & Save Banners";}}
 }
 async function editHomepageBanner(id){const r=await db.from("homepage_banners").select("*").eq("id",id).single();if(r.error){alert(r.error.message);return;}const b=r.data,title=prompt("Banner title",b.title);if(title===null)return;const subtitle=prompt("Banner subtitle",b.subtitle);if(subtitle===null)return;const seconds=Number(prompt("Display time in seconds (2-30)",b.display_seconds));if(!Number.isInteger(seconds)||seconds<2||seconds>30){alert("Enter 2 to 30 seconds.");return;}const order=Number(prompt("Display order",b.sort_order));if(!Number.isFinite(order)){alert("Invalid display order.");return;}const u=await db.from("homepage_banners").update({title,subtitle,display_seconds:seconds,sort_order:order,updated_at:new Date().toISOString()}).eq("id",id);if(u.error)alert(u.error.message);else renderHomepageBanners();}
 async function toggleHomepageBanner(id,visible){const r=await db.from("homepage_banners").update({is_published:visible,updated_at:new Date().toISOString()}).eq("id",id);if(r.error)alert(r.error.message);else renderHomepageBanners();}
