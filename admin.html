@@ -253,19 +253,11 @@ window.addEventListener("popstate",()=>{
 
 let homepageBannerFile=null;
 async function loadHomepageManager(){
- $("view").innerHTML='<div class="welcome"><div><h2>Homepage Manager</h2><p>Manage homepage banners and Popular Courses separately.</p></div><span class="welcome-tag">HOMEPAGE CONTENT</span></div><div class="hp-tabs" role="tablist" aria-label="Homepage management"><button type="button" class="hp-tab active" id="hpBannerTab" role="tab" aria-selected="true" onclick="setHomepageTab(\'banner\')">🖼 Homepage Banner</button><button type="button" class="hp-tab" id="hpCoursesTab" role="tab" aria-selected="false" onclick="setHomepageTab(\'courses\')">🎓 Popular Courses</button></div><section class="panel hp-tab-panel" id="hpBannerPanel"><div class="panel-head"><div><h2>Add Homepage Banner</h2><p class="panel-sub">Image, title, subtitle and display duration.</p></div></div><form id="hpBannerForm" class="box-form"><div><label>Banner title</label><input id="hpTitle" maxlength="140"></div><div><label>Display time (seconds)</label><input id="hpSeconds" type="number" min="2" max="30" value="5" required></div><div class="wide"><label>Subtitle</label><textarea id="hpSubtitle" rows="2"></textarea></div><div class="wide"><label>Banner image *</label><input id="hpImage" type="file" accept="image/png,image/jpeg,image/webp" required></div><div class="wide box-flags"><label><input id="hpShowTitle" type="checkbox" checked> Show title</label><label><input id="hpShowSubtitle" type="checkbox" checked> Show subtitle</label><label><input id="hpPublished" type="checkbox" checked> Publish</label></div><div class="wide"><button class="btn primary" type="submit">Upload & Save Banner</button></div></form><div id="hpBannerList"></div></section><section class="panel hp-tab-panel" id="hpCoursesPanel" style="display:none"><div class="panel-head"><div><h2>Popular Courses</h2><p class="panel-sub">Select existing published courses. Prices and validity remain linked to Courses.</p></div></div><div id="hpCourseList">Loading courses…</div><button class="btn primary" onclick="saveHomepagePopular()">Save Popular Courses</button><div id="hpCourseMsg"></div></section>';
+  $("view").innerHTML='<div class="welcome"><div><h2>Homepage Manager</h2><p>Manage homepage banners here. Popular Test Series is managed from Course Management.</p></div><span class="welcome-tag">HOMEPAGE CONTENT</span></div><section class="panel hp-tab-panel" id="hpBannerPanel"><div class="panel-head"><div><h2>Add Homepage Banner</h2><p class="panel-sub">Image, title, subtitle and display duration.</p></div></div><form id="hpBannerForm" class="box-form"><div><label>Banner title</label><input id="hpTitle" maxlength="140"></div><div><label>Display time (seconds)</label><input id="hpSeconds" type="number" min="2" max="30" value="5" required></div><div class="wide"><label>Subtitle</label><textarea id="hpSubtitle" rows="2"></textarea></div><div class="wide"><label>Banner image *</label><input id="hpImage" type="file" accept="image/png,image/jpeg,image/webp" required></div><div class="wide box-flags"><label><input id="hpShowTitle" type="checkbox" checked> Show title</label><label><input id="hpShowSubtitle" type="checkbox" checked> Show subtitle</label><label><input id="hpPublished" type="checkbox" checked> Publish</label></div><div class="wide"><button class="btn primary" type="submit">Upload & Save Banner</button></div></form><div id="hpBannerList"></div></section>';
  $("hpBannerForm").onsubmit=saveHomepageBanner;
- await Promise.all([renderHomepageBanners(),renderHomepageCourses()]);
-}
-function setHomepageTab(tab){
- const banner=tab==="banner";
- $("hpBannerPanel").style.display=banner?"block":"none";
- $("hpCoursesPanel").style.display=banner?"none":"block";
- $("hpBannerTab").classList.toggle("active",banner);
- $("hpCoursesTab").classList.toggle("active",!banner);
- $("hpBannerTab").setAttribute("aria-selected",String(banner));
- $("hpCoursesTab").setAttribute("aria-selected",String(!banner));
-}
+  await renderHomepageBanners();
+ }
+
 async function renderHomepageBanners(){
  const host=$("hpBannerList");const r=await db.from("homepage_banners").select("*").order("sort_order");
  if(r.error){host.textContent="Could not load banners: "+r.error.message;return;}
