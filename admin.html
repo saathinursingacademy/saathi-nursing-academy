@@ -266,10 +266,13 @@ async function renderHomepageBanners(){
 function adminText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function saveHomepageBanner(e){
  e.preventDefault();const file=$("hpImage").files[0];if(!file)return;if(file.size>8*1024*1024){alert("Image must be 8 MB or smaller.");return;}
+ const orderResult=await db.from("homepage_banners").select("sort_order").order("sort_order",{ascending:false}).limit(1);
+ if(orderResult.error){alert("Could not prepare banner order: "+orderResult.error.message);return;}
+ const nextOrder=Number(orderResult.data?.[0]?.sort_order||0)+1;
  const path="homepage/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const up=await db.storage.from("course-banners").upload(path,file,{upsert:false,contentType:file.type});if(up.error){alert("Image upload failed: "+up.error.message);return;}
  const image_url=db.storage.from("course-banners").getPublicUrl(path).data.publicUrl;
- const r=await db.from("homepage_banners").insert({title:$("hpTitle").value,subtitle:$("hpSubtitle").value,image_url,show_title:$("hpShowTitle").checked,show_subtitle:$("hpShowSubtitle").checked,display_seconds:Number($("hpSeconds").value),is_published:$("hpPublished").checked,sort_order:Date.now()});
+ const r=await db.from("homepage_banners").insert({title:$("hpTitle").value,subtitle:$("hpSubtitle").value,image_url,show_title:$("hpShowTitle").checked,show_subtitle:$("hpShowSubtitle").checked,display_seconds:Number($("hpSeconds").value),is_published:$("hpPublished").checked,sort_order:nextOrder});
  if(r.error){alert("Banner save failed: "+r.error.message);return;}e.target.reset();$("hpSeconds").value=5;await renderHomepageBanners();
 }
 async function editHomepageBanner(id){const r=await db.from("homepage_banners").select("*").eq("id",id).single();if(r.error){alert(r.error.message);return;}const b=r.data,title=prompt("Banner title",b.title);if(title===null)return;const subtitle=prompt("Banner subtitle",b.subtitle);if(subtitle===null)return;const seconds=Number(prompt("Display time in seconds (2-30)",b.display_seconds));if(!Number.isInteger(seconds)||seconds<2||seconds>30){alert("Enter 2 to 30 seconds.");return;}const order=Number(prompt("Display order",b.sort_order));if(!Number.isFinite(order)){alert("Invalid display order.");return;}const u=await db.from("homepage_banners").update({title,subtitle,display_seconds:seconds,sort_order:order,updated_at:new Date().toISOString()}).eq("id",id);if(u.error)alert(u.error.message);else renderHomepageBanners();}
