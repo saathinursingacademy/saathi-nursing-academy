@@ -186,6 +186,7 @@
   <button data-view="questions" onclick="showView('questions')"><span class="ico">☷</span>Question Bank</button>
   <button data-view="results" onclick="showView('results')"><span class="ico">🏆</span>Results</button>
   <button data-view="enrollments" onclick="showView('enrollments')"><span class="ico">🎓</span>Enrollments</button>
+  <button data-view="notifications" onclick="showView('notifications')"><span class="ico">🔔</span>Notifications</button>
  </nav>
  <div class="sidebar-foot"><div class="admin-mini"><div class="avatar">SNA</div><div><b id="adminName">Academy Admin</b><small id="adminEmail">Authorized account</small></div></div><button class="student-panel-link" type="button" onclick="window.location.href='index.html?fromAdmin=1'">⌂ &nbsp; Student Panel</button><button class="logout" onclick="logout()">↪ &nbsp; Sign out</button></div>
 </aside>
@@ -229,7 +230,7 @@ async function boot(){
   $("adminName").textContent="Saathi Nursing Academy Admin";
   $("adminEmail").textContent=user.email||"Authorized account";
   $("access").style.display="none";$("app").style.display="grid";
-  const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments"]);
+  const allowedViews=new Set(["overview","students","courses","boxes","homepage","tests","questions","results","enrollments","notifications"]);
   const requestedView=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
   const initialView=allowedViews.has(requestedView)?requestedView:"overview";
   showView(initialView,{replaceHistory:true});
@@ -244,9 +245,9 @@ function showView(view,options={}){
  else if(!options.fromHistory)window.history.pushState({adminView:view},"","#"+view);
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("sidebar").classList.remove("open");
- const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",homepage:"Homepage Manager",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments"};
+ const titles={overview:"Dashboard Overview",students:"Student Management",courses:"Course Management",boxes:"Manage Student Boxes",homepage:"Homepage Manager",tests:"Test Series",questions:"Question Bank",results:"Results & Rankings",enrollments:"Enrollments",notifications:"Notifications"};
  $("pageTitle").textContent=titles[view];
- if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="homepage")loadHomepageManager();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else loadList(view);
+ if(view==="overview")loadOverview();else if(view==="boxes")loadBoxes();else if(view==="homepage")loadHomepageManager();else if(view==="tests")loadTestSeries();else if(view==="enrollments")loadEnrollments();else if(view==="results")loadResults();else if(view==="notifications")loadNotificationManager();else loadList(view);
 }
 window.addEventListener("popstate",()=>{
  const view=decodeURIComponent((window.location.hash||"").replace(/^#/,"")).toLowerCase();
@@ -1462,7 +1463,22 @@ async function rejectStudentDevice(id){
 }
 function filterRows(){const q=$("tableSearch").value.toLowerCase();const rows=currentRows.filter(x=>Object.values(x).join(" ").toLowerCase().includes(q));renderRows(currentView,activeConfig,rows);}
 function refreshCurrent(){if(currentView==="overview")loadOverview();else if(currentView==="boxes")loadBoxes();else if(currentView==="homepage")loadHomepageManager();else if(currentView==="enrollments")loadEnrollments();else if(currentView==="results")loadResults();else loadList(currentView);}
-async function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
+async async function loadNotificationManager(){
+ $("view").innerHTML = '<section class="panel"><h2>Send Notification</h2><p class="panel-sub">Send to all students and registered Android phones.</p><label>Title<input id="snaNotifTitle" maxlength="120" style="display:block;width:100%;padding:12px;margin:8px 0"></label><label>Message<textarea id="snaNotifBody" maxlength="1000" rows="4" style="display:block;width:100%;padding:12px;margin:8px 0"></textarea></label><button class="primary" id="snaNotifSend" onclick="sendSnaNotification()">Send Notification</button> <span id="snaNotifStatus"></span></section><section class="panel"><h2>Notification History</h2><div id="snaNotifHistory">Loading…</div></section>';
+ await loadNotificationHistoryOnly();
+}
+async function loadNotificationHistoryOnly(){
+ const {data,error}=await db.from("sna_notifications").select("id,title,body,created_at").order("created_at",{ascending:false}).limit(50);
+ const el=$("snaNotifHistory");if(!el)return;if(error){el.textContent=error.message;return;}
+ el.innerHTML=data&&data.length?data.map(n=>'<article style="padding:12px 0;border-bottom:1px solid var(--line)"><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString()+'</small></article>').join(""):"No notifications sent yet."; 
+}
+async function sendSnaNotification(){
+ const title=$("snaNotifTitle").value.trim(),body=$("snaNotifBody").value.trim(),status=$("snaNotifStatus"),button=$("snaNotifSend");
+ if(!title||!body){status.textContent="Enter title and message.";return;}button.disabled=true;status.textContent="Sending…";
+ try{const {data,error}=await db.functions.invoke("send-push-notification",{body:{title,body}});if(error)throw error;status.textContent=data&&data.pushConfigured===false?"Saved in app inbox; phone push setup is pending.":"Sent: "+(data.sent||0)+" phones; failed: "+(data.failed||0);$("snaNotifTitle").value="";$("snaNotifBody").value="";await loadNotificationHistoryOnly();}
+ catch(e){status.textContent=e.message||"Send failed.";}finally{button.disabled=false;}
+}
+function logout(){await db.auth.signOut();renderAdminLogin("You have signed out.");}
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")window.location.replace("./");});
 window.SNA_HANDLE_ANDROID_BACK=function(){if(typeof currentView!=='undefined'&&currentView!=='overview'){showView('overview');return true;}window.location.replace('index.html?fromAdmin=1');return true;};
 boot();
