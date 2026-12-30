@@ -310,7 +310,7 @@ async function loadPurchasedTestCourses(){
   if(chapters.error)return '<div class="panel"><b>'+studentEsc(courseName)+'</b><p class="muted">Content could not be loaded.</p></div>';
   const list=chapters.data||[];
   if(!list.length)return '<div class="panel"><b>'+studentEsc(courseName)+'</b><p class="muted">No published test content available yet.</p></div>';
-  const tests=await db.from('tests').select('id,category_id').eq('course_id',courseId).eq('is_published',true).in('category_id',list.map(ch=>ch.id));
+  const tests=await db.from('tests').select('id,category_id').eq('course_id',courseId).eq('is_published',true).eq('is_deleted',false).in('category_id',list.map(ch=>ch.id));
   const counts={};(tests.data||[]).forEach(t=>counts[t.category_id]=(counts[t.category_id]||0)+1);
   return '<div class="panel" style="margin:10px 0;padding:14px"><h3 style="margin:0 0 10px">'+studentEsc(courseName)+'</h3>'+list.map((ch,i)=>'<button type="button" class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:8px 0;text-align:left" onclick="openPurchasedTestChapter(\''+courseId+'\',\''+studentEsc(courseName)+'\',\''+ch.id+'\')"><b style="min-width:28px;color:#245bb0">'+(i+1)+'.</b><span style="flex:1;min-width:0">'+studentEsc(ch.title)+'</span>'+(counts[ch.id]?'<b style="min-width:28px;text-align:center;border-radius:14px;padding:4px 9px;background:#eaf1fb;color:#102b59">'+counts[ch.id]+'</b>':'')+'</button>').join('')+'</div>';
  }));
@@ -401,7 +401,7 @@ async function loadCourseContent(courseId,targetId){
  const ids=chapters.map(x=>x.id);
  const [fr,tr]=await Promise.all([
   db.from('test_series_folders').select('id,category_id,parent_id,title,sort_order').in('category_id',ids).eq('is_published',true).order('sort_order',{ascending:true}),
-  db.from('tests').select('id,category_id,folder_id').eq('course_id',courseId).eq('is_published',true).in('category_id',ids)
+  db.from('tests').select('id,category_id,folder_id').eq('course_id',courseId).eq('is_published',true).eq('is_deleted',false).in('category_id',ids)
  ]);
  if(fr.error||tr.error){box.innerHTML='<p class="muted">Test series content could not be loaded.</p>';return;}
  const counts={},hasFolders={};for(const t of tr.data||[])counts[t.category_id]=(counts[t.category_id]||0)+1;
@@ -436,7 +436,7 @@ async function openCourseChapterTests(categoryId,folderId=null){
  if(!session.data.session){document.getElementById('testCategoryItems').innerHTML='<p>Login to view published tests.</p><button class="buy" onclick="go(\'profile\');authMode(\'login\')">Login</button>';return;}
  const [fr,tr,sf]=await Promise.all([
   db.from('test_series_folders').select('id,title,parent_id,sort_order').eq('category_id',categoryId).eq('is_published',true).order('sort_order',{ascending:true}),
-  db.from('tests').select('id,title,created_at,folder_id').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).order('created_at',{ascending:true}),
+  db.from('tests').select('id,title,created_at,folder_id').eq('course_id',currentCourseId).eq('category_id',categoryId).eq('is_published',true).eq('is_deleted',false).order('created_at',{ascending:true}),
   currentTestFolderId?db.from('test_series_folders').select('id,title,parent_id').eq('id',currentTestFolderId).eq('category_id',categoryId).maybeSingle():Promise.resolve({data:null,error:null})
  ]);
  const box=document.getElementById('testCategoryItems');
@@ -484,7 +484,7 @@ async function openPublishedTest(id){
  if(isLive){const allowed=day.data.live_date===indiaToday()||await hasActivePaidCourse();if(!allowed){showAuthMessage('Previous Live Tests unlock karne ke liye kisi bhi active Paid Course ki zaroorat hai.');return;}}
  else{const hasAccess=await hasActiveCourseAccess(currentCourseId);if(!hasAccess){payment(currentCourseName||'Course');return;}}
  try{sessionStorage.setItem('sna-last-test-id',id);localStorage.setItem('sna-last-test-id',id);}catch(e){}
- let testQuery=db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions,is_live_test,live_date,course_id').eq('id',id).eq('is_published',true);
+ let testQuery=db.from('tests').select('id,title,test_type,subject,duration_minutes,duration_seconds,total_marks,positive_marks,negative_marks,total_questions,is_live_test,live_date,course_id').eq('id',id).eq('is_published',true).eq('is_deleted',false);
  if(!isLive)testQuery=testQuery.eq('course_id',currentCourseId);
  const r=await testQuery.maybeSingle();
  if(r.error||!r.data){go('notfound');return;}
