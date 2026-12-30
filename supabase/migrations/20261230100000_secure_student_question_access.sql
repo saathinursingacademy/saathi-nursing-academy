@@ -113,4 +113,4 @@ create policy questions_admin_select_only
 on public.questions
 for select
 to authenticated
-using ((select (auth.jwt() -> 'app_metadata' ->> 'role')) = 'admin');
+using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
