@@ -867,7 +867,7 @@ function showHomeSlide(index){
   dot.onclick=()=>{showHomeSlide(i);restartHomeSlideTimer();};
  });
 }
-function restartHomeSlideTimer(){if(snaHomeSlideTimer)clearInterval(snaHomeSlideTimer);snaHomeSlideTimer=setInterval(()=>showHomeSlide(snaHomeSlideIndex+1),4500);}
+function restartHomeSlideTimer(){if(snaHomeSlideTimer)clearInterval(snaHomeSlideTimer);snaHomeSlideTimer=setInterval(()=>showHomeSlide(snaHomeSlideIndex+1),3000);}
 function initHomeBannerSlider(){
  const hero=document.getElementById('homeHero');if(!hero||hero.dataset.sliderReady==='1')return;
  hero.dataset.sliderReady='1';showHomeSlide(0);restartHomeSlideTimer();
