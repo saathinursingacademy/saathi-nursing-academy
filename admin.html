@@ -275,8 +275,8 @@ async function saveHomepageBanner(e){
   for(const file of files){
    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
    const path="homepage/"+Date.now()+"-"+nextOrder+"-"+safeName;
-   const up=await db.storage.from("course-banners").upload(path,file,{upsert:false,contentType:file.type});
-   if(up.error)throw new Error(file.name+": "+up.error.message);
+   let up=null;for(let attempt=1;attempt<=3;attempt++){up=await db.storage.from("course-banners").upload(path,file,{upsert:false,contentType:file.type});if(!up.error)break;if(attempt<3){if(button)button.textContent="Retrying "+file.name+" ("+attempt+"/2)…";await new Promise(resolve=>setTimeout(resolve,1200*attempt));}}
+   if(up?.error)throw new Error(file.name+": "+up.error.message+" (3 upload attempts failed; check network or image size)");
    const image_url=db.storage.from("course-banners").getPublicUrl(path).data.publicUrl;
    const title=file.name.replace(/\\.[^.]+$/,"");
    const r=await db.from("homepage_banners").insert({title,subtitle:"",image_url,show_title:false,show_subtitle:false,display_seconds:2,is_published:$("hpPublished").checked,sort_order:nextOrder});
