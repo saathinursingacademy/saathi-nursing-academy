@@ -128,7 +128,7 @@ body:not(.sna-inner-page) .wrap{padding-bottom:96px}
 .premium-course-price,.norcet-premium-info .nor-price-panel{border-color:#e5ebf4!important;background:#f8faff!important}
 [class*="gold-line"],[class*="gold-divider"],[class*="gold-border"]{border-color:#e5ebf4!important;background-image:none!important}
 
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+\n/* Six colourful home-page promotional banners */\n.hero-swipe{min-height:190px;padding:24px 22px;display:flex;align-items:center;isolation:isolate;transition:background .35s ease;box-shadow:0 12px 28px #102b5920}.hero-swipe .hero-copy{position:relative;z-index:2;max-width:72%}.hero-swipe h2{font-size:clamp(22px,5vw,31px);line-height:1.12;margin:12px 0 8px;max-width:560px}.hero-swipe p{font-size:13px;line-height:1.5;margin:0;color:#fff;max-width:480px}.hero-swipe .hero-art{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:145px;height:145px;border-radius:50%;display:grid;place-items:center;background:#ffffff20;border:2px solid #ffffff55;z-index:1}.hero-swipe .hero-symbol{font-size:76px;font-weight:900;color:#fff;text-shadow:0 5px 15px #0003}.hero-swipe .hero-orbit{position:absolute;inset:-13px;border:2px dashed #ffffff80;border-radius:50%}.hero-swipe .pill{background:#ffffff25;color:#fff;border-color:#ffffff70}.hero-swipe.image-slide:after{content:"";position:absolute;right:0;top:0;bottom:0;width:44%;background:linear-gradient(90deg,transparent,#ffffff12);z-index:0}.hero-swipe .hero-copy{pointer-events:none}\n</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style id="mobile-mock-test-layout">
 #testdetail{padding-bottom:0}
@@ -191,7 +191,7 @@ body:not(.sna-inner-page) .wrap{padding-bottom:96px}
 <header class="top"><button class="top-action menu-action" onclick="toggleMenu()" aria-label="Open menu"><span class="menu-lines">☰</span></button><div class="brand"><div><strong>SAATHI NURSING ACADEMY</strong><small>Your Nursing Success Partner</small></div></div><button class="top-action notification-action" onclick="showNotifications()" aria-label="Notifications"><span>🔔</span></button><button class="top-action profile-action" onclick="go('profile')" aria-label="Profile"><span>♙</span></button></header>
 <div class="backbar" id="backbar"><button onclick="backPage()" aria-label="Back">←</button></div><main class="wrap">
 <section id="home" class="page"><div class="hello"><div><h2 id="homeWelcome">Welcome 👋</h2></div></div><div class="quick-links" aria-label="Student quick links"><button class="quick-link" onclick="openQuickNotFound('My Course')"><span>▣</span>My Course</button><button class="quick-link" onclick="openQuickNotFound('Live Classes')"><span>▶</span>Live Classes</button><button class="quick-link" onclick="openQuickNotFound('Live Test')"><span>✎</span>Live Test</button></div>
-<div class="hero hero-swipe" id="homeHero"><div><span class="pill" id="heroTag">SAATHI NURSING ACADEMY</span><h2 id="heroTitle">Your Nursing Success Partner</h2><p id="heroText">Learn • Practise • Improve • Succeed</p><button class="gold" id="heroAction" onclick="go('tests')">Explore Test Series</button></div></div><div class="dots" id="heroDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="hero hero-swipe image-slide" id="homeHero" aria-label="Saathi Nursing Academy featured banners"><div class="hero-art" aria-hidden="true"><span class="hero-symbol" id="heroSymbol">✚</span><span class="hero-orbit"></span></div><div class="hero-copy"><span class="pill" id="heroTag">SAATHI NURSING ACADEMY</span><h2 id="heroTitle">Your Nursing Success Partner</h2><p id="heroText">Learn • Practise • Improve • Succeed</p></div></div><div class="dots" id="heroDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="tiles"><button class="tile" onclick="openNorcetLanding()">NORCET</button><button class="tile" onclick="go('tests')">Test Series</button><button class="tile" onclick="openCourse('Last Minute Revision')">Last Minute Revision</button><button class="tile" onclick="go('study')">Study Material</button><button class="tile" onclick="openQuickNotFound('E-Book')">E-Book</button></div><div id="homeManagedBoxes"></div><section class="popular-wrap" aria-label="Popular Test Series"><h2 class="popular-heading">Popular Test Series</h2><div class="popular-image-card"><img class="popular-banner-img" src="file_00000000830c921199abbcc1ca959bab.png" alt="NORCET 12 AIIMS Nursing Officer Popular Test Series banner"><span class="popular-live-overlay"><i class="live-dot"></i> LIVE</span></div><div class="nor-price-panel"><div class="nor-course-name">NORCET 12 Test Series</div><div class="nor-validity">Validity: <b>120 Days</b></div><div class="nor-price-line"><span class="nor-old-price">₹999</span><span class="nor-discount">30% OFF</span><span class="nor-final-price">₹699</span></div></div><div class="popular-actions image-banner-actions"><button class="popular-explore" onclick="openCourse('NORCET')">Explore</button><button class="popular-buy" onclick="payment('NORCET')">Buy Now</button></div></section></section>
 <section id="tests" class="page hidden"><div id="testSeriesManagedBoxes"></div><div id="studentCourseCatalog" class="course-grid"><p class="muted">Loading published courses…</p></div></section>
 <section id="liveTest" class="page hidden"><div id="dailyLiveTestList"></div></section>
@@ -840,19 +840,19 @@ async function initializeAppAccess(){
 }
 
 const snaHomeSlides=[
- {tag:'SAATHI NURSING ACADEMY',title:'Your Nursing Success Partner',text:'Learn • Practise • Improve • Succeed',action:'Explore Test Series',page:'tests',bg:'linear-gradient(115deg,#102b59,#2863b5)'},
- {tag:'NORCET 12',title:'Prepare for AIIMS NORCET',text:'Structured practice to strengthen your nursing exam preparation.',action:'Explore NORCET',page:'norcet',bg:'linear-gradient(115deg,#071b3b,#24518b)'},
- {tag:'PRACTICE EVERY DAY',title:'Build Your Exam Confidence',text:'Attempt practice tests and track your preparation journey.',action:'Start Practising',page:'tests',bg:'linear-gradient(115deg,#123c61,#278c9c)'},
- {tag:'SUBJECT-WISE LEARNING',title:'Learn One Topic at a Time',text:'Organised nursing topics and focused test practice.',action:'View Courses',page:'tests',bg:'linear-gradient(115deg,#17366c,#526fba)'},
- {tag:'REVISION THAT WORKS',title:'Revise Smarter',text:'Make every study session count with focused revision.',action:'Explore Revision',page:'study',bg:'linear-gradient(115deg,#124b49,#287e73)'},
- {tag:'SAATHI NURSING ACADEMY',title:'Your Success Starts Here',text:'Stay consistent. Keep practising. Move closer to your goal.',action:'Explore Test Series',page:'tests',bg:'linear-gradient(115deg,#102b59,#8a642b)'}
+ {tag:'SAATHI NURSING ACADEMY',title:'Your Nursing Success Partner',text:'Learn • Practise • Improve • Succeed',symbol:'✚',bg:'linear-gradient(115deg,#102b59,#2863b5 62%,#e0a82e)'},
+ {tag:'ONLINE MOCK TEST SERIES',title:'Practice. Perform. Succeed.',text:'Build exam confidence with nursing mock tests.',symbol:'✎',bg:'linear-gradient(115deg,#123d83,#2879d0 60%,#e44747)'},
+ {tag:'PREMIUM NURSING COURSES',title:'Learn Today. Lead Tomorrow.',text:'Focused learning for your nursing career.',symbol:'🎓',bg:'linear-gradient(115deg,#482477,#8a4bb7 62%,#18a6a0)'},
+ {tag:'NURSING QUESTION BANK',title:'Prepare Smart. Crack Your Exam.',text:'Strengthen concepts with regular question practice.',symbol:'❖',bg:'linear-gradient(115deg,#b34d16,#ed8b27 60%,#f2c94c)'},
+ {tag:'STUDENT SUCCESS & RESULTS',title:'Your Hard Work. Your Success.',text:'Stay focused and move closer to your nursing goal.',symbol:'★',bg:'linear-gradient(115deg,#075b47,#15966a 62%,#c5a13c)'},
+ {tag:'DAILY QUIZ & PRACTICE CHALLENGE',title:'Test Your Knowledge Every Day',text:'Learn • Practise • Excel with daily nursing quizzes.',symbol:'🏆',bg:'linear-gradient(115deg,#064e78,#1496a5 62%,#72c9db)'}
 ];
 let snaHomeSlideIndex=0,snaHomeSlideTimer=null;
 function showHomeSlide(index){
  const hero=document.getElementById('homeHero');if(!hero)return;
  snaHomeSlideIndex=(index+snaHomeSlides.length)%snaHomeSlides.length;
  const slide=snaHomeSlides[snaHomeSlideIndex];
- const tag=document.getElementById('heroTag'),title=document.getElementById('heroTitle'),copy=document.getElementById('heroText'),action=document.getElementById('heroAction'),dots=document.querySelectorAll('#heroDots i');
+ const tag=document.getElementById('heroTag'),title=document.getElementById('heroTitle'),copy=document.getElementById('heroText'),symbol=document.getElementById('heroSymbol'),dots=document.querySelectorAll('#heroDots i');
  if(tag)tag.textContent=slide.tag;if(title)title.textContent=slide.title;if(copy)copy.textContent=slide.text;
  if(action){action.textContent=slide.action;action.onclick=()=>go(slide.page);}
  hero.style.background=slide.bg;hero.classList.remove('image-slide');
