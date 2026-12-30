@@ -528,12 +528,59 @@ function tsSelectFolder(level,id){
 function tsSelectedFolderId(){return tsFolderPath.length?tsFolderPath[tsFolderPath.length-1]:null;}
 function tsSafeQuestionHtml(value){
  const doc=new DOMParser().parseFromString("<body>"+String(value||"")+"</body>","text/html");
- const allowed=new Set(["P","BR","STRONG","B","EM","I","U","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","SUP","SUB","SPAN","DIV"]);
+ const allowed=new Set(["P","BR","STRONG","B","EM","I","U","UL","OL","LI","TABLE","THEAD","TBODY","TR","TD","TH","SUP","SUB","SPAN","DIV","IMG"]);
  [...doc.body.querySelectorAll("*")].forEach(el=>{
   if(!allowed.has(el.tagName)){el.replaceWith(...el.childNodes);return;}
-  [...el.attributes].forEach(attr=>{if(attr.name!=="title")el.removeAttribute(attr.name);});
+  if(el.tagName==="IMG"){
+   const src=String(el.getAttribute("src")||"").trim();
+   if(!/^https?:\\/\\//i.test(src)&&!/^data:image\\/(?:png|jpe?g|gif|webp);base64,/i.test(src)){el.remove();return;}
+   const alt=String(el.getAttribute("alt")||"Question image").slice(0,160);
+   el.removeAttribute("srcset");el.removeAttribute("style");
+   [...el.attributes].forEach(attr=>{if(!["src","alt","width","height","title"].includes(attr.name.toLowerCase()))el.removeAttribute(attr.name);});
+   el.setAttribute("src",src);el.setAttribute("alt",alt);el.setAttribute("loading","lazy");
+  }else [...el.attributes].forEach(attr=>{if(attr.name!=="title")el.removeAttribute(attr.name);});
  });
  return doc.body.innerHTML.trim();
+}
+async function tsUploadInlineImages(question,testId,position,uploadedPaths){
+ const fields=["question_text","explanation"];
+ for(const field of fields){
+  if(typeof question[field]!=="string"||!question[field].includes("<img"))continue;
+  const doc=new DOMParser().parseFromString(question[field],"text/html");
+  for(const img of [...doc.querySelectorAll("img")]){
+   const src=String(img.getAttribute("src")||"").trim();
+   if(/^data:image\\/(png|jpe?g|gif|webp);base64,/i.test(src)){
+    const match=src.match(/^data:(image\\/(?:png|jpe?g|gif|webp));base64,([\\s\\S]+)$/i);
+    if(!match)throw new Error("Question "+position+" image format invalid hai.");
+    const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
+    const ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
+    const path="test-series-images/"+testId+"/q"+position+"-"+crypto.randomUUID()+"."+ext;
+    const up=await db.storage.from("course-content").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
+    if(up.error)throw new Error("Question "+position+" image upload failed: "+up.error.message);
+    uploadedPaths.push(up.data.path);
+    img.setAttribute("src",db.storage.from("course-content").getPublicUrl(up.data.path).data.publicUrl);
+   }
+  }
+  question[field]=tsSafeQuestionHtml(doc.body.innerHTML);
+ }
+ for(let i=0;i<(question.options||[]).length;i++){
+  const option=question.options[i];
+  if(typeof option!=="string"||!option.includes("<img"))continue;
+  const doc=new DOMParser().parseFromString(option,"text/html");
+  for(const img of [...doc.querySelectorAll("img")]){
+   const src=String(img.getAttribute("src")||"").trim(),match=src.match(/^data:(image\\/(?:png|jpe?g|gif|webp));base64,([\\s\\S]+)$/i);
+   if(match){
+    const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0)),ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
+    const path="test-series-images/"+testId+"/q"+position+"-opt"+(i+1)+"-"+crypto.randomUUID()+"."+ext;
+    const up=await db.storage.from("course-content").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
+    if(up.error)throw new Error("Question "+position+" option image upload failed: "+up.error.message);
+    uploadedPaths.push(up.data.path);
+    img.setAttribute("src",db.storage.from("course-content").getPublicUrl(up.data.path).data.publicUrl);
+   }
+  }
+  question.options[i]=tsSafeQuestionHtml(doc.body.innerHTML);
+ }
+ return question;
 }
 async function tsExtractSealedHtml(raw){
  const outer=raw.match(/openSeal\s*\(\s*\[([\s\S]*?)\]\s*,\s*(\d+)\s*\)/);
@@ -741,9 +788,19 @@ async function tsSavePendingUploads(){
    const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:tsTestTypeForCategory(category?.title),duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:1/3,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
    if(test.error||!test.data)throw new Error("Test record save failed: "+(test.error?.message||"No test created."));
    testId=test.data.id;
-   for(let i=0;i<item.questions.length;i+=100){
-    const batch=item.questions.slice(i,i+100).map((q,j)=>({...q,test_id:testId,position:i+j+1}));
-    const ins=await db.from("questions").insert(batch);if(ins.error)throw new Error("Question save failed: "+ins.error.message);
+   const uploadedImagePaths=[];
+   try{
+    for(let i=0;i<item.questions.length;i+=25){
+     const batch=[];
+     for(let j=0;j<Math.min(25,item.questions.length-i);j++){
+      const q=await tsUploadInlineImages({...item.questions[i+j]},testId,i+j+1,uploadedImagePaths);
+      batch.push({...q,test_id:testId,position:i+j+1});
+     }
+     const ins=await db.from("questions").insert(batch);if(ins.error)throw new Error("Question save failed: "+ins.error.message);
+    }
+   }catch(imageOrQuestionError){
+    if(uploadedImagePaths.length){const cleanup=await db.storage.from("course-content").remove(uploadedImagePaths);if(cleanup.error)imageOrQuestionError.message+="; image cleanup failed: "+cleanup.error.message;}
+    throw imageOrQuestionError;
    }
    done++;
   }catch(e){
