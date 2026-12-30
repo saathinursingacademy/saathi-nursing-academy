@@ -888,7 +888,7 @@ async function loadManagedHomepageContent(){
  const hero=document.getElementById("homeHero");
  if(!br.error&&br.data?.length&&hero){
   const slides=br.data;let i=0;
-  const paint=()=>{const b=slides[i],tag=document.getElementById("heroTag"),title=document.getElementById("heroTitle"),copy=document.getElementById("heroText"),symbol=document.getElementById("heroSymbol");
+  const paint=()=>{if(snaHomeSlideTimer){clearInterval(snaHomeSlideTimer);snaHomeSlideTimer=null;}const b=slides[i],tag=document.getElementById("heroTag"),title=document.getElementById("heroTitle"),copy=document.getElementById("heroText"),symbol=document.getElementById("heroSymbol");
    if(tag)tag.textContent="SAATHI NURSING ACADEMY";
    if(title){title.textContent=b.show_title?b.title:"";title.style.display=b.show_title?"":"none";}
    if(copy){copy.textContent=b.show_subtitle?b.subtitle:"";copy.style.display=b.show_subtitle?"":"none";}
