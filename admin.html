@@ -261,7 +261,7 @@ async function loadHomepageManager(){
 async function renderHomepageBanners(){
  const host=$("hpBannerList");const r=await db.from("homepage_banners").select("*").order("sort_order");
  if(r.error){host.textContent="Could not load banners: "+r.error.message;return;}
-  host.innerHTML=(r.data||[]).map(b=>'<div class="table-wrap" style="margin-top:12px"><table><tr><td><b>'+adminText(b.title)+'</b><br><small>'+adminText(b.subtitle)+'</small></td><td>'+Number(b.display_seconds)+' sec</td><td>'+(b.is_published?'Published':'Hidden')+'</td><td><button class="btn" onclick="editHomepageBanner(\''+b.id+'\')">Edit</button> <button class="btn" onclick="toggleHomepageBanner(\''+b.id+'\','+(b.is_published?'false':'true')+')">'+(b.is_published?'Hide':'Publish')+'</button> <button class="btn danger" onclick="deleteHomepageBanner(\''+b.id+'\')">Delete</button></td></tr></table></div>').join('')||'<p>No banners uploaded yet.</p>';
+ host.innerHTML=(r.data||[]).map(b=>'<div class="table-wrap" style="margin-top:12px;padding:10px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img src="'+adminText(b.image_url)+'" alt="Banner preview" loading="lazy" style="width:120px;height:68px;object-fit:cover;border-radius:8px;border:1px solid #ddd"><div style="flex:1;min-width:140px"><b>'+adminText(b.title)+'</b><br><small>'+Number(b.display_seconds)+' sec · '+(b.is_published?'Published':'Hidden')+'</small></div><div><button class="btn" onclick="editHomepageBanner(\\''+b.id+'\\')">Edit</button> <button class="btn" onclick="toggleHomepageBanner(\\''+b.id+'\\','+(b.is_published?'false':'true')+')">'+(b.is_published?'Hide':'Publish')+'</button> <button class="btn danger" onclick="deleteHomepageBanner(\\''+b.id+'\\')">Delete</button></div></div></div>').join('')||'<p>No banners uploaded yet.</p>';
 }
 function adminText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function saveHomepageBanner(e){
@@ -288,7 +288,7 @@ async function saveHomepageBanner(e){
     const title=file.name.replace(/\\.[^.]+$/,"");
     const r=await db.from("homepage_banners").insert({title,subtitle:"",image_url,show_title:false,show_subtitle:false,display_seconds:2,is_published:$("hpPublished").checked,sort_order:nextOrder});
     if(r.error)throw new Error(r.error.message);
-    saved++;nextOrder++;fileSaved=true;
+    saved++;nextOrder++;fileSaved=true;await renderHomepageBanners();
    }catch(fileError){failed.push(file.name+" ("+fileError.message+")");}
    if(button)button.textContent="Uploading "+(index+1)+"/"+files.length+"…";
   }
