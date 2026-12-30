@@ -878,7 +878,36 @@ function initHomeBannerSlider(){
  hero.addEventListener('mouseleave',restartHomeSlideTimer);
 }
 
+
+let snaManagedBannerTimer=null;
+async function loadManagedHomepageContent(){
+ if(!db)return;
+ const [br,pr,cr]=await Promise.all([db.from("homepage_banners").select("id,title,subtitle,image_url,show_title,show_subtitle,display_seconds,sort_order").eq("is_published",true).order("sort_order"),db.from("homepage_popular_courses").select("course_id,sort_order").eq("is_visible",true).order("sort_order"),db.from("courses").select("id,title,description,category,price_inr,original_price_inr,discount_percent,validity_days,banner_url,is_published").eq("is_published",true)]);
+ const hero=document.getElementById("homeHero");
+ if(!br.error&&br.data?.length&&hero){
+  const slides=br.data;let i=0;
+  const paint=()=>{const b=slides[i],tag=document.getElementById("heroTag"),title=document.getElementById("heroTitle"),copy=document.getElementById("heroText"),symbol=document.getElementById("heroSymbol");
+   if(tag)tag.textContent="SAATHI NURSING ACADEMY";
+   if(title){title.textContent=b.show_title?b.title:"";title.style.display=b.show_title?"":"none";}
+   if(copy){copy.textContent=b.show_subtitle?b.subtitle:"";copy.style.display=b.show_subtitle?"":"none";}
+   if(symbol)symbol.style.display="none";
+   hero.style.background=b.image_url?'linear-gradient(90deg,rgba(8,25,55,.68),rgba(8,25,55,.08)),url("'+b.image_url.replace(/"/g,"%22")+'") center/cover no-repeat':'linear-gradient(115deg,#102b59,#2863b5 62%,#e0a82e)';
+   const dots=document.querySelectorAll("#heroDots i");dots.forEach((d,n)=>{d.style.display=n<slides.length?"":"none";d.style.width=n===i?"21px":"6px";d.onclick=()=>{i=n;paint();restart();};});
+  };
+  const restart=()=>{if(snaManagedBannerTimer)clearInterval(snaManagedBannerTimer);snaManagedBannerTimer=setInterval(()=>{i=(i+1)%slides.length;paint();restart();},Math.max(2,Math.min(30,Number(slides[i].display_seconds)||5))*1000);};
+  paint();restart();
+ }
+ const host=document.getElementById("homeManagedBoxes");
+ if(host&&!pr.error&&!cr.error&&pr.data?.length){
+  const courses=cr.data||[],items=pr.data.map(x=>courses.find(c=>c.id===x.course_id)).filter(Boolean);
+  const section=document.createElement("section");section.className="managed-student-box popular-managed-courses";
+  section.innerHTML='<div class="section-head"><h2>Popular Courses</h2></div>'+items.map(studentCourseCard).join("");
+  host.prepend(section);
+ }
+}
+
 initializeAppAccess();
+loadManagedHomepageContent();
 updateHomeWelcome();
 initHomeBannerSlider();
 </script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
