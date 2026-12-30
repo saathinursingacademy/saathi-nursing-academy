@@ -300,6 +300,7 @@ function menuSettings(){closeMenu();alert('Settings: Dark Mode can be changed fr
 function signOutStudent(){if(db?.auth)db.auth.signOut().then(()=>{location.reload()});}
 function showNotifications(){alert("You are all caught up! No new notifications.");}
 function backPage(){if(pageHistory.length>1)pageHistory.pop();const target=pageHistory[pageHistory.length-1]||'home';try{sessionStorage.setItem('sna-last-page',target);localStorage.setItem('sna-last-page',target);}catch(e){}saveStudentPageHistory();if(target==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){openCourse(cid);return;}}if(target==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;openCourseChapterTests(cat);return;}}renderPage(target)}
+window.SNA_HANDLE_ANDROID_BACK=function(){const drawer=document.getElementById('home-menu');if(drawer){closeMenu();return true;}const active=document.querySelector('.page:not(.hidden)')?.id||'home';if(active!=='home'){if(pageHistory.length>1)backPage();else go('home');return true;}return false;};
 
 const courseCats={
 'Rajasthan CHO':[['subject','🩺','Subject-wise Tests','subject_wise'],['topic','📖','Topic-wise Tests','topic_wise'],['mock','🏆','Full-Length Mock Tests','full_mock'],['pyq','📚','PYQ-Based Practice Tests','pyq']],
@@ -825,7 +826,7 @@ async function initializeAppAccess(){
  const {data:{session}}=await db.auth.getSession();
  if(startupNavigationVersion!==snaNavigationVersion)return;
  if(session?.user){
-  let saved='home',lastTestId='';try{saved=sessionStorage.getItem('sna-last-page')||localStorage.getItem('sna-last-page')||'home';lastTestId=sessionStorage.getItem('sna-last-test-id')||localStorage.getItem('sna-last-test-id')||'';const raw=sessionStorage.getItem('sna-page-history');const prior=raw?JSON.parse(raw):[];if(Array.isArray(prior))pageHistory=prior.filter(x=>typeof x==='string'&&document.getElementById(x));}catch(e){}
+  const returningFromAdmin=new URLSearchParams(location.search).get('fromAdmin')==='1';let saved='home',lastTestId='';try{if(returningFromAdmin){saved='home';pageHistory=['home'];sessionStorage.setItem('sna-last-page','home');localStorage.setItem('sna-last-page','home');sessionStorage.setItem('sna-page-history','[\"home\"]');history.replaceState({},document.title,location.pathname);}else{saved=sessionStorage.getItem('sna-last-page')||localStorage.getItem('sna-last-page')||'home';lastTestId=sessionStorage.getItem('sna-last-test-id')||localStorage.getItem('sna-last-test-id')||'';const raw=sessionStorage.getItem('sna-page-history');const prior=raw?JSON.parse(raw):[];if(Array.isArray(prior))pageHistory=prior.filter(x=>typeof x==='string'&&document.getElementById(x));}}catch(e){}
   if(!document.getElementById(saved))saved='home';if(!pageHistory.length){const fallback=saved==='course'?'norcet':saved==='testcategory'?'course':saved==='testdetail'?'testcategory':'home';pageHistory=fallback===saved?[saved]:[fallback,saved];}else if(pageHistory[pageHistory.length-1]!==saved)pageHistory.push(saved);saveStudentPageHistory();
   if(saved==='testdetail'){
    if(!lastTestId)saved='tests';
