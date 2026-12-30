@@ -829,7 +829,7 @@ async function tsSavePendingUploads(){
 async function tsLoadTests(){
  const box=$("tsTestList");if(!box)return;
  if(!tsCategoryId){box.innerHTML='<div class="empty">Select a category.</div>';return;}
- const r=await db.from("tests").select("id,title,subject,test_type,duration_minutes,duration_seconds,seconds_per_question,total_questions,is_published,created_at,folder_id,source_file_name,source_file_path").eq("course_id",tsCourseId).eq("category_id",tsCategoryId).order("created_at",{ascending:false});
+ const r=await db.from("tests").select("id,title,subject,test_type,duration_minutes,duration_seconds,seconds_per_question,total_questions,is_published,created_at,folder_id,source_file_name,source_file_path").eq("course_id",tsCourseId).eq("category_id",tsCategoryId).eq("is_deleted",false).order("created_at",{ascending:false});
  if(r.error){box.innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  tsTests=r.data||[];
  if(!tsTests.length){box.innerHTML='<div class="empty"><strong>No tests in this category yet.</strong>Upload PDF/HTML above to create draft tests.</div>';return;}
@@ -941,12 +941,21 @@ async function tsDeleteTest(id){
  const x=tsTests.find(z=>z.id===id);if(!x)return;
  const attempts=await db.from("test_attempts").select("id",{count:"exact",head:true}).eq("test_id",id);
  if(attempts.error)return alert(attempts.error.message);
- if(attempts.count)return alert("Is test par "+attempts.count+" student attempt(s) hain. Student history safe rakhne ke liye delete block hai; pehle Unpublish karein.");
- if(!confirm('"'+x.title+'" aur iske MCQ permanently delete karne hain?'))return;
- const q=await db.from("questions").delete().eq("test_id",id);if(q.error)return alert("Questions delete nahi hue: "+q.error.message);
- const r=await db.from("tests").delete().eq("id",id).select("id").maybeSingle();
- if(r.error||!r.data)return alert("Test delete nahi hua: "+(r.error?.message||"No row deleted."));
- if(x.source_file_path)await db.storage.from("course-content").remove([x.source_file_path]);
+ const attemptCount=attempts.count||0;
+ const message=attemptCount
+  ? '"'+x.title+'" has '+attemptCount+' student attempt(s). Delete karne par test students se hide ho jayega, lekin MCQs aur purane attempts/results safe rahenge. Continue?'
+  : '"'+x.title+'" aur iske MCQs permanently delete karne hain?';
+ if(!confirm(message))return;
+ if(attemptCount){
+  const r=await db.from("tests").update({is_deleted:true,is_published:false}).eq("id",id).select("id").maybeSingle();
+  if(r.error||!r.data)return alert("Test hide nahi hua: "+(r.error?.message||"No row updated."));
+  alert("Test deleted from the active list. "+attemptCount+" student attempt(s) aur results safe rakhe gaye hain.");
+ }else{
+  const q=await db.from("questions").delete().eq("test_id",id);if(q.error)return alert("Questions delete nahi hue: "+q.error.message);
+  const r=await db.from("tests").delete().eq("id",id).select("id").maybeSingle();
+  if(r.error||!r.data)return alert("Test delete nahi hua: "+(r.error?.message||"No row deleted."));
+  if(x.source_file_path)await db.storage.from("course-content").remove([x.source_file_path]);
+ }
  await tsLoadTests();
 }
 
