@@ -787,7 +787,8 @@ async function tsSavePendingUploads(){
    const category=tsCategories.find(x=>x.id===item.categoryId);
    const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:tsTestTypeForCategory(category?.title),duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:1/3,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
    if(test.error||!test.data)throw new Error("Test record save failed: "+(test.error?.message||"No test created."));
-   testId=test.data.id;
+   testId=String(test.data.id||"").trim();
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(testId))throw new Error("Test record returned an invalid ID: "+testId);
    const uploadedImagePaths=[];
    try{
     for(let i=0;i<item.questions.length;i+=25){
@@ -797,7 +798,10 @@ async function tsSavePendingUploads(){
       batch.push({...q,test_id:testId,position:i+j+1});
       status.innerHTML='<div class="loading">Saving draft… uploaded '+uploadedImagePaths.length+' image(s); processed '+Math.min(i+j+1,item.questions.length)+' / '+item.questions.length+' questions.</div>';
      }
-     const ins=await db.from("questions").insert(batch);if(ins.error)throw new Error("Question save failed: "+ins.error.message);
+     const parent=await db.from("tests").select("id").eq("id",testId).maybeSingle();
+     if(parent.error||!parent.data?.id)throw new Error("Test parent record missing before MCQ save (ID "+testId+"): "+(parent.error?.message||"No matching tests.id row visible."));
+     const ins=await db.from("questions").insert(batch);
+     if(ins.error)throw new Error("Question save failed for test "+testId+": "+ins.error.message);
     }
    }catch(imageOrQuestionError){
     if(uploadedImagePaths.length){const cleanup=await db.storage.from("test-series-images").remove(uploadedImagePaths);if(cleanup.error)imageOrQuestionError.message+="; image cleanup failed: "+cleanup.error.message;}
