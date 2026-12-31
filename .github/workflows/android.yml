@@ -1,22 +1,27 @@
 name: Build and Publish Saathi Nursing APK
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/android.yml"
   workflow_dispatch:
     inputs:
       version_name:
-        description: "App version (example: 1.1)"
+        description: "App version (example: 1.2)"
         required: true
-        default: "1.1"
+        default: "1.2"
         type: string
       version_code:
         description: "Android version code (must increase for every release)"
         required: true
-        default: "2"
+        default: "3"
         type: string
       release_notes:
         description: "What's new in this update"
         required: true
-        default: "Bug fixes, improved notifications, and performance improvements."
+        default: "Latest website fixes, improved home categories, navigation and stability improvements."
         type: string
 
 permissions:
