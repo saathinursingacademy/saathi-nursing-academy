@@ -17,7 +17,6 @@ import android.os.Environment;
 import android.provider.Settings;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
-import java.io.File;
 
 public class MainActivity extends BridgeActivity {
     private long updateDownloadId = -1L;
