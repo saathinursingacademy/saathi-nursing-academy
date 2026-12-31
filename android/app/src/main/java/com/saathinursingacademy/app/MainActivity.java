@@ -103,7 +103,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         if (updateReceiver != null) { try { unregisterReceiver(updateReceiver); } catch (Exception ignored) {} }
         super.onDestroy();
     }
