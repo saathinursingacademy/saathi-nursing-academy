@@ -68,8 +68,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          SNA_VERSION_NAME: ${{ inputs.version_name || '1.1' }}
-          SNA_VERSION_CODE: ${{ inputs.version_code || '2' }}
+          SNA_VERSION_NAME: ${{ inputs.version_name || '1.2' }}
+          SNA_VERSION_CODE: ${{ inputs.version_code || '3' }}
         run: |
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
@@ -86,19 +86,19 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version_name }}
-          name: Saathi Nursing Academy v${{ inputs.version_name }}
+          tag_name: v${{ inputs.version_name || '1.2' }}
+          name: Saathi Nursing Academy v${{ inputs.version_name || '1.2' }}
           target_commitish: main
-          body: ${{ inputs.release_notes }}
+          body: ${{ inputs.release_notes || 'Latest website fixes, improved home categories, navigation and stability improvements.' }}
           files: release/Saathi-Nursing-Academy.apk
           fail_on_unmatched_files: true
 
       - name: Publish latest update metadata
         env:
           GH_TOKEN: ${{ github.token }}
-          SNA_VERSION_NAME: ${{ inputs.version_name }}
-          SNA_VERSION_CODE: ${{ inputs.version_code }}
-          SNA_RELEASE_NOTES: ${{ inputs.release_notes || 'In-app updates, notification improvements, and bug fixes.' }}
+          SNA_VERSION_NAME: ${{ inputs.version_name || '1.2' }}
+          SNA_VERSION_CODE: ${{ inputs.version_code || '3' }}
+          SNA_RELEASE_NOTES: ${{ inputs.release_notes || 'Latest website fixes, improved home categories, navigation and stability improvements.' }}
         run: |
           mkdir -p updates
           python3 - <<'PY'
