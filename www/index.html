@@ -187,6 +187,20 @@ body:not(.sna-inner-page) .wrap{padding-bottom:96px}
 @media(max-width:520px){#testDetailBody{padding-bottom:16px}.test-instructions-card{padding:13px;border-radius:15px}.test-instructions-heading h2{font-size:19px}.test-stat{padding:9px}.test-stat b{font-size:16px}.test-rules-list{gap:6px}.test-rules-list li{padding:8px}.test-warning{padding:10px}.test-start-btn,.test-back-btn{min-height:46px;margin-top:8px}}
 @media(min-width:700px){.test-instructions-card{max-width:720px;margin:0 auto}.test-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.test-start-btn,.test-back-btn{max-width:720px;display:block;margin-left:auto;margin-right:auto}}
 </style>
+
+<style id="sna-update-style">
+#sna-update-modal{position:fixed;inset:0;z-index:99999;background:rgba(5,17,39,.72);display:none;align-items:center;justify-content:center;padding:20px}
+#sna-update-modal.show{display:flex}
+#sna-update-card{width:min(100%,390px);background:#fff;border-radius:20px;padding:23px;color:#172b4d;box-shadow:0 22px 70px #0005;font-family:Inter,Arial,sans-serif}
+#sna-update-card .sna-update-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#102b59,#2863b5);color:#f2d278;display:grid;place-items:center;font-size:25px;margin-bottom:13px}
+#sna-update-card h2{font-size:20px;margin:0 0 7px;color:#102b59}
+#sna-update-card p{font-size:13px;line-height:1.55;color:#63738b;margin:8px 0}
+#sna-update-version{display:inline-block;background:#edf3fc;color:#1c4d8f;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;margin:5px 0 8px}
+#sna-update-notes{white-space:pre-wrap;font-size:13px;line-height:1.55;color:#304765;background:#f5f8fd;border-radius:11px;padding:11px;margin:8px 0 15px}
+#sna-update-download{width:100%;border:0;border-radius:11px;background:#102b59;color:white;font-weight:800;padding:13px;margin-top:5px}
+#sna-update-later{width:100%;border:0;background:transparent;color:#60718b;font-weight:700;padding:11px;margin-top:4px}
+#sna-update-status{font-size:12px;color:#9a6b12;line-height:1.45;margin-top:9px;min-height:17px}
+</style>
 </head><body>
 <header class="top"><button class="top-action menu-action" onclick="toggleMenu()" aria-label="Open menu"><span class="menu-lines">☰</span></button><div class="brand"><div><strong>SAATHI NURSING ACADEMY</strong><small>Your Nursing Success Partner</small></div></div><button class="top-action notification-action" onclick="showNotifications()" aria-label="Notifications"><span>🔔</span></button><button class="top-action profile-action" onclick="go('profile')" aria-label="Profile"><span>♙</span></button></header>
 <div class="backbar" id="backbar"><button onclick="backPage()" aria-label="Back">←</button></div><main class="wrap">
@@ -1051,4 +1065,65 @@ updateHomeWelcome();
 initHomeBannerSlider();
 </script><script>try{if(localStorage.getItem('sna-dark-mode')==='1')document.body.classList.add('dark-mode')}catch(e){}</script>
 
+
+<div id="sna-update-modal" role="dialog" aria-modal="true" aria-labelledby="sna-update-heading">
+ <div id="sna-update-card">
+  <div class="sna-update-mark">⬇</div>
+  <h2 id="sna-update-heading">New app update available</h2>
+  <p>Saathi Nursing Academy ka naya version ready hai.</p>
+  <span id="sna-update-version"></span>
+  <div id="sna-update-notes"></div>
+  <button id="sna-update-download" type="button">Download &amp; Update</button>
+  <button id="sna-update-later" type="button">Later</button>
+  <div id="sna-update-status" aria-live="polite"></div>
+ </div>
+</div>
+<script id="sna-update-checker">
+(function(){
+ const FEED='https://raw.githubusercontent.com/saathinursingacademy/saathi-nursing-academy/main/updates/latest.json';
+ let latestUpdate=null;
+ const modal=()=>document.getElementById('sna-update-modal');
+ function showUpdate(data){
+  latestUpdate=data;
+  document.getElementById('sna-update-version').textContent='Version '+data.versionName;
+  document.getElementById('sna-update-notes').textContent=data.releaseNotes||'Performance improvements and bug fixes.';
+  document.getElementById('sna-update-status').textContent='';
+  modal()?.classList.add('show');
+ }
+ function closeUpdate(){modal()?.classList.remove('show');}
+ window.snaUpdateNativeMessage=function(message){
+  const status=document.getElementById('sna-update-status');
+  if(status)status.textContent=String(message||'');
+ };
+ async function checkForUpdate(){
+  try{
+   if(!window.SNAAndroid||!SNAAndroid.isNativeApp())return;
+   const response=await fetch(FEED+'?t='+Date.now(),{cache:'no-store'});
+   if(!response.ok)return;
+   const data=await response.json();
+   const remoteCode=Number(data.versionCode||0);
+   const localCode=Number(SNAAndroid.getVersionCode()||1);
+   if(remoteCode>localCode&&data.apkUrl&&String(data.apkUrl).startsWith('https://github.com/'))showUpdate(data);
+  }catch(error){console.warn('SNA update check failed:',error);}
+ }
+ document.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('sna-update-download')?.addEventListener('click',function(){
+   if(!latestUpdate)return;
+   const status=document.getElementById('sna-update-status');
+   try{
+    if(!SNAAndroid.canInstallPackages()){
+     status.textContent='Android Settings mein “Allow from this source” ON karein. Phir app par wapas aakar Download & Update dabayein.';
+     SNAAndroid.openInstallPermissionSettings();
+     return;
+    }
+    const started=SNAAndroid.downloadAndInstall(latestUpdate.apkUrl);
+    status.textContent=started?'APK download started. Download complete hone par Android installer khulega.':'Download start nahi hua. Internet check karke dobara try karein.';
+   }catch(error){status.textContent='Update start nahi hua. App dobara kholkar try karein.';}
+  });
+  document.getElementById('sna-update-later')?.addEventListener('click',closeUpdate);
+  checkForUpdate();
+ });
+ window.addEventListener('focus',function(){if(latestUpdate&&modal()?.classList.contains('show'))return;checkForUpdate();});
+})();
+</script>
 </body></html>
