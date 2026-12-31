@@ -1,8 +1,8 @@
 {
-  "versionName": "1.1",
-  "versionCode": 2,
+  "versionName": "1.2",
+  "versionCode": 3,
   "forceUpdate": false,
-  "releaseNotes": "In-app updates, notification improvements, and bug fixes.",
+  "releaseNotes": "Latest website fixes, improved home categories, navigation and stability improvements.",
   "apkUrl": "https://github.com/saathinursingacademy/saathi-nursing-academy/releases/latest/download/Saathi-Nursing-Academy.apk",
-  "publishedAt": "2026-12-31T04:04:56Z"
+  "publishedAt": "2026-12-31T07:36:21.556290+00:00"
 }
