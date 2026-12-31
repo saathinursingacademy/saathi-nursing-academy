@@ -341,6 +341,7 @@ async function registerSnaPushNotifications(user){
  const Push=window.Capacitor?.Plugins?.PushNotifications||window.Capacitor?.registerPlugin?.("PushNotifications");
  if(!Push){console.error("SNA PUSH: Capacitor PushNotifications plugin unavailable.");return;}
  try{
+  try{await Push.createChannel?.({id:"sna_general",name:"Saathi Nursing Academy",description:"Course updates and academy announcements",importance:5,visibility:1});}catch(e){console.warn("SNA PUSH: channel setup",e);}
   await Push.addListener("registration",async token=>{
    try{
     const value=String(token?.value||"");if(!value)throw new Error("Firebase returned an empty registration token.");
