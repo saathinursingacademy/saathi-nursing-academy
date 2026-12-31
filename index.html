@@ -365,41 +365,55 @@ function toggleDarkMode(){document.body.classList.toggle('dark-mode');const on=d
 function menuSettings(){closeMenu();alert('Settings: Dark Mode can be changed from the menu. Profile and account details are available under My Profile.');}
 function signOutStudent(){snaStopDeviceHeartbeat();snaDeviceVerifiedUserId=null;if(db?.auth)db.auth.signOut().then(()=>{location.reload()});}
 let snaPushSetupUser=null;
+let snaPushActiveUserId=null;
+let snaPushListenersReady=false;
+let snaPushRegistering=false;
+let snaPushCurrentToken=null;
 async function registerSnaPushNotifications(user){
- if(!user||!snaIsNativeApp()||snaPushSetupUser===user.id)return;
+ if(!user||!snaIsNativeApp())return;
+ snaPushActiveUserId=user.id;
  const Push=window.Capacitor?.Plugins?.PushNotifications||window.Capacitor?.registerPlugin?.("PushNotifications");
  if(!Push){console.error("SNA PUSH: Capacitor PushNotifications plugin unavailable.");return;}
  try{
-  try{await Push.createChannel?.({id:"sna_general",name:"Saathi Nursing Academy",description:"Course updates and academy announcements",importance:5,visibility:1});}catch(e){console.warn("SNA PUSH: channel setup",e);}
-  await Push.addListener("registration",async token=>{
-   try{
-    const value=String(token?.value||"");if(!value)throw new Error("Firebase returned an empty registration token.");
-    const {error}=await db.from("sna_push_tokens").upsert({token:value,user_id:user.id,platform:"android",updated_at:new Date().toISOString()},{onConflict:"token"});
-    if(error)throw error;
-    console.info("SNA PUSH: fresh token saved.");
-   }catch(e){console.error("SNA PUSH: token save failed",e);}
-  });
-  await Push.addListener("registrationError",e=>console.error("SNA PUSH: registration error",e));
-  await Push.addListener("pushNotificationActionPerformed",action=>{const data=action?.notification?.data||{};if(data.page&&document.getElementById(data.page))go(data.page);else go("home");});
+  if(!snaPushListenersReady){
+   snaPushListenersReady=true;
+   try{await Push.createChannel?.({id:"sna_general",name:"Saathi Nursing Academy",description:"Course updates and academy announcements",importance:5,visibility:1});}catch(e){console.warn("SNA PUSH: channel setup",e);}
+   await Push.addListener("registration",async token=>{
+    const value=String(token?.value||"");
+    if(!value){console.error("SNA PUSH: Firebase returned an empty registration token.");snaPushSetupUser=null;return;}
+    snaPushCurrentToken=value;
+    const activeUserId=snaPushActiveUserId;
+    if(!activeUserId||!db?.auth)return;
+    try{
+     const {error}=await db.from("sna_push_tokens").upsert({token:value,user_id:activeUserId,platform:"android",updated_at:new Date().toISOString()},{onConflict:"token"});
+     if(error)throw error;
+     snaPushSetupUser=activeUserId;
+     console.info("SNA PUSH: device token saved for signed-in student.");
+    }catch(e){snaPushSetupUser=null;console.error("SNA PUSH: token save failed",e);}
+   });
+   await Push.addListener("registrationError",e=>{snaPushSetupUser=null;console.error("SNA PUSH: Firebase registration error",e);});
+   await Push.addListener("pushNotificationReceived",notification=>console.info("SNA PUSH: notification received",notification));
+   await Push.addListener("pushNotificationActionPerformed",action=>{const data=action?.notification?.data||{};if(data.page&&document.getElementById(data.page))go(data.page);else go("home");});
+  }
+  if(snaPushSetupUser===user.id||snaPushRegistering)return;
   const nativePermissionBridge=window.SNAAndroid?.requestNotificationPermission;
   if(typeof nativePermissionBridge==="function"){
    window.snaNativeNotificationPermissionResult=async granted=>{
-    if(granted){try{await Push.register();snaPushSetupUser=user.id;}catch(e){console.error("SNA PUSH: registration after permission failed",e);snaPushSetupUser=null;}}
-    else{console.warn("SNA PUSH: Android notification permission denied.");snaPushSetupUser=null;}
+    if(!granted){snaPushSetupUser=null;console.warn("SNA PUSH: Android notification permission denied.");return;}
+    snaPushSetupUser=null;
+    await registerSnaPushNotifications(user);
    };
-   const alreadyGranted=!!nativePermissionBridge.call(window.SNAAndroid);
-   snaPushSetupUser=user.id;
-   if(alreadyGranted){await Push.register();}
-   else{console.info("SNA PUSH: native Android permission dialog requested.");}
-   return;
+   if(!nativePermissionBridge.call(window.SNAAndroid)){console.info("SNA PUSH: waiting for Android notification permission result.");return;}
+  }else{
+   let permission=await Push.checkPermissions();
+   if(permission?.receive!=="granted")permission=await Push.requestPermissions();
+   if(permission?.receive!=="granted"){snaPushSetupUser=null;console.warn("SNA PUSH: notification permission not granted.");return;}
   }
-  let permission=await Push.checkPermissions();
-  console.info("SNA PUSH: permission status",permission?.receive);
-  if(permission.receive!=="granted")permission=await Push.requestPermissions();
-  console.info("SNA PUSH: permission request result",permission?.receive);
-  if(permission.receive==="granted"){await Push.register();snaPushSetupUser=user.id;}
-  else{console.warn("SNA PUSH: notification permission not granted; registration skipped.");snaPushSetupUser=null;}
- }catch(e){console.error("SNA PUSH: setup failed",e);snaPushSetupUser=null;}
+  snaPushRegistering=true;
+  await Push.register();
+  console.info("SNA PUSH: Firebase registration requested.");
+ }catch(e){snaPushSetupUser=null;console.error("SNA PUSH: setup failed",e);}
+ finally{snaPushRegistering=false;}
 }
 async function showNotifications(){
  if(!db){alert("Please sign in to view notifications.");return;}
@@ -901,7 +915,7 @@ async function saveNewStudentPassword(){
 }
 
 
-if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(session?.user)syncEnrollmentRealtime(session.user.id);else if(snaEnrollmentRealtimeChannel){db.removeChannel(snaEnrollmentRealtimeChannel);snaEnrollmentRealtimeChannel=null;}if(event==='PASSWORD_RECOVERY'){recoverySessionReady=!!session?.user;try{if(recoverySessionReady)sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}showPasswordRecovery();return;}if(event==='SIGNED_OUT'){recoverySessionReady=false;try{sessionStorage.removeItem('sna-password-recovery-ready');localStorage.removeItem('sna-last-page');sessionStorage.removeItem('sna-last-page');}catch(e){}renderPage('profile');}});}
+if(db?.auth){db.auth.onAuthStateChange((event,session)=>{updateHomeWelcome();if(session?.user){syncEnrollmentRealtime(session.user.id);registerSnaPushNotifications(session.user);}else if(snaEnrollmentRealtimeChannel){db.removeChannel(snaEnrollmentRealtimeChannel);snaEnrollmentRealtimeChannel=null;snaPushActiveUserId=null;snaPushSetupUser=null;}if(event==='PASSWORD_RECOVERY'){recoverySessionReady=!!session?.user;try{if(recoverySessionReady)sessionStorage.setItem('sna-password-recovery-ready','1');}catch(e){}showPasswordRecovery();return;}if(event==='SIGNED_OUT'){recoverySessionReady=false;try{sessionStorage.removeItem('sna-password-recovery-ready');localStorage.removeItem('sna-last-page');sessionStorage.removeItem('sna-last-page');}catch(e){}renderPage('profile');}});}
 async function handlePasswordRecoveryRedirect(){
  if(!db?.auth)return;
  const url=new URL(window.location.href),hashParams=new URLSearchParams(url.hash.replace(/^#/,'')),type=url.searchParams.get('type')||hashParams.get('type');
