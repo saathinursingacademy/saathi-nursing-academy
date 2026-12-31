@@ -6,7 +6,12 @@ on:
       - main
     paths:
       - ".github/workflows/android.yml"
-      - "www/index.html"
+      - "www/**"
+      - "android/**"
+      - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
+      - "push-entry.js"
   workflow_dispatch:
     inputs:
       version_name:
