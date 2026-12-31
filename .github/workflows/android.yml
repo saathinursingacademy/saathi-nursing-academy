@@ -1,10 +1,29 @@
-name: Build Saathi Nursing APK
+name: Build and Publish Saathi Nursing APK
 
 on:
   workflow_dispatch:
+    inputs:
+      version_name:
+        description: "App version (example: 1.1)"
+        required: true
+        default: "1.1"
+        type: string
+      version_code:
+        description: "Android version code (must increase for every release)"
+        required: true
+        default: "2"
+        type: string
+      release_notes:
+        description: "What's new in this update"
+        required: true
+        default: "Bug fixes, improved notifications, and performance improvements."
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  build-and-publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,21 +58,60 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/sna-permanent-debug.jks
           test -s android/app/sna-permanent-debug.jks
 
-      - name: Build APK
+      - name: Build versioned APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SNA_VERSION_NAME: ${{ inputs.version_name }}
+          SNA_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
+          case "$SNA_VERSION_CODE" in *[!0-9]*|'') echo "version_code must be a positive integer" >&2; exit 1;; esac
+          test "$SNA_VERSION_CODE" -gt 1
           chmod +x android/gradlew
           npx cap sync android
           cd android
           ./gradlew assembleDebug
+          mkdir -p ../release
+          cp app/build/outputs/apk/debug/app-debug.apk ../release/Saathi-Nursing-Academy.apk
 
-      - uses: actions/upload-artifact@v4
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
         with:
-          name: Saathi-Nursing-Debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v${{ inputs.version_name }}
+          name: Saathi Nursing Academy v${{ inputs.version_name }}
+          target_commitish: main
+          body: ${{ inputs.release_notes }}
+          files: release/Saathi-Nursing-Academy.apk
+          fail_on_unmatched_files: true
+
+      - name: Publish latest update metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNA_VERSION_NAME: ${{ inputs.version_name }}
+          SNA_VERSION_CODE: ${{ inputs.version_code }}
+          SNA_RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          mkdir -p updates
+          python3 - <<'PY'
+          import json, os, datetime
+          data = {
+            "versionName": os.environ["SNA_VERSION_NAME"],
+            "versionCode": int(os.environ["SNA_VERSION_CODE"]),
+            "forceUpdate": False,
+            "releaseNotes": os.environ["SNA_RELEASE_NOTES"],
+            "apkUrl": "https://github.com/saathinursingacademy/saathi-nursing-academy/releases/latest/download/Saathi-Nursing-Academy.apk",
+            "publishedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()
+          }
+          with open("updates/latest.json", "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.write("\\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates/latest.json
+          git commit -m "Publish Android update metadata v$SNA_VERSION_NAME"
+          git push origin HEAD:main
