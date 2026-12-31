@@ -766,7 +766,7 @@ async function tsUploadFiles(){
  if(!files.length)return alert("PDF/HTML file select karein.");
  if(!Number.isInteger(seconds)||seconds<1||seconds>600)return alert("Seconds per MCQ 1 se 600 ke beech rakhein.");
  if(!tsCategoryId)return alert("Course category select karein.");
- if(files.some(f=>f.size>50*1024*1024))return alert("Har file 50 MB ya usse chhoti honi chahiye.");
+ if(files.some(f=>f.size>200*1024*1024))return alert("Har file 200 MB ya usse chhoti honi chahiye.");
  const folderId=tsSelectedFolderId();
  if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
  button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
