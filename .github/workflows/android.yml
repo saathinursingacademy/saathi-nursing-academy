@@ -1,10 +1,6 @@
 name: Build and Publish Saathi Nursing APK
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "updates/latest.json"
   workflow_dispatch:
     inputs:
       version_name:
