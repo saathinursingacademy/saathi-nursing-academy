@@ -335,8 +335,7 @@ function menuSettings(){closeMenu();alert('Settings: Dark Mode can be changed fr
 function signOutStudent(){if(db?.auth)db.auth.signOut().then(()=>{location.reload()});}
 let snaPushSetupUser=null;
 async function registerSnaPushNotifications(user){
- if(!user||!snaIsNativeApp())return;
- if(snaPushSetupUser===user.id)return;
+ if(!user||!snaIsNativeApp()||snaPushSetupUser===user.id)return;
  const Push=window.Capacitor?.Plugins?.PushNotifications||window.Capacitor?.registerPlugin?.("PushNotifications");
  if(!Push){console.error("SNA PUSH: Capacitor PushNotifications plugin unavailable.");return;}
  try{
@@ -350,19 +349,24 @@ async function registerSnaPushNotifications(user){
   });
   await Push.addListener("registrationError",e=>console.error("SNA PUSH: registration error",e));
   await Push.addListener("pushNotificationActionPerformed",action=>{const data=action?.notification?.data||{};if(data.page&&document.getElementById(data.page))go(data.page);else go("home");});
+  const nativePermissionBridge=window.SNAAndroid?.requestNotificationPermission;
+  if(typeof nativePermissionBridge==="function"){
+   window.snaNativeNotificationPermissionResult=async granted=>{
+    if(granted){try{await Push.register();snaPushSetupUser=user.id;}catch(e){console.error("SNA PUSH: registration after permission failed",e);snaPushSetupUser=null;}}
+    else{console.warn("SNA PUSH: Android notification permission denied.");snaPushSetupUser=null;}
+   };
+   const alreadyGranted=!!nativePermissionBridge.call(window.SNAAndroid);
+   snaPushSetupUser=user.id;
+   if(alreadyGranted){await Push.register();}
+   else{console.info("SNA PUSH: native Android permission dialog requested.");}
+   return;
+  }
   let permission=await Push.checkPermissions();
   console.info("SNA PUSH: permission status",permission?.receive);
-  if(permission.receive!=="granted"){
-   permission=await Push.requestPermissions();
-   console.info("SNA PUSH: permission request result",permission?.receive);
-  }
-  if(permission.receive==="granted"){
-   await Push.register();
-   snaPushSetupUser=user.id;
-  }else{
-   console.warn("SNA PUSH: notification permission not granted; registration skipped.");
-   snaPushSetupUser=null;
-  }
+  if(permission.receive!=="granted")permission=await Push.requestPermissions();
+  console.info("SNA PUSH: permission request result",permission?.receive);
+  if(permission.receive==="granted"){await Push.register();snaPushSetupUser=user.id;}
+  else{console.warn("SNA PUSH: notification permission not granted; registration skipped.");snaPushSetupUser=null;}
  }catch(e){console.error("SNA PUSH: setup failed",e);snaPushSetupUser=null;}
 }
 async function showNotifications(){
