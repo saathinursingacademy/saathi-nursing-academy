@@ -1348,7 +1348,7 @@ async function viewStudent(id){
  const deviceEventsResult=await db.from("student_device_events").select("device_label,platform,event_type,created_at").eq("user_id",id).order("created_at",{ascending:false}).limit(8);
  const deviceEvents=deviceEventsResult.data||[];
  const deviceDate=value=>value?new Date(value).toLocaleString():"—";
- const deviceHistoryLabels={first_approved:"First phone approved",login_allowed:"Login from approved phone",change_requested:"New phone login blocked · approval requested",change_rejected:"New phone request rejected",change_approved:"New phone approved by admin"};
+ const deviceHistoryLabels={first_approved:"First phone login",login_allowed:"Login from active phone",change_requested:"Legacy phone approval request",change_rejected:"Legacy phone request rejected",change_approved:"Legacy phone approved by admin",device_switched:"Student switched to another phone",concurrent_device_detected:"⚠ Multiple-device activity detected · previous phone signed out"};
  const deviceHistory=deviceEvents.map(ev=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e8edf5"><div><b>'+esc(deviceHistoryLabels[ev.event_type]||ev.event_type)+'</b><div class="panel-sub">'+esc(ev.device_label||"Android device")+' · '+esc(ev.platform||"Android")+'</div></div><small class="panel-sub">'+esc(deviceDate(ev.created_at))+'</small></div>').join("")||'<p class="panel-sub">No device activity recorded yet.</p>';
  const deviceSection=deviceResult.error?'<div class="notice">Device status unavailable: '+esc(deviceResult.error.message)+'</div>':`
  <section class="detail-section" id="student-device-binding">
@@ -1362,16 +1362,10 @@ async function viewStudent(id){
     <div class="panel-sub">First approved: ${esc(deviceDate(device?.approved_first_seen_at))}</div>
     <div class="panel-sub">Last login: ${esc(deviceDate(device?.approved_last_seen_at))}</div>
    </div>
-   ${device?.pending_device_hash?`<div style="background:#fff8e8;border:1px solid #f0cf83;border-radius:12px;padding:13px">
-    <div style="font-size:11px;color:#9a6500;font-weight:800">⚠ NEW PHONE LOGIN ALERT</div>
-    <b style="display:block;font-size:16px;margin:6px 0">${esc(device.pending_device_label||"New Android phone")}</b>
-    <div class="panel-sub">${esc(device.pending_platform||"Android")}</div>
-    <div class="panel-sub">Request time: ${esc(deviceDate(device.pending_requested_at))}</div>
-    <div class="panel-sub">Device ID: ••••${esc(device.pending_device_hash.slice(-6))}</div>
-    <p style="font-size:12px;color:#8a5a00;line-height:1.5">Login is blocked until you approve this phone. Approving replaces the currently approved phone.</p>
-    <button class="btn primary" onclick="approveStudentDevice(&quot;${id}&quot;)">✓ Approve new phone</button>
-    <button class="btn" onclick="rejectStudentDevice(&quot;${id}&quot;)">✕ Reject request</button>
-   </div>`:'<div style="background:#f5f7fb;border:1px solid #e1e7f0;border-radius:12px;padding:13px"><b>✓ No pending phone-change request</b><p class="panel-sub">Only the approved phone can access the APK account.</p></div>'}
+   <div style="background:#f5f7fb;border:1px solid #e1e7f0;border-radius:12px;padding:13px">
+    <b>✓ Automatic one-phone login enabled</b>
+    <p class="panel-sub">When a student logs in on another phone, the new phone becomes active and the previous phone is automatically signed out. If both phones were recently active, a multiple-device alert is recorded below. No routine admin approval is required.</p>
+   </div>
   </div>
   <h4 style="margin:14px 0 5px">Recent device activity</h4>
   ${deviceHistory}
