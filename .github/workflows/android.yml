@@ -1,6 +1,8 @@
 name: Build and Publish Saathi Nursing APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       version_name:
@@ -63,14 +65,12 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          SNA_VERSION_NAME: ${{ inputs.version_name || '1.1' }}
-          SNA_VERSION_CODE: ${{ inputs.version_code || '2' }}
+          SNA_VERSION_NAME: "1.1"
+          SNA_VERSION_CODE: "2"
         run: |
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
-          case "$SNA_VERSION_CODE" in *[!0-9]*|'') echo "version_code must be a positive integer" >&2; exit 1;; esac
-          test "$SNA_VERSION_CODE" -gt 1
           chmod +x android/gradlew
           npx cap sync android
           cd android
@@ -81,28 +81,25 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version_name }}
-          name: Saathi Nursing Academy v${{ inputs.version_name }}
+          tag_name: v1.1
+          name: Saathi Nursing Academy v1.1
           target_commitish: main
-          body: ${{ inputs.release_notes }}
+          body: "In-app updates, notification improvements, and bug fixes."
           files: release/Saathi-Nursing-Academy.apk
           fail_on_unmatched_files: true
 
       - name: Publish latest update metadata
         env:
           GH_TOKEN: ${{ github.token }}
-          SNA_VERSION_NAME: ${{ inputs.version_name }}
-          SNA_VERSION_CODE: ${{ inputs.version_code }}
-          SNA_RELEASE_NOTES: ${{ inputs.release_notes || 'In-app updates, notification improvements, and bug fixes.' }}
         run: |
           mkdir -p updates
           python3 - <<'PY'
-          import json, os, datetime
+          import json, datetime
           data = {
-            "versionName": os.environ["SNA_VERSION_NAME"],
-            "versionCode": int(os.environ["SNA_VERSION_CODE"]),
+            "versionName": "1.1",
+            "versionCode": 2,
             "forceUpdate": False,
-            "releaseNotes": os.environ["SNA_RELEASE_NOTES"],
+            "releaseNotes": "In-app updates, notification improvements, and bug fixes.",
             "apkUrl": "https://github.com/saathinursingacademy/saathi-nursing-academy/releases/latest/download/Saathi-Nursing-Academy.apk",
             "publishedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()
           }
@@ -113,5 +110,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add updates/latest.json
-          git commit -m "Publish Android update metadata v$SNA_VERSION_NAME"
+          git commit -m "Publish Android update metadata v1.1"
           git push origin HEAD:main
