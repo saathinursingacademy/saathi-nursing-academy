@@ -190,17 +190,18 @@ body:not(.sna-inner-page) .wrap{padding-bottom:96px}
 </style>
 
 <style id="sna-update-style">
-#sna-update-modal{position:fixed;inset:0;z-index:99999;background:rgba(5,17,39,.72);display:none;align-items:center;justify-content:center;padding:20px}
+#sna-update-modal{position:fixed;inset:0;z-index:99999;background:rgba(5,17,39,.58);display:none;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
 #sna-update-modal.show{display:flex}
-#sna-update-card{width:min(100%,390px);background:#fff;border-radius:20px;padding:23px;color:#172b4d;box-shadow:0 22px 70px #0005;font-family:Inter,Arial,sans-serif}
-#sna-update-card .sna-update-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#102b59,#2863b5);color:#f2d278;display:grid;place-items:center;font-size:25px;margin-bottom:13px}
-#sna-update-card h2{font-size:20px;margin:0 0 7px;color:#102b59}
+#sna-update-card{width:min(100%,430px);background:#fff;border-radius:20px;padding:21px;color:#172b4d;box-shadow:0 12px 40px #0003;font-family:Inter,Arial,sans-serif;animation:snaUpdateSlideUp .22s ease-out}
+@keyframes snaUpdateSlideUp{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+#sna-update-card .sna-update-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#102b59,#2863b5);color:#f2d278;display:grid;place-items:center;font-size:23px;margin-bottom:12px}
+#sna-update-card h2{font-size:19px;margin:0 0 7px;color:#102b59}
 #sna-update-card p{font-size:13px;line-height:1.55;color:#63738b;margin:8px 0}
-#sna-update-version{display:inline-block;background:#edf3fc;color:#1c4d8f;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;margin:5px 0 8px}
-#sna-update-notes{white-space:pre-wrap;font-size:13px;line-height:1.55;color:#304765;background:#f5f8fd;border-radius:11px;padding:11px;margin:8px 0 15px}
+#sna-update-version{display:inline-block;background:#edf3fc;color:#1c4d8f;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;margin:5px 0 12px}
+#sna-update-notes{display:none}
 #sna-update-download{width:100%;border:0;border-radius:11px;background:#102b59;color:white;font-weight:800;padding:13px;margin-top:5px}
 #sna-update-later{width:100%;border:0;background:transparent;color:#60718b;font-weight:700;padding:11px;margin-top:4px}
-#sna-update-status{font-size:12px;color:#9a6b12;line-height:1.45;margin-top:9px;min-height:17px}
+#sna-update-status{font-size:12px;color:#9a6b12;line-height:1.45;margin-top:9px;min-height:0}
 </style>
 <style id="course-buybar-final-layout">
 #course #courseDetailBuyBar{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:9999!important;box-sizing:border-box!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-height:54px!important;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))!important;background:#fff!important;border-top:1px solid #dce3ed!important;box-shadow:0 -3px 14px rgba(16,43,89,.12)!important}
@@ -1083,11 +1084,11 @@ initHomeBannerSlider();
 <div id="sna-update-modal" role="dialog" aria-modal="true" aria-labelledby="sna-update-heading">
  <div id="sna-update-card">
   <div class="sna-update-mark">⬇</div>
-  <h2 id="sna-update-heading">New app update available</h2>
-  <p>Saathi Nursing Academy ka naya version ready hai.</p>
+  <h2 id="sna-update-heading">SNA Update available</h2>
+  <p>Update now to enjoy the latest features and improvements.</p>
   <span id="sna-update-version"></span>
   <div id="sna-update-notes"></div>
-  <button id="sna-update-download" type="button">Download &amp; Update</button>
+  <button id="sna-update-download" type="button">Update Now</button>
   <button id="sna-update-later" type="button">Later</button>
   <div id="sna-update-status" aria-live="polite"></div>
  </div>
@@ -1096,20 +1097,23 @@ initHomeBannerSlider();
 (function(){
  const FEED='https://raw.githubusercontent.com/saathinursingacademy/saathi-nursing-academy/main/updates/latest.json';
  let latestUpdate=null;
+ let dismissedThisLaunch=false;
  const modal=()=>document.getElementById('sna-update-modal');
  function showUpdate(data){
+  if(dismissedThisLaunch)return;
   latestUpdate=data;
   document.getElementById('sna-update-version').textContent='Version '+data.versionName;
-  document.getElementById('sna-update-notes').textContent=data.releaseNotes||'Performance improvements and bug fixes.';
+  document.getElementById('sna-update-notes').textContent='';
   document.getElementById('sna-update-status').textContent='';
   modal()?.classList.add('show');
  }
- function closeUpdate(){modal()?.classList.remove('show');}
+ function closeUpdate(){dismissedThisLaunch=true;modal()?.classList.remove('show');}
  window.snaUpdateNativeMessage=function(message){
   const status=document.getElementById('sna-update-status');
   if(status)status.textContent=String(message||'');
  };
  async function checkForUpdate(){
+  if(dismissedThisLaunch)return;
   try{
    if(!window.SNAAndroid||!SNAAndroid.isNativeApp())return;
    const response=await fetch(FEED+'?t='+Date.now(),{cache:'no-store'});
