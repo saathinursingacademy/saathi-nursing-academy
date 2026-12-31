@@ -1,6 +1,8 @@
 package com.saathinursingacademy.app;
 
 import android.os.Bundle;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.provider.Settings;
 import android.view.WindowManager;
@@ -41,6 +43,18 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 7301 && bridge != null && bridge.getWebView() != null) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            bridge.getWebView().post(() -> bridge.getWebView().evaluateJavascript(
+                "window.snaNativeNotificationPermissionResult && window.snaNativeNotificationPermissionResult(" + granted + ")",
+                null
+            ));
+        }
+    }
+
     private final class SNAAndroidBridge {
         @JavascriptInterface
         public boolean isNativeApp() {
@@ -58,6 +72,14 @@ public class MainActivity extends BridgeActivity {
             String manufacturer = Build.MANUFACTURER == null ? "Android" : Build.MANUFACTURER;
             String model = Build.MODEL == null ? "Phone" : Build.MODEL;
             return (manufacturer + " " + model).trim();
+        }
+
+        @JavascriptInterface
+        public boolean requestNotificationPermission() {
+            if (Build.VERSION.SDK_INT < 33) return true;
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return true;
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7301));
+            return false;
         }
 
         @JavascriptInterface
