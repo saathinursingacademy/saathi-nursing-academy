@@ -616,7 +616,7 @@ async function tsExtractSealedHtml(raw){
 }
 function tsExtractQuestionArrayFromHtml(raw){
  const source=String(raw||"");
- const marker=/(?:const|let|var)\s+questions\s*=\s*\[/g;
+ const marker=/(?:const|let|var)\s+questions?\s*=\s*\[/gi;
  let match;
  while((match=marker.exec(source))){
   const start=source.indexOf("[",match.index),stack=[];
@@ -640,6 +640,24 @@ function tsExtractQuestionArrayFromHtml(raw){
    const converted=[];
    for(const row of rows){
     if(!row||typeof row!=="object"||String(row.deleted||"0")==="1")continue;
+    // Support exported quiz pages using const QUESTIONS=[{text,options,correct_index,solution}].
+    // correct_index is zero-based in this format; preserve rich explanations.
+    if(Array.isArray(row.options)&&(row.text||row.question_text||row.question)){
+     const question=tsSafeQuestionHtml(row.text??row.question_text??row.question??"");
+     const options=row.options.map(value=>tsSafeQuestionHtml(typeof value==="string"?value:(value?.text??value?.label??value?.option??""))).filter(Boolean);
+     const rawCorrect=row.correct_index??row.correct_option??row.answer_index;
+     let correct=-1;
+     if(Number.isInteger(rawCorrect))correct=Number(rawCorrect);
+     else if(typeof rawCorrect==="string"){
+      const answer=rawCorrect.trim().replace(/[().]/g,"").toUpperCase();
+      if(/^[A-J]$/.test(answer))correct=answer.charCodeAt(0)-65;
+      else if(/^\d+$/.test(answer))correct=Number(answer);
+     }
+     if(question&&options.length>=2&&options.length<=10&&correct>=0&&correct<options.length){
+      converted.push({question_text:question,options,correct_option:correct,explanation:tsSafeQuestionHtml(row.solution??row.solution_text??row.explanation??"")||null,marks:Number(row.marks??row.positive_marks)||1,negative_marks:Number(row.negative_marks)||0});
+     }
+     continue;
+    }
     const question=tsSafeQuestionHtml(row.question||"");
     const options=[];
     for(let i=1;i<=10;i++){const value=tsSafeQuestionHtml(row["option_"+i]||"");if(value)options.push(value);}
