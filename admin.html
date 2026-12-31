@@ -1227,6 +1227,22 @@ async function editCourse(id){
  $("courseFormHeading").textContent="Edit Course";$("courseCancelBtn").style.display="inline-flex";updateStudentCoursePreview();$("courseMessage").innerHTML='<div class="notice">Editing: '+esc(x.title)+'. Save changes above, then manage its chapters and content below.</div>';
  $("courseForm").scrollIntoView({behavior:"smooth",block:"center"});await loadCourseBuilder(id);
 }
+async function prepareCourseBanner(file){
+ if(!file)return null;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPG, PNG or WebP image.");
+ try{
+  if(typeof createImageBitmap==="function"){
+   const bitmap=await createImageBitmap(file),scale=Math.min(1,1600/bitmap.width,1000/bitmap.height),canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(x=>x?resolve(x):reject(new Error("Image compression failed. Please choose another image.")),"image/jpeg",0.86));
+   if(blob.size>5*1024*1024)throw new Error("Banner is still larger than 5 MB after compression. Choose a smaller image.");
+   return new File([blob],(file.name.replace(/\\.[^.]+$/,"")||"course-banner")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+  }
+ }catch(e){if(e?.message?.includes("larger than 5 MB")||e?.message?.includes("compression failed"))throw e;}
+ if(file.size>5*1024*1024)throw new Error("Banner must be under 5 MB. Choose a smaller JPG, PNG or WebP image.");
+ return file;
+}
 async function saveCourse(publishNow){
  const title=$("courseTitle").value.trim(),category=$("courseCategory").value.trim(),price=Number($("coursePrice").value),originalRaw=$("courseOriginalPrice").value.trim(),original=originalRaw===""?null:Number(originalRaw),validity=Number($("courseValidityDays").value),description=$("courseDescription").value.trim(),bannerFile=$("courseBanner").files?.[0]||null;
  if(!title||!category||!Number.isInteger(price)||price<0||!Number.isInteger(validity)||validity<1||validity>3650||(original!==null&&(!Number.isInteger(original)||original<0))){$("courseMessage").innerHTML='<div class="error">Please enter a valid course name, category and non-negative whole-number prices.</div>';return;}
@@ -1239,12 +1255,18 @@ async function saveCourse(publishNow){
  if(result.error||!result.data){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">'+esc(result.error?.message||"No course was changed. Refresh and verify admin access.")+(result.error?.code==="23505"?" · This course URL slug already exists.":"")+'</div>';return;}
  const savedId=result.data.id;
  if(bannerFile){
-  const ext=bannerFile.name.split(".").pop().toLowerCase(),path=savedId+"/"+Date.now()+"."+safeFileName(ext);
-  const up=await db.storage.from("course-banners").upload(path,bannerFile,{contentType:bannerFile.type,upsert:false});
-  if(up.error){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">Course saved, but banner upload failed: '+esc(up.error.message)+'. Edit the course and retry the banner.</div>';return;}
-  const pub=db.storage.from("course-banners").getPublicUrl(path);
-  const upd=await db.from("courses").update({banner_url:pub.data.publicUrl}).eq("id",savedId).select("id").maybeSingle();
-  if(upd.error){buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">Banner uploaded but course image link could not be saved: '+esc(upd.error.message)+'</div>';return;}
+  $("courseMessage").innerHTML='<div class="loading">Preparing and uploading course banner…</div>';
+  try{
+   const uploadFile=await prepareCourseBanner(bannerFile),path=savedId+"/"+Date.now()+"-"+safeFileName(uploadFile.name);
+   const up=await db.storage.from("course-banners").upload(path,uploadFile,{contentType:uploadFile.type,upsert:false,cacheControl:"3600"});
+   if(up.error)throw new Error(up.error.message);
+   const pub=db.storage.from("course-banners").getPublicUrl(path);
+   if(!pub?.data?.publicUrl)throw new Error("Storage did not return a public banner URL.");
+   const upd=await db.from("courses").update({banner_url:pub.data.publicUrl}).eq("id",savedId).select("id").maybeSingle();
+   if(upd.error||!upd.data)throw new Error(upd.error?.message||"Could not attach the uploaded banner to this course.");
+  }catch(e){
+   buttons.forEach(b=>b.disabled=false);$("courseMessage").innerHTML='<div class="error">Course details were saved, but the banner was not attached: '+esc(e?.message||"Unknown upload error")+'. Please select the banner again and retry.</div>';await loadCourses();return;
+  }
  }
  buttons.forEach(b=>b.disabled=false);await loadCourses();await editCourse(savedId);
  $("courseMessage").innerHTML='<div class="notice">Course saved. Now add its chapters, PDFs, video links, notes and tests in the Course Content section.</div>';
