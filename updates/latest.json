@@ -1,8 +1,8 @@
 {
-  "versionName": "1.5",
-  "versionCode": 6,
+  "versionName": "1.6",
+  "versionCode": 7,
   "forceUpdate": false,
-  "releaseNotes": "Compact fixed course purchase bar with aligned price and discount; website and navigation improvements.",
+  "releaseNotes": "Latest app updates, Test Series display cleanup, and navigation improvements.",
   "apkUrl": "https://github.com/saathinursingacademy/saathi-nursing-academy/releases/latest/download/Saathi-Nursing-Academy.apk",
-  "publishedAt": "2027-01-01T18:31:08.039251+00:00"
+  "publishedAt": "2027-01-01T18:34:13.217709+00:00"
 }
