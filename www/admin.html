@@ -597,8 +597,7 @@ async function tsStoreInlineImage(bytes,mime,fileName,position,label,testId,uplo
  if(size<=20*1024*1024){
   const form=new FormData();
   form.append("file",blob,fileName);
-  const result=await db.functions.invoke("imagekit-upload",{body:form});
-  if(result.error)throw new Error("ImageKit upload failed: "+(result.error.message||"Unknown error"));
+  const result=await snaImageKitUploadWithRetry(form,blob,"ImageKit upload failed");
   const data=result.data||{};
   if(!data.success||data.provider!=="imagekit"||!/^https:\/\//i.test(String(data.url||"")))throw new Error(data.error||"ImageKit did not return a valid image URL.");
   return {url:data.url,provider:"imagekit"};
@@ -864,6 +863,20 @@ async function tsUploadFiles(){
  if(cancelPendingButton)cancelPendingButton.addEventListener("click",()=>{tsPendingUploads=[];status.innerHTML="";});
  if(!good&&!errors.length)status.innerHTML='<div class="empty">No files were processed.</div>';
 }
+async function snaImageKitUploadWithRetry(form,file,label){
+ const bytes=await file.arrayBuffer();
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ const uploadKey=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ form.append("uploadKey",uploadKey);
+ let lastError=null;
+ for(let attempt=1;attempt<=3;attempt++){
+  const result=await db.functions.invoke("imagekit-upload",{body:form});
+  if(!result.error)return result;
+  lastError=result.error;
+  if(attempt<3)await new Promise(resolve=>setTimeout(resolve,attempt*1500));
+ }
+ throw new Error(label+" after 3 attempts: "+(lastError?.message||"Network request failed"));
+}
 async function snaUploadTestSourceFile(file,objectPath,onProgress){
  const size=Number(file?.size||0);
  if(!size)throw new Error("Selected source file is empty.");
@@ -871,8 +884,7 @@ async function snaUploadTestSourceFile(file,objectPath,onProgress){
  if(size<=20*1024*1024){
   const form=new FormData();
   form.append("file",file,file.name||"test-source");
-  const result=await db.functions.invoke("imagekit-upload",{body:form});
-  if(result.error)throw new Error("ImageKit source upload failed: "+(result.error.message||"Unknown error"));
+  const result=await snaImageKitUploadWithRetry(form,file,"ImageKit source upload failed");
   const data=result.data||{};
   if(!data.success||data.provider!=="imagekit"||!data.fileId)throw new Error(data.error||"ImageKit did not return a valid source file ID.");
   return "imagekit://"+data.fileId;
