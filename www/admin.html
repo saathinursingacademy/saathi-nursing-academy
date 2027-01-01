@@ -545,6 +545,35 @@ function tsSafeQuestionHtml(value){
  });
  return doc.body.innerHTML.trim();
 }
+async function snaUploadPrivateFile(bucket,objectPath,file){
+ const size=Number(file?.size||0);
+ if(!size)throw new Error("Selected file is empty.");
+ if(size>50*1024*1024)throw new Error("File 50 MB se badi hai. Maximum 50 MB allowed.");
+ if(size<=20*1024*1024){
+  const result=await db.storage.from(bucket).upload(objectPath,file,{contentType:file.type||"application/pdf",upsert:false,cacheControl:"3600"});
+  if(result.error)throw new Error(result.error.message||"File upload failed.");
+  return result.data.path||objectPath;
+ }
+ const sessionResult=await db.auth.getSession();
+ const accessToken=sessionResult?.data?.session?.access_token;
+ if(sessionResult?.error||!accessToken)throw new Error("Supabase session missing. Please sign in again.");
+ let TusUpload;
+ try{({Upload:TusUpload}=await import("https://esm.sh/tus-js-client@4.3.1"));}
+ catch(e){throw new Error("Resumable upload library load nahi hui. Internet check karke retry karein.");}
+ await new Promise((resolve,reject)=>{
+  const upload=new TusUpload(file,{
+   endpoint:SUPABASE_URL+"/storage/v1/upload/resumable",
+   retryDelays:[0,1000,3000,5000,10000,20000],
+   chunkSize:6*1024*1024,
+   headers:{authorization:"Bearer "+accessToken,apikey:SUPABASE_PUBLISHABLE_KEY},
+   metadata:{bucketName:bucket,objectName:objectPath,contentType:file.type||"application/pdf",cacheControl:"3600"},
+   onError:error=>reject(new Error("Supabase resumable PDF upload failed: "+(error?.message||String(error)))),
+   onSuccess:()=>resolve()
+  });
+  upload.start();
+ });
+ return objectPath;
+}
 async function tsStoreInlineImage(bytes,mime,fileName,position,label,testId,uploadedPaths){
  const size=bytes.byteLength;
  if(!size)throw new Error("Question "+position+" "+label+" image is empty.");
@@ -799,7 +828,7 @@ async function tsUploadFiles(){
  if(!files.length)return alert("PDF/HTML file select karein.");
  if(!Number.isInteger(seconds)||seconds<1||seconds>600)return alert("Seconds per MCQ 1 se 600 ke beech rakhein.");
  if(!tsCategoryId)return alert("Course category select karein.");
- if(files.some(f=>f.size>200*1024*1024))return alert("Har file 200 MB ya usse chhoti honi chahiye.");
+ if(files.some(f=>f.size>50*1024*1024))return alert("Har PDF/HTML file 50 MB ya usse chhoti honi chahiye.");
  const folderId=tsSelectedFolderId();
  if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
  button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
@@ -834,9 +863,7 @@ async function tsSavePendingUploads(){
    const titleInput=document.querySelector('.tsPendingTitle[data-index="'+tsPendingUploads.indexOf(item)+'"]');
    const title=(titleInput?.value||item.title).trim();if(!title)throw new Error("Test title blank hai.");
    const safeName=safeFileName(item.file.name),path="test-series/"+item.courseId+"/"+item.categoryId+"/"+(item.folderId||"root")+"/"+Date.now()+"-"+safeName;
-   const up=await db.storage.from("course-content").upload(path,item.file,{contentType:item.file.type||(item.file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"text/html"),upsert:false});
-   if(up.error)throw new Error("Source file upload failed: "+up.error.message);
-   uploadedPath=up.data.path;
+   uploadedPath=await snaUploadPrivateFile("course-content",path,item.file);
    const durationSeconds=item.questions.length*item.seconds,durationMinutes=Math.max(1,Math.ceil(durationSeconds/60));
    const category=tsCategories.find(x=>x.id===item.categoryId);
    const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:tsTestTypeForCategory(category?.title),duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:1/3,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
@@ -1355,7 +1382,7 @@ async function saveChapterContent(chapterId,courseId){
  if(file&&file.size>50*1024*1024){alert("File size must be 50 MB or less.");return;}
  if(!isLink){const validPdf=type==="pdf"&&file.type==="application/pdf",validNotes=type==="notes"&&["application/pdf","text/plain"].includes(file.type);if(!validPdf&&!validNotes){alert(type==="pdf"?"Please select a PDF file.":"Notes must be a PDF or plain text file.");return;}}
  let filePath=null;
- if(!isLink){const ext=file.name.split(".").pop().toLowerCase(),path=courseId+"/"+chapterId+"/"+Date.now()+"-"+safeFileName(file.name);const up=await db.storage.from("course-content").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});if(up.error){alert("File upload failed: "+up.error.message);return;}filePath=up.data.path;}
+ if(!isLink){const ext=file.name.split(".").pop().toLowerCase(),path=courseId+"/"+chapterId+"/"+Date.now()+"-"+safeFileName(file.name);try{filePath=await snaUploadPrivateFile("course-content",path,file);}catch(uploadError){alert("File upload failed: "+(uploadError?.message||String(uploadError)));return;}}
  const r=await db.from("course_contents").insert({chapter_id:chapterId,title,content_type:type,file_path:filePath,external_url:isLink?url:null,sort_order:Date.now(),is_preview:$("contentPreview-"+chapterId).checked}).select("id").maybeSingle();
  if(r.error){if(filePath)await db.storage.from("course-content").remove([filePath]);alert("Could not save content: "+r.error.message);return;}
  await loadCourseBuilder(courseId);
