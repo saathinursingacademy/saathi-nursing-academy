@@ -545,6 +545,19 @@ function tsSafeQuestionHtml(value){
  });
  return doc.body.innerHTML.trim();
 }
+async function snaGetTusBrowserUpload(){
+ if(window.tus?.Upload)return window.tus.Upload;
+ if(window.__snaTusLoadPromise)return window.__snaTusLoadPromise;
+ window.__snaTusLoadPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js";
+  script.async=true;
+  script.onload=()=>window.tus?.Upload?resolve(window.tus.Upload):reject(new Error("Browser TUS uploader did not initialize."));
+  script.onerror=()=>reject(new Error("Resumable upload library load nahi hui. Internet check karke retry karein."));
+  document.head.appendChild(script);
+ }).catch(error=>{window.__snaTusLoadPromise=null;throw error;});
+ return window.__snaTusLoadPromise;
+}
 async function snaUploadPrivateFile(bucket,objectPath,file){
  const size=Number(file?.size||0);
  if(!size)throw new Error("Selected file is empty.");
@@ -557,9 +570,7 @@ async function snaUploadPrivateFile(bucket,objectPath,file){
  const sessionResult=await db.auth.getSession();
  const accessToken=sessionResult?.data?.session?.access_token;
  if(sessionResult?.error||!accessToken)throw new Error("Supabase session missing. Please sign in again.");
- let TusUpload;
- try{({Upload:TusUpload}=await import("https://esm.sh/tus-js-client@4.3.1"));}
- catch(e){throw new Error("Resumable upload library load nahi hui. Internet check karke retry karein.");}
+ const TusUpload=await snaGetTusBrowserUpload();
  await new Promise((resolve,reject)=>{
   const upload=new TusUpload(file,{
    endpoint:SUPABASE_URL+"/storage/v1/upload/resumable",
@@ -592,9 +603,7 @@ async function tsStoreInlineImage(bytes,mime,fileName,position,label,testId,uplo
  const sessionResult=await db.auth.getSession();
  const accessToken=sessionResult?.data?.session?.access_token;
  if(sessionResult?.error||!accessToken)throw new Error("Supabase session missing. Please sign in again and retry the image upload.");
- let TusUpload;
- try{({Upload:TusUpload}=await import("https://esm.sh/tus-js-client@4.3.1"));}
- catch(e){throw new Error("Resumable upload library load nahi hui. Internet check karke retry karein.");}
+ const TusUpload=await snaGetTusBrowserUpload();
  await new Promise((resolve,reject)=>{
   const tusUpload=new TusUpload(blob,{
    endpoint:SUPABASE_URL+"/storage/v1/upload/resumable",
