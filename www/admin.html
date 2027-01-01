@@ -367,10 +367,17 @@ async function loadCoursePlacements(courseData){
 async function saveCoursePlacement(courseId){
  const select=$("placement-"+courseId);if(!select)return;
  const boxId=select.value;const msg=$("placementMessage");msg.textContent="Saving course placement…";
- const del=await db.from("home_box_courses").delete().eq("course_id",courseId);
- if(del.error){msg.innerHTML='<div class="error">Could not update placement: '+esc(del.error.message)+'</div>';return;}
- if(boxId){const ins=await db.from("home_box_courses").insert({course_id:courseId,box_id:boxId,sort_order:0});if(ins.error){msg.innerHTML='<div class="error">Placement could not be saved: '+esc(ins.error.message)+'</div>';return;}}
+ if(boxId){
+  const up=await db.from("home_box_courses").upsert({course_id:courseId,box_id:boxId,sort_order:0},{onConflict:"box_id,course_id"});
+  if(up.error){msg.innerHTML='<div class="error">Placement could not be saved; existing assignment was kept: '+esc(up.error.message)+'</div>';return;}
+  const cleanup=await db.from("home_box_courses").delete().eq("course_id",courseId).neq("box_id",boxId);
+  if(cleanup.error){msg.innerHTML='<div class="error">New placement saved, but an older duplicate assignment could not be cleared: '+esc(cleanup.error.message)+'</div>';return;}
+ }else{
+  const del=await db.from("home_box_courses").delete().eq("course_id",courseId);
+  if(del.error){msg.innerHTML='<div class="error">Could not remove placement: '+esc(del.error.message)+'</div>';return;}
+ }
  msg.innerHTML='<div class="notice">Course placement saved successfully.</div>';
+ await loadCoursePlacements();
 }
 async function resetPlacementAssignments(){await loadCoursePlacements();}
 function resetBoxForm(){boxEditId=null;boxImageFile=null;$("boxForm").reset();$("boxOrder").value=0;$("boxHome").checked=true;$("boxTests").checked=true;$("boxPublished").checked=false;$("boxFormTitle").textContent="Create New Box";$("boxCancel").style.display="none";$("boxImagePreview").innerHTML="";document.querySelectorAll('[name="boxCourse"]').forEach(x=>x.checked=false);}
