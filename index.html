@@ -767,7 +767,7 @@ async function submitActiveTest(auto){
   correct:Number(result.correct||0),wrong:Number(result.wrong||0),
   unanswered:Number(result.unanswered||0),score:Number(result.score||0),
   total:total||Number(result.total||0),positiveEarned,negativeDeducted,
-  attempted:Number(result.attempted||0),auto,reviewAvailable,
+  attempted:Number(result.attempted||0),auto:auto||!!result.auto_submitted_after_deadline,reviewAvailable,
   totalQuestions:Number(result.total_questions||activeTest.total_questions||activeQuestions.length||0)
  });
  activeAttempt=null;activeSubmitting=false;
