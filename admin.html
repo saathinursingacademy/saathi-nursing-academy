@@ -559,12 +559,28 @@ async function tsStoreInlineImage(bytes,mime,fileName,position,label,testId,uplo
   if(!data.success||data.provider!=="imagekit"||!/^https:\/\//i.test(String(data.url||"")))throw new Error(data.error||"ImageKit did not return a valid image URL.");
   return {url:data.url,provider:"imagekit"};
  }
- const path="test-series-images/"+testId+"/q"+position+"-"+crypto.randomUUID()+"-"+safeFileName(fileName);
- const up=await db.storage.from("test-series-images").upload(path,blob,{contentType:mime,upsert:false,cacheControl:"3600"});
- if(up.error)throw new Error("Supabase image upload failed: "+up.error.message);
- const publicUrl=db.storage.from("test-series-images").getPublicUrl(up.data.path)?.data?.publicUrl;
+ const objectPath=testId+"/q"+position+"-"+crypto.randomUUID()+"-"+safeFileName(fileName);
+ const sessionResult=await db.auth.getSession();
+ const accessToken=sessionResult?.data?.session?.access_token;
+ if(sessionResult?.error||!accessToken)throw new Error("Supabase session missing. Please sign in again and retry the image upload.");
+ let TusUpload;
+ try{({Upload:TusUpload}=await import("https://esm.sh/tus-js-client@4.3.1"));}
+ catch(e){throw new Error("Resumable upload library load nahi hui. Internet check karke retry karein.");}
+ await new Promise((resolve,reject)=>{
+  const tusUpload=new TusUpload(blob,{
+   endpoint:SUPABASE_URL+"/storage/v1/upload/resumable",
+   retryDelays:[0,1000,3000,5000,10000,20000],
+   chunkSize:6*1024*1024,
+   headers:{authorization:"Bearer "+accessToken,apikey:SUPABASE_PUBLISHABLE_KEY},
+   metadata:{bucketName:"test-series-images",objectName:objectPath,contentType:mime,cacheControl:"3600"},
+   onError:error=>reject(new Error("Supabase resumable image upload failed: "+(error?.message||String(error)))),
+   onSuccess:()=>resolve()
+  });
+  tusUpload.start();
+ });
+ const publicUrl=db.storage.from("test-series-images").getPublicUrl(objectPath)?.data?.publicUrl;
  if(!publicUrl)throw new Error("Supabase did not return a public image URL.");
- uploadedPaths.push(up.data.path);
+ uploadedPaths.push(objectPath);
  return {url:publicUrl,provider:"supabase"};
 }
 
