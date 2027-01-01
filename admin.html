@@ -508,18 +508,18 @@ function tsRenderUploadArea(){
  const roots=tsFolders.filter(x=>!x.parent_id);
  let folderUI="";
  if(roots.length){
-  let html='<div class="course-field"><label>Select Content Folder</label><div class="course-form" style="margin-top:0">';
+  let html='<div class="course-field" style="padding:12px;border:1px solid #d7e2f0;border-radius:12px;background:#f7faff"><label style="font-weight:700;color:#12345a">Step 1: Select Content Folder <span style="color:#c0392b">*</span></label><small class="course-hint" style="display:block;margin:5px 0 10px">Course aur Category select karna alag hai. Yahan upload destination folder (jaise CHN, OBG, FON) bhi select karein.</small><div class="course-form" style="margin-top:0">';
   let parent=null,level=0,selected=null;
   while(level<12){
    const opts=tsFolders.filter(x=>(x.parent_id||null)===(parent||null));
    if(!opts.length)break;
    const val=tsFolderPath[level]||"";
-   html+='<div class="course-field"><label>'+(level===0?'Folder':'Subfolder '+level)+'</label><select onchange="tsSelectFolder('+level+',this.value)"><option value="">Choose folder</option>'+opts.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===val?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("")+'</select></div>';
+   html+='<div class="course-field"><label>'+(level===0?'Folder':'Subfolder '+level)+'</label><select required aria-label="Select '+(level===0?'content folder':'subfolder')+'" onchange="tsSelectFolder('+level+',this.value)" style="border:1px solid '+(val?'#16865b':'#d39b35')+';border-radius:9px"><option value="">'+(level===0?'— Choose upload folder —':'— Choose subfolder or keep parent folder —')+'</option>'+opts.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===val?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("")+'</select></div>';
    selected=opts.find(x=>x.id===val)||null;
    if(!selected)break;
    parent=selected.id;level++;
   }
-  html+='</div><p class="course-hint">Agar category mein folders hain to yahan choose karein. Jis folder ke andar subfolder hoga, uska next dropdown khulega.</p></div>';
+  html+='</div><div style="margin-top:9px;padding:9px 10px;border-radius:8px;background:'+(tsSelectedFolderId()?'#eaf8f0':'#fff7e8')+';color:'+(tsSelectedFolderId()?'#17633f':'#855b12')+';font-size:12px;font-weight:600">'+(tsSelectedFolderId()?'✓ Upload destination: '+esc(tsPathFor(tsSelectedFolderId())):'⚠ Upload destination not selected — choose a folder above before detecting MCQs.')+'</div><p class="course-hint">Subfolder select karne par upload usi subfolder mein hoga. Parent folder rakhna ho to subfolder dropdown blank chhod dein.</p></div>';
   folderUI=html;
  }
  $("tsUploadArea").innerHTML=folderUI+'<div class="course-form"><div class="course-field"><label>Upload PDF / HTML files</label><input id="tsFiles" type="file" accept=".pdf,.html,.htm,application/pdf,text/html" multiple><small class="course-hint">Multiple files select kar sakte hain. Har file alag test banegi. Max 50 MB per file.</small></div><div class="course-field"><label>Seconds per MCQ</label><input id="tsSeconds" type="number" min="1" max="600" value="54"><small class="course-hint">Default 54 sec per question (100 MCQ = 90 minutes).</small></div><div class="course-form-actions"><button class="btn primary" id="tsUploadBtn" onclick="tsUploadFiles()">Detect MCQs &amp; Create Draft Tests</button></div></div><div id="tsUploadStatus"></div>';
@@ -842,7 +842,8 @@ async function tsUploadFiles(){
  if(!tsCategoryId)return alert("Course category select karein.");
  if(files.some(f=>f.size>50*1024*1024))return alert("Har PDF/HTML file 50 MB ya usse chhoti honi chahiye.");
  const folderId=tsSelectedFolderId();
- if(tsFolders.some(x=>!x.parent_id)&&!folderId)return alert("Is category mein folders hain. Upload se pehle folder select karein.");
+ if(tsFolders.length&&!folderId){$("tsUploadArea").scrollIntoView({behavior:"smooth",block:"center"});return alert("Upload folder select nahi hua. 'Select Content Folder' mein Folder dropdown se CHN, OBG, FON ya required folder choose karein. Course Category selection upload folder selection nahi hoti.");}
+ if(folderId&&!tsFolders.some(x=>x.id===folderId&&x.category_id===tsCategoryId))return alert("Selected folder is not part of the current category. Please select the upload folder again.");
  button.disabled=true;status.innerHTML='<div class="loading">Files read aur MCQ detect ho rahe hain…</div>';
  tsPendingUploads=[];
  const errors=[];
