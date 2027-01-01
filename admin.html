@@ -570,9 +570,7 @@ async function snaUploadPrivateFile(bucket,objectPath,file){
  const sessionResult=await db.auth.getSession();
  const accessToken=sessionResult?.data?.session?.access_token;
  if(sessionResult?.error||!accessToken)throw new Error("Supabase session missing. Please sign in again.");
- let TusUpload;
- try{({Upload:TusUpload}=await import("https://esm.sh/tus-js-client@4.3.1?target=browser"));}
- catch(e){throw new Error("Resumable upload library load nahi hui. Internet check karke retry karein.");}
+ const TusUpload=await snaGetTusBrowserUpload();
  await new Promise((resolve,reject)=>{
   const projectRef="fejbejbzbbspxchvbfgg";
   const upload=new TusUpload(file,{
