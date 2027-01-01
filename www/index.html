@@ -478,7 +478,7 @@ async function backPage(){
  renderPage(target);
 }
 window.SNA_HANDLE_ANDROID_BACK=function(){const drawer=document.getElementById('home-menu');if(drawer){closeMenu();return true;}const active=document.querySelector('.page:not(.hidden)')?.id||'home';if(active!=='home'){if(pageHistory.length>1)backPage();else go('home');return true;}return false;};
-function snaInstallStudentBackGuard(){if(window.__snaStudentBackGuardInstalled)return;window.__snaStudentBackGuardInstalled=true;try{history.pushState({snaStudentPanel:true},document.title,location.href);}catch(e){}window.addEventListener('popstate',function(){try{history.pushState({snaStudentPanel:true},document.title,location.href);}catch(e){}if(typeof window.SNA_HANDLE_ANDROID_BACK==='function')window.SNA_HANDLE_ANDROID_BACK();});}
+function snaInstallStudentBackGuard(){if(window.__snaStudentBackGuardInstalled)return;window.__snaStudentBackGuardInstalled=true;/* Native Android back is handled by MainActivity; do not install a competing popstate trap. */if(window.SNAAndroid&&typeof SNAAndroid.isNativeApp==='function'&&SNAAndroid.isNativeApp())return;try{history.pushState({snaStudentPanel:true},document.title,location.href);}catch(e){}window.addEventListener('popstate',function(){const handled=typeof window.SNA_HANDLE_ANDROID_BACK==='function'&&window.SNA_HANDLE_ANDROID_BACK();if(handled){try{history.pushState({snaStudentPanel:true},document.title,location.href);}catch(e){}}});}
 snaInstallStudentBackGuard();
 
 const courseCats={
