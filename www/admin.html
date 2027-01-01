@@ -558,7 +558,7 @@ async function snaGetTusBrowserUpload(){
  }).catch(error=>{window.__snaTusLoadPromise=null;throw error;});
  return window.__snaTusLoadPromise;
 }
-async function snaUploadPrivateFile(bucket,objectPath,file){
+async function snaUploadPrivateFile(bucket,objectPath,file,onProgress){
  const size=Number(file?.size||0);
  if(!size)throw new Error("Selected file is empty.");
  if(size>50*1024*1024)throw new Error("File 50 MB se badi hai. Maximum 50 MB allowed.");
@@ -578,6 +578,7 @@ async function snaUploadPrivateFile(bucket,objectPath,file){
    retryDelays:[0,3000,5000,10000,20000],
    chunkSize:6*1024*1024,
    uploadDataDuringCreation:true,
+   onProgress:(uploaded,total)=>{if(typeof onProgress==="function")onProgress(uploaded,total)},
    removeFingerprintOnSuccess:true,
    headers:{authorization:"Bearer "+accessToken,apikey:SUPABASE_PUBLISHABLE_KEY},
    metadata:{bucketName:bucket,objectName:objectPath,contentType:file.type||"application/pdf",cacheControl:"3600"},
@@ -875,7 +876,7 @@ async function tsSavePendingUploads(){
    const titleInput=document.querySelector('.tsPendingTitle[data-index="'+tsPendingUploads.indexOf(item)+'"]');
    const title=(titleInput?.value||item.title).trim();if(!title)throw new Error("Test title blank hai.");
    const safeName=safeFileName(item.file.name),path="test-series/"+item.courseId+"/"+item.categoryId+"/"+(item.folderId||"root")+"/"+Date.now()+"-"+safeName;
-   uploadedPath=await snaUploadPrivateFile("course-content",path,item.file);
+   uploadedPath=await snaUploadPrivateFile("course-content",path,item.file,(uploaded,total)=>{const pct=total?Math.min(100,Math.round(uploaded/total*100)):0;status.innerHTML='<div class="loading">Uploading source file '+(selected.indexOf(item)+1)+'/'+selected.length+' · '+pct+'% ('+(uploaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB). Keep this page open.</div>';});
    const durationSeconds=item.questions.length*item.seconds,durationMinutes=Math.max(1,Math.ceil(durationSeconds/60));
    const category=tsCategories.find(x=>x.id===item.categoryId);
    const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:tsTestTypeForCategory(category?.title),duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:1/3,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
