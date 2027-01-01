@@ -17,17 +17,17 @@ on:
       version_name:
         description: "App version (example: 1.4)"
         required: true
-        default: "1.5"
+        default: "1.6"
         type: string
       version_code:
         description: "Android version code (must increase for every release)"
         required: true
-        default: "6"
+        default: "7"
         type: string
       release_notes:
         description: "What's new in this update"
         required: true
-        default: "Compact fixed course purchase bar with aligned price and discount; website and navigation improvements."
+        default: "Latest app updates, Test Series display cleanup, and navigation improvements."
         type: string
 
 permissions:
@@ -74,8 +74,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          SNA_VERSION_NAME: ${{ inputs.version_name || '1.5' }}
-          SNA_VERSION_CODE: ${{ inputs.version_code || '6' }}
+          SNA_VERSION_NAME: ${{ inputs.version_name || '1.6' }}
+          SNA_VERSION_CODE: ${{ inputs.version_code || '7' }}
         run: |
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
@@ -92,19 +92,19 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version_name || '1.5' }}
-          name: Saathi Nursing Academy v${{ inputs.version_name || '1.5' }}
+          tag_name: v${{ inputs.version_name || '1.6' }}
+          name: Saathi Nursing Academy v${{ inputs.version_name || '1.6' }}
           target_commitish: main
-          body: ${{ inputs.release_notes || 'Compact fixed course purchase bar with aligned price and discount; website and navigation improvements.' }}
+          body: ${{ inputs.release_notes || 'Latest app updates, Test Series display cleanup, and navigation improvements.' }}
           files: release/Saathi-Nursing-Academy.apk
           fail_on_unmatched_files: true
 
       - name: Publish latest update metadata
         env:
           GH_TOKEN: ${{ github.token }}
-          SNA_VERSION_NAME: ${{ inputs.version_name || '1.5' }}
-          SNA_VERSION_CODE: ${{ inputs.version_code || '6' }}
-          SNA_RELEASE_NOTES: ${{ inputs.release_notes || 'Compact fixed course purchase bar with aligned price and discount; website and navigation improvements.' }}
+          SNA_VERSION_NAME: ${{ inputs.version_name || '1.6' }}
+          SNA_VERSION_CODE: ${{ inputs.version_code || '7' }}
+          SNA_RELEASE_NOTES: ${{ inputs.release_notes || 'Latest app updates, Test Series display cleanup, and navigation improvements.' }}
         run: |
           mkdir -p updates
           python3 - <<'PY'
