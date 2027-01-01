@@ -391,16 +391,17 @@ async function loadTestSeries(){
  if(r.error){$("tsCategoryManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  tsCourses=r.data||[];
  if(!tsCourses.length){$("tsCategoryManager").innerHTML='<div class="empty">No courses found.</div>';return;}
- if(!tsCourseId||!tsCourses.some(x=>x.id===tsCourseId))tsCourseId=tsCourses[0].id;
- $("tsCourse").innerHTML=tsCourses.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCourseId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("");
- await tsLoadCategories();
+ if(!tsCourseId||!tsCourses.some(x=>x.id===tsCourseId))tsCourseId="";
+ $("tsCourse").innerHTML='<option value="">Choose course</option>'+tsCourses.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCourseId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Draft')+'</option>').join("");
+ if(tsCourseId)await tsLoadCategories();else{tsCategories=[];tsCategoryId="";$("tsCategory").innerHTML='<option value="">Choose course first</option>';$("tsCategoryManager").innerHTML='<div class="empty">Select a course to view its categories.</div>';$("tsFolderManager").innerHTML='<div class="empty">Select a course and category to view existing folders.</div>';$("tsUploadArea").innerHTML='<div class="empty">Select a course and category to upload tests.</div>';$("tsTestList").innerHTML='<div class="empty">Select a course and category to view tests.</div>';}
 }
 async function tsLoadCategories(){
+ if(!tsCourseId){tsCategories=[];tsCategoryId="";$("tsCategory").innerHTML='<option value="">Choose course first</option>';$("tsCategoryManager").innerHTML='<div class="empty">Select a course to view its categories.</div>';await tsLoadFolders();await tsLoadTests();return;}
  const r=await db.from("course_chapters").select("id,course_id,title,sort_order,is_published").eq("course_id",tsCourseId).order("sort_order");
  if(r.error){$("tsCategoryManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
  tsCategories=r.data||[];
- if(!tsCategories.some(x=>x.id===tsCategoryId))tsCategoryId=tsCategories[0]?.id||"";
- $("tsCategory").innerHTML=tsCategories.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCategoryId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Unpublished')+'</option>').join("")||'<option value="">No categories</option>';
+ if(!tsCategories.some(x=>x.id===tsCategoryId&&x.course_id===tsCourseId))tsCategoryId="";
+ $("tsCategory").innerHTML='<option value="">Choose category</option>'+tsCategories.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===tsCategoryId?'selected':'')+'>'+esc(x.title)+(x.is_published?'':' · Unpublished')+'</option>').join("")||'<option value="">No categories</option>';
  tsRenderCategoryManager();
  await tsLoadFolders();
  await tsLoadTests();
@@ -446,10 +447,15 @@ async function tsDeleteCategory(id){
  tsCategoryId="";await tsLoadCategories();
 }
 async function tsLoadFolders(){
- if(!tsCategoryId){tsFolders=[];$("tsFolderManager").innerHTML='<div class="empty">Pehle category add/select karein.</div>';$("tsUploadArea").innerHTML='<div class="empty">Select a category to upload tests.</div>';return;}
+ if(!tsCourseId||!tsCategoryId||!tsCategories.some(x=>x.id===tsCategoryId&&x.course_id===tsCourseId)){
+  tsFolders=[];tsFolderPath=[];
+  $("tsFolderManager").innerHTML='<div class="empty">Pehle Course select karein, phir us course ki Category select karein. Uske baad sirf usi category ke existing folders yahan dikhenge.</div>';
+  $("tsUploadArea").innerHTML='<div class="empty">Select a course and its category to upload tests.</div>';
+  return;
+ }
  const r=await db.from("test_series_folders").select("id,category_id,parent_id,title,sort_order,is_published").eq("category_id",tsCategoryId).order("sort_order");
  if(r.error){$("tsFolderManager").innerHTML='<div class="error">'+esc(r.error.message)+'</div>';return;}
- tsFolders=r.data||[];
+ tsFolders=(r.data||[]).filter(x=>x.category_id===tsCategoryId);
  if(!tsFolders.some(x=>x.id===tsFolderPath[tsFolderPath.length-1]))tsFolderPath=[];
  tsRenderFolders();tsRenderUploadArea();
 }
