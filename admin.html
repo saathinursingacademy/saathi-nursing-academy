@@ -545,6 +545,29 @@ function tsSafeQuestionHtml(value){
  });
  return doc.body.innerHTML.trim();
 }
+async function tsStoreInlineImage(bytes,mime,fileName,position,label){
+ const size=bytes.byteLength;
+ if(!size)throw new Error("Question "+position+" "+label+" image is empty.");
+ if(size>50*1024*1024)throw new Error("Question "+position+" "+label+" image 50 MB se badi hai. Maximum 50 MB allowed.");
+ const blob=new Blob([bytes],{type:mime});
+ if(size<=20*1024*1024){
+  const form=new FormData();
+  form.append("file",blob,fileName);
+  const result=await db.functions.invoke("imagekit-upload",{body:form});
+  if(result.error)throw new Error("ImageKit upload failed: "+(result.error.message||"Unknown error"));
+  const data=result.data||{};
+  if(!data.success||data.provider!=="imagekit"||!/^https:\/\//i.test(String(data.url||"")))throw new Error(data.error||"ImageKit did not return a valid image URL.");
+  return {url:data.url,provider:"imagekit"};
+ }
+ const path="test-series-images/"+testId+"/q"+position+"-"+crypto.randomUUID()+"-"+safeFileName(fileName);
+ const up=await db.storage.from("test-series-images").upload(path,blob,{contentType:mime,upsert:false,cacheControl:"3600"});
+ if(up.error)throw new Error("Supabase image upload failed: "+up.error.message);
+ const publicUrl=db.storage.from("test-series-images").getPublicUrl(up.data.path)?.data?.publicUrl;
+ if(!publicUrl)throw new Error("Supabase did not return a public image URL.");
+ uploadedPaths.push(up.data.path);
+ return {url:publicUrl,provider:"supabase"};
+}
+
 async function tsUploadInlineImages(question,testId,position,uploadedPaths){
  const fields=["question_text","explanation"];
  for(const field of fields){
@@ -557,11 +580,8 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
     if(!match)throw new Error("Question "+position+" image format invalid hai.");
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
     const ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
-    const path="test-series-images/"+testId+"/q"+position+"-"+crypto.randomUUID()+"."+ext;
-    const up=await db.storage.from("test-series-images").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
-    if(up.error)throw new Error("Question "+position+" image upload failed: "+up.error.message);
-    uploadedPaths.push(up.data.path);
-    img.setAttribute("src",db.storage.from("test-series-images").getPublicUrl(up.data.path).data.publicUrl);
+    const stored=await tsStoreInlineImage(bytes,match[1],"q"+position+"."+ext,position,"question");
+    img.setAttribute("src",stored.url);
    }
   }
   question[field]=tsSafeQuestionHtml(doc.body.innerHTML);
@@ -574,11 +594,8 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
    const src=String(img.getAttribute("src")||"").trim(),match=src.match(/^data:(image\/(?:png|jpe?g|gif|webp));base64,([\s\S]+)$/i);
    if(match){
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0)),ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
-    const path="test-series-images/"+testId+"/q"+position+"-opt"+(i+1)+"-"+crypto.randomUUID()+"."+ext;
-    const up=await db.storage.from("test-series-images").upload(path,new Blob([bytes],{type:match[1]}),{contentType:match[1],upsert:false,cacheControl:"3600"});
-    if(up.error)throw new Error("Question "+position+" option image upload failed: "+up.error.message);
-    uploadedPaths.push(up.data.path);
-    img.setAttribute("src",db.storage.from("test-series-images").getPublicUrl(up.data.path).data.publicUrl);
+    const stored=await tsStoreInlineImage(bytes,match[1],"q"+position+"-opt"+(i+1)+"."+ext,position,"option");
+    img.setAttribute("src",stored.url);
    }
   }
   question.options[i]=tsSafeQuestionHtml(doc.body.innerHTML);
