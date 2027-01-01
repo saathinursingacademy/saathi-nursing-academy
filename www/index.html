@@ -461,7 +461,22 @@ async function showNotifications(){
  list.querySelectorAll("[data-notif]").forEach(card=>card.addEventListener("click",()=>{overlay.remove();go("home");}));
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
-function backPage(){if(pageHistory.length>1)pageHistory.pop();const target=pageHistory[pageHistory.length-1]||'home';try{sessionStorage.setItem('sna-last-page',target);localStorage.setItem('sna-last-page',target);}catch(e){}saveStudentPageHistory();if(target==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){openCourse(cid);return;}}if(target==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;openCourseChapterTests(cat);return;}}renderPage(target)}
+async function backPage(){
+ const active=document.querySelector('.page:not(.hidden)')?.id||'home';
+ if(active==='testcategory'&&currentTestFolderId){
+  const categoryId=sessionStorage.getItem('sna-last-category-id')||localStorage.getItem('sna-last-category-id')||'';
+  const folder=await db.from('test_series_folders').select('parent_id').eq('id',currentTestFolderId).eq('category_id',categoryId).maybeSingle();
+  if(folder.data){await openCourseChapterTests(categoryId,folder.data.parent_id||null);return;}
+  await openCourseChapterTests(categoryId,null);return;
+ }
+ if(pageHistory.length>1)pageHistory.pop();
+ const target=pageHistory[pageHistory.length-1]||'home';
+ try{sessionStorage.setItem('sna-last-page',target);localStorage.setItem('sna-last-page',target);}catch(e){}
+ saveStudentPageHistory();
+ if(target==='course'){let cid='';try{cid=sessionStorage.getItem('sna-last-course-id')||localStorage.getItem('sna-last-course-id')||'';}catch(e){}if(cid){openCourse(cid);return;}}
+ if(target==='testcategory'){let cid='',cat='';try{cid=sessionStorage.getItem('sna-last-course-id')||'';cat=sessionStorage.getItem('sna-last-category-id')||'';}catch(e){}if(cid&&cat){currentCourseId=cid;await openCourseChapterTests(cat);return;}}
+ renderPage(target);
+}
 window.SNA_HANDLE_ANDROID_BACK=function(){const drawer=document.getElementById('home-menu');if(drawer){closeMenu();return true;}const active=document.querySelector('.page:not(.hidden)')?.id||'home';if(active!=='home'){if(pageHistory.length>1)backPage();else go('home');return true;}return false;};
 function snaInstallStudentBackGuard(){if(window.__snaStudentBackGuardInstalled)return;window.__snaStudentBackGuardInstalled=true;try{history.pushState({snaStudentPanel:true},document.title,location.href);}catch(e){}window.addEventListener('popstate',function(){try{history.pushState({snaStudentPanel:true},document.title,location.href);}catch(e){}if(typeof window.SNA_HANDLE_ANDROID_BACK==='function')window.SNA_HANDLE_ANDROID_BACK();});}
 snaInstallStudentBackGuard();
@@ -577,7 +592,6 @@ async function openCourseChapterTests(categoryId,folderId=null){
  heading.textContent=title;heading.classList.toggle('hidden',!parent&&String(ch.data.title||'').trim().toLowerCase()==='full-length mock tests');
  const hasAccess=await hasActiveCourseAccess(currentCourseId),lockLabel=hasAccess?'':'<b style="margin-left:auto;white-space:nowrap;color:#9a6a12;font-size:12px">🔒 Locked</b>';
  let html='';
- if(parent)html+='<button type="button" class="outline" style="width:100%;margin-bottom:12px" onclick="openCourseChapterTests(\''+categoryId+'\',\''+(sf.data.parent_id||'')+'\')">← Back to parent folder</button>';
  if(children.length)html+='<div style="font-weight:800;color:#102b59;margin:4px 0 10px">Folders & Subfolders</div>'+children.map(x=>'<button type="button" class="tile" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;text-align:left" onclick="openStudentTestFolder(\''+x.id+'\')"><span>📁 '+studentEsc(x.title)+'</span><b style="color:#245bb0">Open ›</b></button>').join('');
  if(visibleTests.length)html+='<div style="font-weight:800;color:#102b59;margin:14px 0 10px">Tests</div>'+visibleTests.map((t,i)=>'<button class="tile" style="display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;margin:0 0 8px;text-align:left" onclick="openPublishedTest(\''+t.id+'\')"><b style="min-width:26px;text-align:left">'+(i+1)+'.</b><span style="flex:1;min-width:0;text-align:left;display:block">'+studentEsc(t.title)+'</span>'+(hasAccess?'<b style="margin-left:auto;color:#168447;font-size:12px">Start Test ›</b>':lockLabel)+'</button>').join('');
  if(!html)html='<p class="muted">No folders or tests are available here yet.</p>';
