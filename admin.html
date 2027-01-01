@@ -545,7 +545,7 @@ function tsSafeQuestionHtml(value){
  });
  return doc.body.innerHTML.trim();
 }
-async function tsStoreInlineImage(bytes,mime,fileName,position,label){
+async function tsStoreInlineImage(bytes,mime,fileName,position,label,testId,uploadedPaths){
  const size=bytes.byteLength;
  if(!size)throw new Error("Question "+position+" "+label+" image is empty.");
  if(size>50*1024*1024)throw new Error("Question "+position+" "+label+" image 50 MB se badi hai. Maximum 50 MB allowed.");
@@ -580,7 +580,7 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
     if(!match)throw new Error("Question "+position+" image format invalid hai.");
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0));
     const ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
-    const stored=await tsStoreInlineImage(bytes,match[1],"q"+position+"."+ext,position,"question");
+    const stored=await tsStoreInlineImage(bytes,match[1],"q"+position+"."+ext,position,"question",testId,uploadedPaths);
     img.setAttribute("src",stored.url);
    }
   }
@@ -594,7 +594,7 @@ async function tsUploadInlineImages(question,testId,position,uploadedPaths){
    const src=String(img.getAttribute("src")||"").trim(),match=src.match(/^data:(image\/(?:png|jpe?g|gif|webp));base64,([\s\S]+)$/i);
    if(match){
     const bytes=Uint8Array.from(atob(match[2]),c=>c.charCodeAt(0)),ext=match[1].split("/")[1].replace("jpeg","jpg").toLowerCase();
-    const stored=await tsStoreInlineImage(bytes,match[1],"q"+position+"-opt"+(i+1)+"."+ext,position,"option");
+    const stored=await tsStoreInlineImage(bytes,match[1],"q"+position+"-opt"+(i+1)+"."+ext,position,"option",testId,uploadedPaths);
     img.setAttribute("src",stored.url);
    }
   }
