@@ -64,17 +64,22 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Allowed files: JPG, PNG, WEBP, GIF, HTML, PDF, and TXT." }, 415);
     }
 
+    const uploadKey = String(form.get("uploadKey") || "");
+    if (!/^[a-f0-9]{64}$/.test(uploadKey)) return json({ error: "Invalid upload fingerprint. Please retry the upload." }, 400);
+
     const safeBaseName = file.name
       .normalize("NFKD")
       .replace(/[^a-zA-Z0-9._-]+/g, "-")
       .replace(/^-+|-+$/g, "")
-      .slice(0, 100) || "test-image";
+      .slice(0, 75) || "test-image";
+    const stableFileName = safeBaseName + "-" + uploadKey.slice(0, 20);
 
     const uploadForm = new FormData();
-    uploadForm.append("file", file, safeBaseName);
-    uploadForm.append("fileName", safeBaseName);
+    uploadForm.append("file", file, stableFileName);
+    uploadForm.append("fileName", stableFileName);
     uploadForm.append("folder", "/test-series-images");
-    uploadForm.append("useUniqueFileName", "true");
+    uploadForm.append("useUniqueFileName", "false");
+    uploadForm.append("overwriteFile", "true");
     uploadForm.append("isPrivateFile", String(!file.type.startsWith("image/")));
 
     const imageKitResponse = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
