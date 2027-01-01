@@ -864,6 +864,21 @@ async function tsUploadFiles(){
  if(cancelPendingButton)cancelPendingButton.addEventListener("click",()=>{tsPendingUploads=[];status.innerHTML="";});
  if(!good&&!errors.length)status.innerHTML='<div class="empty">No files were processed.</div>';
 }
+async function snaUploadTestSourceFile(file,objectPath,onProgress){
+ const size=Number(file?.size||0);
+ if(!size)throw new Error("Selected source file is empty.");
+ if(size>50*1024*1024)throw new Error("Source file 50 MB se badi hai. Maximum 50 MB allowed.");
+ if(size<=20*1024*1024){
+  const form=new FormData();
+  form.append("file",file,file.name||"test-source");
+  const result=await db.functions.invoke("imagekit-upload",{body:form});
+  if(result.error)throw new Error("ImageKit source upload failed: "+(result.error.message||"Unknown error"));
+  const data=result.data||{};
+  if(!data.success||data.provider!=="imagekit"||!data.fileId)throw new Error(data.error||"ImageKit did not return a valid source file ID.");
+  return "imagekit://"+data.fileId;
+ }
+ return await snaUploadPrivateFile("course-content",objectPath,file,onProgress);
+}
 async function tsSavePendingUploads(){
  const checks=[...document.querySelectorAll(".tsPendingCheck:checked")],selected=checks.map(el=>tsPendingUploads[Number(el.dataset.index)]).filter(Boolean);
  if(!selected.length)return alert("Kam se kam ek detected file select karein.");
@@ -876,7 +891,7 @@ async function tsSavePendingUploads(){
    const titleInput=document.querySelector('.tsPendingTitle[data-index="'+tsPendingUploads.indexOf(item)+'"]');
    const title=(titleInput?.value||item.title).trim();if(!title)throw new Error("Test title blank hai.");
    const safeName=safeFileName(item.file.name),path="test-series/"+item.courseId+"/"+item.categoryId+"/"+(item.folderId||"root")+"/"+Date.now()+"-"+safeName;
-   uploadedPath=await snaUploadPrivateFile("course-content",path,item.file,(uploaded,total)=>{const pct=total?Math.min(100,Math.round(uploaded/total*100)):0;status.innerHTML='<div class="loading">Uploading source file '+(selected.indexOf(item)+1)+'/'+selected.length+' · '+pct+'% ('+(uploaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB). Keep this page open.</div>';});
+   uploadedPath=await snaUploadTestSourceFile(item.file,path,(uploaded,total)=>{const pct=total?Math.min(100,Math.round(uploaded/total*100)):0;status.innerHTML='<div class="loading">Uploading source file '+(selected.indexOf(item)+1)+'/'+selected.length+' to Supabase · '+pct+'% ('+(uploaded/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB). Keep this page open.</div>';});
    const durationSeconds=item.questions.length*item.seconds,durationMinutes=Math.max(1,Math.ceil(durationSeconds/60));
    const category=tsCategories.find(x=>x.id===item.categoryId);
    const test=await db.from("tests").insert({course_id:item.courseId,category_id:item.categoryId,folder_id:item.folderId,title,subject:category?.title||null,test_type:tsTestTypeForCategory(category?.title),duration_minutes:durationMinutes,duration_seconds:durationSeconds,seconds_per_question:item.seconds,total_marks:item.questions.reduce((n,q)=>n+Number(q.marks||1),0),positive_marks:1,negative_marks:1/3,total_questions:item.questions.length,is_published:false,source_file_path:uploadedPath,source_file_name:item.file.name}).select("id").maybeSingle();
@@ -912,7 +927,7 @@ async function tsSavePendingUploads(){
   }catch(e){
    errors.push(item.file.name+": "+e.message);
    if(testId)await db.from("tests").delete().eq("id",testId);
-   if(uploadedPath)await db.storage.from("course-content").remove([uploadedPath]);
+   if(uploadedPath&&!String(uploadedPath).startsWith("imagekit://"))await db.storage.from("course-content").remove([uploadedPath]);
   }
  }
  tsPendingUploads=[];
@@ -1047,7 +1062,7 @@ async function tsDeleteTest(id){
   const q=await db.from("questions").delete().eq("test_id",id);if(q.error)return alert("Questions delete nahi hue: "+q.error.message);
   const r=await db.from("tests").delete().eq("id",id).select("id").maybeSingle();
   if(r.error||!r.data)return alert("Test delete nahi hua: "+(r.error?.message||"No row deleted."));
-  if(x.source_file_path)await db.storage.from("course-content").remove([x.source_file_path]);
+  if(x.source_file_path&&!String(x.source_file_path).startsWith("imagekit://"))await db.storage.from("course-content").remove([x.source_file_path]);
  }
  await tsLoadTests();
 }
