@@ -558,13 +558,16 @@ async function snaUploadPrivateFile(bucket,objectPath,file){
  const accessToken=sessionResult?.data?.session?.access_token;
  if(sessionResult?.error||!accessToken)throw new Error("Supabase session missing. Please sign in again.");
  let TusUpload;
- try{({Upload:TusUpload}=await import("https://esm.sh/tus-js-client@4.3.1"));}
+ try{({Upload:TusUpload}=await import("https://esm.sh/tus-js-client@4.3.1?target=browser"));}
  catch(e){throw new Error("Resumable upload library load nahi hui. Internet check karke retry karein.");}
  await new Promise((resolve,reject)=>{
+  const projectRef="fejbejbzbbspxchvbfgg";
   const upload=new TusUpload(file,{
-   endpoint:SUPABASE_URL+"/storage/v1/upload/resumable",
-   retryDelays:[0,1000,3000,5000,10000,20000],
+   endpoint:"https://"+projectRef+".storage.supabase.co/storage/v1/upload/resumable",
+   retryDelays:[0,3000,5000,10000,20000],
    chunkSize:6*1024*1024,
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
    headers:{authorization:"Bearer "+accessToken,apikey:SUPABASE_PUBLISHABLE_KEY},
    metadata:{bucketName:bucket,objectName:objectPath,contentType:file.type||"application/pdf",cacheControl:"3600"},
    onError:error=>reject(new Error("Supabase resumable PDF upload failed: "+(error?.message||String(error)))),
