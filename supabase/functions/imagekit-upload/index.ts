@@ -15,7 +15,7 @@ function json(body: unknown, status = 200) {
 }
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "text/html", "application/pdf", "text/plain"]);
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
     uploadForm.append("fileName", safeBaseName);
     uploadForm.append("folder", "/test-series-images");
     uploadForm.append("useUniqueFileName", "true");
-    uploadForm.append("isPrivateFile", "false");
+    uploadForm.append("isPrivateFile", String(!file.type.startsWith("image/")));
 
     const imageKitResponse = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
       method: "POST",
