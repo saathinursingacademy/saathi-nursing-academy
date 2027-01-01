@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Image is too large. Maximum allowed size is 20 MB." }, 413);
     }
     if (!ALLOWED_TYPES.has(file.type)) {
-      return json({ error: "Only JPG, PNG, WEBP, and GIF images are allowed." }, 415);
+      return json({ error: "Allowed files: JPG, PNG, WEBP, GIF, HTML, PDF, and TXT." }, 415);
     }
 
     const safeBaseName = file.name
