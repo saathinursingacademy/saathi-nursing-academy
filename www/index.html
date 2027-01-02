@@ -190,17 +190,18 @@ body:not(.sna-inner-page) .wrap{padding-bottom:96px}
 </style>
 
 <style id="sna-update-style">
-#sna-update-modal{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:0!important;z-index:2147483000!important;background:rgba(5,17,39,.58);display:none;align-items:flex-end!important;justify-content:center!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+#sna-update-modal{position:fixed!important;inset:0!important;z-index:2147483000!important;background:rgba(5,17,39,.42);display:none;align-items:center!important;justify-content:center!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
 #sna-update-modal.show{display:flex!important}
-#sna-update-card{position:relative!important;width:min(100%,430px)!important;max-height:calc(100% - 12px);overflow-y:auto;margin:0 auto!important;background:#fff;border-radius:20px 20px 16px 16px;padding:21px;color:#172b4d;box-shadow:0 12px 40px #0003;font-family:Inter,Arial,sans-serif;animation:snaUpdateSlideUp .22s ease-out;box-sizing:border-box!important}
-@keyframes snaUpdateSlideUp{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
-#sna-update-card .sna-update-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#102b59,#2863b5);color:#f2d278;display:grid;place-items:center;font-size:23px;margin-bottom:12px}
-#sna-update-card h2{font-size:19px;margin:0 0 7px;color:#102b59}
-#sna-update-card p{font-size:13px;line-height:1.55;color:#63738b;margin:8px 0}
+#sna-update-card{position:relative!important;width:min(100%,430px)!important;max-height:calc(100% - 20px);overflow-y:auto;margin:0 auto!important;background:#fbfaff;border-radius:27px;padding:25px 22px 22px;color:#27245d;box-shadow:0 12px 40px #0002;font-family:Inter,Arial,sans-serif;animation:snaUpdateSlideUp .22s ease-out;box-sizing:border-box!important;text-align:center}
+@keyframes snaUpdateSlideUp{from{transform:translateY(25px);opacity:.7}to{transform:translateY(0);opacity:1}}
+#sna-update-card .sna-update-mark{width:100%;height:270px;border-radius:0;background:transparent;color:transparent;display:block;font-size:0;margin:0 0 8px;position:relative}
+#sna-update-card .sna-update-mark:before{content:'👩🏻‍⚕️';display:grid;place-items:center;width:100%;height:100%;font-size:116px;background:radial-gradient(circle,#e7eaff 0 42%,transparent 43%)}
+#sna-update-card h2{font-size:22px;margin:0 0 10px;color:#29265e;font-weight:800}
+#sna-update-card p{font-size:14px;line-height:1.55;color:#a0a0b3;margin:8px 0}
 #sna-update-version{display:inline-block;background:#edf3fc;color:#1c4d8f;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;margin:5px 0 12px}
 #sna-update-notes{display:none}
-#sna-update-download{width:100%;border:0;border-radius:11px;background:#102b59;color:white;font-weight:800;padding:13px;margin-top:5px}
-#sna-update-later{width:100%;border:0;background:transparent;color:#60718b;font-weight:700;padding:11px;margin-top:4px}
+#sna-update-download{width:100%;border:0;border-radius:999px;background:#30208f;color:white;font-weight:800;padding:16px;margin-top:18px;font-size:16px}
+#sna-update-later{width:100%;border:2px solid #30208f;border-radius:999px;background:transparent;color:#30208f;font-weight:800;padding:13px;margin-top:12px;font-size:16px}
 #sna-update-status{font-size:12px;color:#9a6b12;line-height:1.45;margin-top:9px;min-height:0}
 </style>
 <style id="course-buybar-final-layout">
@@ -1105,11 +1106,9 @@ initHomeBannerSlider();
 
 <div id="sna-update-modal" role="dialog" aria-modal="true" aria-labelledby="sna-update-heading">
  <div id="sna-update-card">
-  <div class="sna-update-mark">⬇</div>
-  <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#b18a32;margin-bottom:10px">Saathi Nursing Academy</div>
-  <h2 id="sna-update-heading">SNA Update available</h2>
-  <p style="font-weight:700;color:#263f65">A new version is ready.</p>
-  <p>Update now to enjoy the latest features and improvements.</p>
+  <div class="sna-update-mark" aria-label="Saathi Nursing Academy nurse illustration"></div>
+  <h2 id="sna-update-heading">App update is required</h2>
+  <p>We are even better than ever now. This update brings better performance, exciting features and a smoother experience.</p>
   <span id="sna-update-version"></span>
   <div id="sna-update-notes"></div>
   <button id="sna-update-download" type="button">Update Now</button>
